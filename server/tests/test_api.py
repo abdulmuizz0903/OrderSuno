@@ -121,3 +121,38 @@ def test_socket_snapshot_and_replay_save(client):
     assert saved["name"] == "test-run" and saved["events"] >= 3
     replay = client.get("/api/replays/test-run").json()
     assert replay[0]["event"]["type"] == "speaker.new" and "at" in replay[0]
+
+
+def test_shop_settings_validate_and_persist(client):
+    assert client.get("/api/shop").json()["upi_vpa"] == ""  # no UPI ID yet: demo QR
+    r = client.put("/api/shop", json={"upi_vpa": "sharmachai@okaxis", "shop_name": "  Sharma   Chai  "})
+    assert r.status_code == 200 and r.json() == {"upi_vpa": "sharmachai@okaxis", "shop_name": "Sharma Chai"}
+    assert client.get("/api/settings").json()["shop"]["upi_vpa"] == "sharmachai@okaxis"
+    assert client.put("/api/shop", json={"upi_vpa": "not a vpa", "shop_name": "X"}).status_code == 422
+    client.put("/api/shop", json={"upi_vpa": "", "shop_name": "OrderSuno"})
+
+
+def _pcm16(seconds, amplitude):
+    import numpy as np
+    rng = np.random.default_rng(0)
+    t = np.arange(int(16000 * seconds)) / 16000
+    wave = amplitude * (np.sin(2 * np.pi * 180 * t) + 0.3 * rng.standard_normal(len(t)))
+    return (np.clip(wave, -1, 1) * 32767).astype("<i2").tobytes()
+
+
+def test_enroll_rejects_silence(client):
+    r = client.post("/api/operator/enroll", files={"file": ("voice.pcm", _pcm16(10, 0.0005), "application/octet-stream")})
+    assert r.status_code == 422 and "speech" in r.json()["detail"]
+
+
+def test_enroll_saves_voice(client):
+    from app.config import settings
+    if not settings.speaker_model_path.exists():
+        pytest.skip("speaker model not downloaded")
+    r = client.post("/api/operator/enroll", files={"file": ("voice.pcm", _pcm16(10, 0.3), "application/octet-stream")})
+    assert r.status_code == 200 and r.json()["enrolled"] is True
+    assert client.get("/api/operator").json() == {"enrolled": True}
+    from app.shop import setup_store
+    assert setup_store.load_voice() is not None  # survives a restart
+    assert client.delete("/api/operator/enroll").json() == {"enrolled": False}
+    assert setup_store.load_voice() is None

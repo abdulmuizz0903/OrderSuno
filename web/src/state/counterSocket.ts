@@ -1,20 +1,18 @@
+import { loadCounterSetup } from '../api/counterApi'
 import { setFrameSink } from '../audio/micController'
-import { startMockServer } from '../mock/mockServer'
 import type { ClientMessage, ServerEvent } from '../types/contract'
 import { useCounterStore } from './store'
 
 // The live connection to the server (contract: /ws/counter).
-//   Mic frames go up as binary. JSON events come down and go through applyEvent,
-//   the same door the mock uses, so no screen knows or cares which one is playing.
+//   Mic frames go up as binary. JSON events come down and go through applyEvent.
 //
-//   Never connected within 3 s  → demo: play the mock, say so on screen.
-//   Was live, then dropped      → reconnecting: keep the slips, retry every 2 s.
+//   Can't reach the server  → offline: say so on screen, retry every 2 s.
+//   Was live, then dropped  → reconnecting: keep the slips, retry every 2 s.
 
 const CONNECT_TIMEOUT = 3000
 const RETRY_EVERY = 2000
 
 let socket: WebSocket | null = null
-let stopMock: (() => void) | null = null
 let stopWatchingPause: (() => void) | null = null
 let retryTimer: number | undefined
 
@@ -28,11 +26,9 @@ function send(message: ClientMessage) {
 export function connectCounter() {
   const store = useCounterStore.getState()
   window.clearTimeout(retryTimer)
-  stopMock?.() // "Dobara connect karo" from demo: stop the mock first
-  stopMock = null
 
   const wasLive = store.source === 'live' || store.source === 'reconnecting'
-  store.setSource(wasLive ? 'reconnecting' : 'connecting')
+  if (store.source !== 'offline') store.setSource(wasLive ? 'reconnecting' : 'connecting')
   store.setConnection('connecting')
 
   const ws = new WebSocket(socketUrl())
@@ -56,6 +52,9 @@ export function connectCounter() {
     setFrameSink((frame) => {
       if (ws.readyState === WebSocket.OPEN && !useCounterStore.getState().paused) ws.send(frame)
     })
+
+    // The bill's UPI details and whether the operator's voice is enrolled
+    void loadCounterSetup()
 
     // Pause / Resume buttons → contract messages
     stopWatchingPause = useCounterStore.subscribe((now, before) => {
@@ -81,15 +80,10 @@ export function connectCounter() {
     stopWatchingPause = null
     useCounterStore.getState().setConnection('closed')
 
-    if (opened || wasLive) {
-      // Was live: never wipe the operator's slips mid-service. Just keep retrying.
-      useCounterStore.getState().setSource('reconnecting')
-      retryTimer = window.setTimeout(connectCounter, RETRY_EVERY)
-    } else {
-      // Never reached the server: play the demo, clearly labelled.
-      useCounterStore.getState().setSource('demo')
-      stopMock = startMockServer()
-    }
+    // Was live: never wipe the operator's slips mid-service. Never reached it: say so.
+    // Either way, keep trying.
+    useCounterStore.getState().setSource(opened || wasLive ? 'reconnecting' : 'offline')
+    retryTimer = window.setTimeout(connectCounter, RETRY_EVERY)
   }
 }
 
@@ -102,6 +96,4 @@ export function disconnectCounter() {
   setFrameSink(null)
   stopWatchingPause?.()
   stopWatchingPause = null
-  stopMock?.()
-  stopMock = null
 }

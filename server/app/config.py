@@ -83,8 +83,10 @@ class Settings:
     replay_dir: Path = Path(_env("REPLAY_DIR") or SERVER_DIR.parent / "demo" / "replays")
 
     # UPI details for the bill sheet (shown to the browser).
-    upi_vpa: str = _env("UPI_VPA", "ordersuno@upi")
-    shop_name: str = _env("SHOP_NAME", "OrderSuno Chai Stall")
+    # Starting values only; the operator can change them in Setup (saved in DATA_DIR).
+    # No UPI ID = the bill shows a demo QR that can't move money.
+    upi_vpa: str = _env("UPI_VPA", "")
+    shop_name: str = _env("SHOP_NAME", "OrderSuno")
 
     @property
     def vad_model_path(self) -> Path:

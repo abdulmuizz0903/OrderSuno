@@ -1,8 +1,8 @@
-import { useCounterStore } from '../state/store'
-import type { Order, OrderLine } from '../types/contract'
+import { useCounterStore, type ServerSettings, type Shop } from '../state/store'
+import type { Order, OrderLine, Unit } from '../types/contract'
 
 // Operator actions. Each one is "ask the server; the server answers with
-// order.updated over the socket". In demo mode we play the server's part locally.
+// order.updated over the socket". Every screen then updates together.
 //
 // If the server answers 404 / 405 / 501 (an older or stand-in server without
 // that endpoint), we also do it locally, so the counter never gets stuck.
@@ -45,10 +45,15 @@ async function act(
   const order = orders[orderId]
   if (!order) return false
 
-  const outcome = source === 'live' ? await send(request.method, request.path, request.body) : 'not-built'
+  if (source !== 'live') {
+    // No server, no change: a bill marked paid on this screen alone would disagree with the hisaab.
+    applyEvent({ type: 'error', message: `${label} nahi hua: server se connect nahi hai.` })
+    return false
+  }
+  const outcome = await send(request.method, request.path, request.body)
   if (outcome === 'done') return true // the server's order.updated updates the slip
   if (outcome === 'not-built') {
-    if (source === 'live') console.warn(`${request.path} not on the server yet; doing it on this screen only`)
+    console.warn(`${request.path} not on this server; doing it on this screen only`)
     applyLocally(local(order))
     return true
   }
@@ -72,7 +77,7 @@ export const discardOrder = (orderId: string) =>
 
 // ---------- Line edits (PATCH /api/orders/{id}/lines/{line_id}) ----------
 // We send { quantity } or { accept_suggestion: true }; the server recomputes
-// prices. Locally (demo mode) we keep the same price per unit.
+// prices. Locally (stand-in server) we keep the same price per unit.
 
 function updateLine(order: Order, lineId: string, change: (line: OrderLine) => OrderLine | null): Order {
   const lines = order.lines.flatMap((line) => {
@@ -123,13 +128,6 @@ export const acceptSuggestion = (orderId: string, lineId: string) =>
 // Basic mode runs on local models with no keys. Smart mode swaps in Sarvam and
 // Gemini; a part whose key is missing is named in `message` and stays on basic.
 
-export interface ServerSettings {
-  smart_mode: boolean
-  missing_keys: string[]
-  message: string | null // e.g. "Smart mode: GEMINI_API_KEY not set"
-  components: Record<string, { active: string; smart: boolean; missing_key: string | null }>
-}
-
 async function settingsRequest(init?: RequestInit): Promise<ServerSettings> {
   const res = await fetch('/api/settings', { ...init, headers: { 'content-type': 'application/json' } })
   if (!res.ok) throw new Error(`Settings: ${res.status}`)
@@ -140,3 +138,75 @@ export const getSettings = () => settingsRequest()
 
 export const setSmartMode = (smart_mode: boolean) =>
   settingsRequest({ method: 'PUT', body: JSON.stringify({ smart_mode }) })
+
+// ---------- Counter setup: shop, operator voice, menu ----------
+
+async function json<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, init)
+  if (!res.ok) {
+    // FastAPI errors are { detail: "…" }; validation errors put a list there.
+    const body = await res.json().catch(() => ({}))
+    const detail = Array.isArray(body.detail) ? body.detail.map((d: { msg: string }) => d.msg).join(', ') : body.detail
+    throw new Error(String(detail ?? `${res.status} ${res.statusText}`).replace(/^Value error, /, ''))
+  }
+  return res.json() as Promise<T>
+}
+
+const putJson = (body: unknown): RequestInit => ({
+  method: 'PUT',
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(body),
+})
+
+// Called when the socket opens: what the bill and the enrollment prompt need.
+export async function loadCounterSetup() {
+  const store = useCounterStore.getState()
+  try {
+    const [shop, operator] = await Promise.all([
+      json<Shop>('/api/shop'),
+      json<{ enrolled: boolean }>('/api/operator'),
+    ])
+    store.setShop(shop)
+    store.setOperatorEnrolled(operator.enrolled)
+  } catch {
+    // An older server without these endpoints: the bill falls back to the build-time UPI ID.
+  }
+}
+
+export async function saveShop(shop: Shop) {
+  const saved = await json<Shop>('/api/shop', putJson(shop))
+  useCounterStore.getState().setShop(saved)
+  return saved
+}
+
+// The operator's voice: raw PCM16 16 kHz mono frames, straight from the mic.
+export async function enrollOperator(frames: ArrayBuffer[]) {
+  const blob = new Blob(frames, { type: 'application/octet-stream' })
+  const form = new FormData()
+  form.append('file', blob, 'operator.pcm')
+  const result = await json<{ enrolled: boolean; seconds: number }>('/api/operator/enroll', {
+    method: 'POST',
+    body: form,
+  })
+  useCounterStore.getState().setOperatorEnrolled(true)
+  return result
+}
+
+export async function forgetOperator() {
+  await json('/api/operator/enroll', { method: 'DELETE' })
+  useCounterStore.getState().setOperatorEnrolled(false)
+}
+
+export interface MenuItem {
+  id: string
+  name: string
+  price: number
+  unit: Unit
+  aliases: string[]
+  modifiers: string[]
+  modifier_prices: Record<string, number>
+}
+
+export const getMenu = () => json<{ items: MenuItem[] }>('/api/menu')
+
+export const saveMenu = (items: MenuItem[]) => json<{ items: MenuItem[] }>('/api/menu', putJson({ items }))

@@ -2,13 +2,13 @@ import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
 import { payAndTear } from '../lib/billing'
 import { formatDetails, formatQuantity, formatRupees } from '../lib/format'
-import { billQr, shopName, upiId } from '../lib/upi'
+import { billQr, useShopDetails } from '../lib/upi'
 import { useCounterStore } from '../state/store'
 import type { Order } from '../types/contract'
 import { Sheet } from './Sheet'
 
 // The UPI QR as an SVG, drawn in our ink colour.
-function UpiQr({ link }: { link: string }) {
+export function UpiQr({ link }: { link: string }) {
   const [svg, setSvg] = useState('')
   useEffect(() => {
     const ink = getComputedStyle(document.documentElement).getPropertyValue('--color-ink').trim()
@@ -22,7 +22,9 @@ function UpiQr({ link }: { link: string }) {
 
 function Receipt({ order }: { order: Order }) {
   const closeBill = useCounterStore((s) => s.closeBill)
-  const qr = billQr(order)
+  const shop = useCounterStore((s) => s.shop)
+  const { upiId, shopName } = useShopDetails()
+  const qr = billQr(order, shop)
 
   return (
     <div className="perforated bg-white px-6 pt-8 pb-6 shadow-[4px_6px_0_var(--color-ink)]">

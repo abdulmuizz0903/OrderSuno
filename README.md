@@ -71,7 +71,7 @@ One recording is a smoke test, not a benchmark. The 46 automated tests cover the
 docker compose up --build
 ```
 
-Open **http://localhost:3000**, tap **Mic chalu karo**, and start ordering.
+Open **http://localhost:3000** and tap **Mic chalu karo**. A yellow strip asks the operator to record their voice once (10 seconds, under **Setup → Awaaz**), so their own questions never turn into a customer's slip. Then start ordering.
 
 **No API keys, no `.env`, no GPU.** Everything runs locally in basic mode. The first build bakes about 600 MB of speech models into the image, so after that it works offline.
 
@@ -105,7 +105,9 @@ You should end up with:
 | **C2:** 1 Maggi extra cheese, kam spicy | ₹60 | "Haan, par kam spicy" lands on the Maggi the operator asked about |
 | **C3:** `?` 2 samoosaa | ₹30 | Unclear word flagged, never guessed; tap **Samosa?** to fix it |
 
-Then tap **Confirm** on a slip, show the UPI QR, tap **Paid**, and watch it tear off onto the spike. **Hisaab** totals the day.
+Then tap **Confirm** on a slip: the bill opens with a UPI QR for that exact amount, paying the shop's UPI ID. Tap **Paid** and watch it tear off onto the spike. **Hisaab** totals the day.
+
+No second or third person around? Play a recording of a counter from a phone held near the mic; it goes through the same pipeline as live voices.
 
 No mic handy? Type the same lines through the API (`POST /api/simulate/utterance`), or run any recording through the full pipeline with `POST /api/simulate/clip`. See [docs/API.md](docs/API.md).
 
@@ -160,7 +162,8 @@ Every dhaba already runs on objects: a yellow carbon-copy pad, a steel rail for 
 - **Hisaab.** The day's sales, order count and best sellers on a ruled khata page.
 - **Truck-art clip colours:** marigold, parrot, rani and peacock, one per customer.
 - **Tablet or phone.** On a phone, the rail scrolls sideways and the spike becomes a "done" badge. 17 px minimum text and 48 px touch targets throughout, and reduced motion is respected.
-- **Never a blank screen.** With no server, the app plays a labelled demo scene; if a live server drops, the slips stay and it reconnects on its own.
+- **Setup, once.** Record the operator's voice, edit the menu and the words customers use for each item, set the shop's UPI ID (with a ₹1 test QR to scan first), and switch smart mode on. All saved on the server.
+- **Never loses a slip.** If the server drops, the slips stay on screen and it reconnects on its own.
 
 ## Tech stack
 
@@ -215,15 +218,15 @@ Everything is optional. Copy [.env.example](.env.example) to `.env`:
 | `SARVAM_API_KEY` | none | Smart speech to text |
 | `SMART_MODE` | `false` | Start in smart mode |
 | `WHISPER_MODEL` | `small` | Basic-mode speech model: `tiny`, `base`, `small` or `medium` |
-| `VITE_UPI_VPA` | none | The UPI ID the bill's QR pays. Unset gives a demo QR that can't move money. |
-| `VITE_SHOP_NAME` | `OrderSuno` | Shown on the bill and in the customer's UPI app |
+| `UPI_VPA` | none | Starting UPI ID for the bill's QR. Usually set in **Setup → UPI** instead; with none, the bill shows a demo QR that can't move money. |
+| `SHOP_NAME` | `OrderSuno` | Starting shop name for the bill and the customer's UPI app (also in Setup) |
 
 Tuning knobs for the audio pipeline are listed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#configuration).
 
 ## What's next
 
 - **Streaming transcription,** so the handwriting appears mid-sentence.
-- **Screens for features the backend already has:** operator voice enrollment, menu editor, moving a line between customers, merging two slips.
+- **Move a line between customers, merge two slips:** the backend has both; the screens come next.
 - **A labelled field-test set,** to turn the edit rate into a real accuracy number.
 - **Hindi and Bengali UI, thermal printer, kitchen display.**
 
@@ -234,7 +237,7 @@ Built at the **Scalar × Wispr Flow hackathon**, with code and prompts dictated 
 | | |
 |---|---|
 | **Abdul Muizz** | Backend: audio pipeline, speaker detection, transcription, order reducer, pricing |
-| **Babar** | Frontend: counter screen, motion design, mic capture, bill and UPI, demo video |
+| **Babar** | Frontend: counter screen, motion design, mic capture, bill and UPI, phone layout |
 
 ## License
 

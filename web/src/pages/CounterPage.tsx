@@ -2,6 +2,7 @@ import { BillSheet } from '../components/BillSheet'
 import { CounterEdge } from '../components/CounterEdge'
 import { HisaabSheet } from '../components/HisaabSheet'
 import { Rail } from '../components/Rail'
+import { SetupSheet } from '../components/SetupSheet'
 import { SourceNotice } from '../components/SourceNotice'
 import { TopBar } from '../components/TopBar'
 import { useRailSlips } from '../state/store'
@@ -26,6 +27,7 @@ export function CounterPage() {
       <CounterEdge />
       <BillSheet />
       <HisaabSheet />
+      <SetupSheet />
     </div>
   )
 }

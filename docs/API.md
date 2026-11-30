@@ -53,7 +53,7 @@ The full event contract is in [contract.md](contract.md). In short:
     "diarization": { "active": "Silero VAD + CAM++ voice embeddings (local)", "smart": false, "key": null, "key_set": true, "missing_key": null }
   },
   "whisper_ready": true,
-  "shop": { "name": "OrderSuno Chai Stall", "upi_vpa": "ordersuno@upi" }
+  "shop": { "upi_vpa": "sharmachai@okaxis", "shop_name": "Sharma Chai" }
 }
 ```
 
@@ -89,7 +89,21 @@ The full event contract is in [contract.md](contract.md). In short:
 | `GET /api/operator` | `{ "enrolled": true }` |
 | `DELETE /api/operator/enroll` | Forget the operator's voice. |
 
-After enrollment, the operator's turns become `operator.line` events and context for the reducer; they never make a slip.
+- Only the voiced parts of the recording are used, so pauses don't blur the voice print. Under 3 s of actual speech is rejected with a 422 that says so.
+- The voice is saved in the data folder, so it survives a restart.
+- After enrollment, the operator's turns become `operator.line` events and context for the reducer; they never make a slip.
+
+## Shop (bill and UPI QR)
+
+### `GET /api/shop` · `PUT /api/shop`
+
+```json
+{ "upi_vpa": "sharmachai@okaxis", "shop_name": "Sharma Chai" }
+```
+
+- Every bill's QR is `upi://pay?pa=<upi_vpa>&pn=<shop_name>&am=<bill total>&cu=INR`, so the customer's UPI app opens with the shop and exact amount filled in.
+- `upi_vpa` must look like `name@handle`, or be empty. Empty means the bill shows a demo QR that can't move money.
+- Saved in the data folder. `UPI_VPA` and `SHOP_NAME` in the environment are only the starting values.
 
 ## Orders
 
@@ -166,7 +180,7 @@ Body: `{ "text": "Teen Chai. Total 60 rupaye.", "language": "hinglish" }`. `lang
 | `503` | `{ "detail": "SARVAM_API_KEY not set", "fallback": "browser" }`: basic mode, so speak it in the browser. |
 | `502` | Bulbul failed; same `fallback: browser`. |
 
-## Demo and testing tools
+## Testing tools
 
 | Request | What it does |
 |---|---|

@@ -33,6 +33,7 @@ export function TopBar() {
   const mic = useCounterStore((s) => s.mic)
   const doneCount = useSpikeOrders().length
   const setHisaabOpen = useCounterStore((s) => s.setHisaabOpen)
+  const openSetup = useCounterStore((s) => s.openSetup)
 
   // One status, in priority order: no connection, then mic problems, then paused.
   const status: Status =
@@ -84,12 +85,31 @@ export function TopBar() {
         >
           {doneCount} done
         </button>
+        <SmartToggle className="hidden md:flex" />
         {/* Phone: Pause appears once the mic is on (before that, "Mic chalu karo"
             needs the room, and there's nothing to pause). Tablet: always there. */}
-        <SmartToggle className="hidden md:flex" />
         <PauseButton className={mic === 'on' ? 'shrink-0' : 'hidden md:block'} />
         <PushButton onClick={() => setHisaabOpen(true)} className="hidden md:block">
           Hisaab
+        </PushButton>
+        {/* Operator voice, menu, UPI, smart mode. Tablet: a word. Phone: a gear, and
+            only once the mic is on (before that, "Mic chalu karo" needs the room). */}
+        <PushButton onClick={() => openSetup('voice')} className="hidden shrink-0 md:block">
+          Setup
+        </PushButton>
+        <PushButton
+          onClick={() => openSetup('voice')}
+          aria-label="Setup"
+          className={`w-12 shrink-0 px-0! md:hidden ${mic === 'on' ? 'flex items-center justify-center' : 'hidden'}`}
+        >
+          {/* A cog: eight teeth around a ring */}
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" className="shrink-0">
+            <path
+              fillRule="evenodd"
+              d="M10.3 1.5h3.4l.5 2.6c.6.2 1.2.5 1.7.9l2.5-.9 1.7 2.9-2 1.8c.1.6.1 1.2 0 1.8l2 1.8-1.7 2.9-2.5-.9c-.5.4-1.1.7-1.7.9l-.5 2.6h-3.4l-.5-2.6c-.6-.2-1.2-.5-1.7-.9l-2.5.9-1.7-2.9 2-1.8c-.1-.6-.1-1.2 0-1.8l-2-1.8 1.7-2.9 2.5.9c.5-.4 1.1-.7 1.7-.9zM12 8.2a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6z"
+              transform="translate(0 1)"
+            />
+          </svg>
         </PushButton>
       </div>
     </header>

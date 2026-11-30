@@ -10,6 +10,7 @@ import json
 import logging
 from contextlib import asynccontextmanager
 
+import numpy as np
 from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
@@ -22,9 +23,10 @@ from .counter import OrderError, counter
 from .hisaab import hisaab
 from .menu import menu_store
 from .models import Menu, PerUnitModifier
-from .pipeline.audio import decode_any
+from .pipeline.audio import dbfs, decode_any
 from .pipeline.models import ensure_files, models
 from .pipeline.session import AudioSession, run_clip
+from .shop import Shop, setup_store
 from .tts import synthesize
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -43,6 +45,10 @@ async def lifespan(_: FastAPI):
         except Exception:
             log.exception("Warm-up failed; models will retry on first use")
 
+    saved_voice = setup_store.load_voice()
+    if saved_voice is not None:
+        counter.router.enroll_operator(saved_voice)
+        log.info("Operator voice restored")
     tasks = [asyncio.create_task(warm_up()), asyncio.create_task(counter.watch_stale())]
     yield
     for task in tasks:
@@ -75,7 +81,7 @@ def _settings_body() -> dict:
         "message": f"Smart mode: {', '.join(missing)} not set" if missing else None,
         "components": component_status(),
         "whisper_ready": whisper.ready,
-        "shop": {"name": settings.shop_name, "upi_vpa": settings.upi_vpa},
+        "shop": setup_store.shop.model_dump(),
     }
 
 
@@ -126,23 +132,44 @@ async def enroll_operator(request: Request, file: UploadFile | None = File(None)
         samples = await asyncio.to_thread(decode_any, data)
     except Exception as exc:
         raise HTTPException(422, f"Could not read that audio: {exc}") from exc
-    seconds = len(samples) / 16000
+    # Keep only the frames with a voice in them, so silence doesn't blur the voice print.
+    frame = 320  # 20 ms
+    voiced = [samples[i:i + frame] for i in range(0, len(samples) - frame + 1, frame)
+              if dbfs(samples[i:i + frame]) > -45]
+    seconds = len(voiced) * frame / 16000
     if seconds < 3:
-        raise HTTPException(422, f"Only {seconds:.1f} s of audio; speak for about 10 s")
-    embedding = await asyncio.to_thread(models.embedder().embed, samples)
+        raise HTTPException(422, f"Heard only {seconds:.1f} s of speech. Speak clearly for about 10 s.")
+    speech = np.concatenate(voiced)
+    embedding = await asyncio.to_thread(models.embedder().embed, speech)
     counter.router.enroll_operator(embedding)
+    setup_store.save_voice(embedding)
     return {"enrolled": True, "seconds": round(seconds, 1)}
 
 
 @app.delete("/api/operator/enroll")
 async def forget_operator():
     counter.router.operator = None
+    setup_store.save_voice(None)
     return {"enrolled": False}
 
 
 @app.get("/api/operator")
 async def operator_status():
     return {"enrolled": counter.router.operator is not None}
+
+
+# ---------------------------------------------------------------- shop (bill and UPI QR)
+
+
+@app.get("/api/shop")
+async def get_shop() -> Shop:
+    return setup_store.shop
+
+
+@app.put("/api/shop")
+async def put_shop(shop: Shop) -> Shop:
+    """The UPI ID the bill's QR pays and the name shown in the customer's UPI app."""
+    return setup_store.save_shop(shop)
 
 
 # ---------------------------------------------------------------- orders

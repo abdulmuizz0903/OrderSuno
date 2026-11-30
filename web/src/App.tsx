@@ -4,7 +4,7 @@ import { CounterPage } from './pages/CounterPage'
 import { connectCounter, disconnectCounter } from './state/counterSocket'
 
 export default function App() {
-  // Try the real server; if it can't be reached, the socket falls back to the demo.
+  // Connect to the server; if it can't be reached, the socket keeps retrying.
   useEffect(() => {
     connectCounter()
     return disconnectCounter
