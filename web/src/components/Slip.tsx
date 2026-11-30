@@ -2,8 +2,6 @@ import { motion, useAnimate } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { acceptSuggestion, discardOrder, markPaid, removeLine, setQuantity } from '../api/counterApi'
 import { confirmAndBill, registerTear } from '../lib/billing'
-import { useState } from 'react'
-import { acceptSuggestion, confirmOrder } from '../api/counterApi'
 import { formatDetails, formatQuantity, formatRupees } from '../lib/format'
 import { hangFor } from '../lib/hang'
 import { useCounterStore, type RailSlip } from '../state/store'
@@ -44,8 +42,6 @@ function Clip({ color, label }: { color: ClipColor; label: string }) {
 
 // The one-tap fix on a flagged line: tap "Samosa?" and the line becomes Samosa.
 function FlagChip({ orderId, line }: { orderId: string; line: OrderLine }) {
-// The one-tap fix on a flagged line.
-function FlagChip({ line, orderId }: { line: OrderLine; orderId: string }) {
   if (!line.suggestion) {
     return <span className="block font-medium">Menu mein nahi</span>
   }
@@ -54,7 +50,6 @@ function FlagChip({ line, orderId }: { line: OrderLine; orderId: string }) {
       type="button"
       onClick={() => acceptSuggestion(orderId, line.id)}
       aria-label={`Accept ${line.suggestion}`}
-      onClick={() => void acceptSuggestion(orderId, line.id)}
       className="mt-1 min-h-12 rounded-full border-2 border-chili bg-white/60 px-4 font-semibold text-chili"
     >
       {line.suggestion}?
@@ -130,13 +125,6 @@ function SlipLine({
 }: {
   orderId: string
   line: OrderLine
-  line,
-  orderId,
-  delay,
-  changed,
-}: {
-  line: OrderLine
-  orderId: string
   delay: number
   changed: boolean
 }) {
@@ -168,7 +156,6 @@ function SlipLine({
         <span className="text-title font-bold">{line.name}</span>
         {details && <span className="block text-steel-dark">{details}</span>}
         {line.needs_review && <FlagChip orderId={orderId} line={line} />}
-        {line.needs_review && <FlagChip line={line} orderId={orderId} />}
       </span>
       <span className="text-right">{formatRupees(line.line_total)}</span>
     </motion.li>
@@ -342,17 +329,6 @@ export function Slip({
                     />
                   ),
                 )}
-                {order.lines.map((line) => (
-                  // The fingerprint is in the key: a changed line gets a new key,
-                  // so React mounts it fresh and it stamps in again. Unchanged lines keep theirs.
-                  <SlipLine
-                    key={`${line.id}:${fingerprint(line)}`}
-                    line={line}
-                    orderId={order.id}
-                    delay={delayFor(line.id)}
-                    changed={changedIds.includes(line.id)}
-                  />
-                ))}
               </ul>
 
               <div className="mt-4 flex items-baseline justify-between border-t-2 border-dashed border-ink/40 pt-2">
@@ -430,7 +406,7 @@ export function Slip({
                   >
                     Confirm
                   </button>
-                  {/* Small text button, as the plan's slip anatomy says */}
+                  {/* Small text button: Discard is rare, Confirm is the main action */}
                   <button type="button" onClick={() => setEditing(true)} className="mt-1 min-h-12 w-full font-semibold text-steel-dark">
                     Edit
                   </button>

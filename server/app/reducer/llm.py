@@ -1,4 +1,4 @@
-"""Smart-mode order reducer: Gemini with structured JSON output (plan 3.7).
+"""Smart-mode order reducer: Gemini with structured JSON output.
 
 Input: the customer's current lines, their new utterance, the last 3
 operator lines with how long ago they were said, and the menu with aliases.

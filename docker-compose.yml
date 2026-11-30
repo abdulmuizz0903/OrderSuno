@@ -14,14 +14,17 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       SMART_MODE: ${SMART_MODE:-false}
-      UPI_VPA: ${UPI_VPA:-ordersuno@upi}
-      SHOP_NAME: ${SHOP_NAME:-OrderSuno Chai Stall}
     volumes:
       - ordersuno-data:/data
     restart: unless-stopped
 
   web:
-    build: ./web
+    build:
+      context: ./web
+      args:
+        # Baked into the bill's UPI QR. Unset = a demo QR that can't move money.
+        VITE_UPI_VPA: ${VITE_UPI_VPA:-}
+        VITE_SHOP_NAME: ${VITE_SHOP_NAME:-OrderSuno}
     ports:
       - "3000:3000"
     depends_on:

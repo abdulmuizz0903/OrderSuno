@@ -75,7 +75,7 @@ export function TopBar() {
       </h1>
 
       <div className="flex justify-end gap-3">
-        {/* Phone: the spike becomes this badge (plan 4.2). Tapping it opens the hisaab. */}
+        {/* Phone: the spike becomes this badge. Tapping it opens the hisaab. */}
         <button
           type="button"
           onClick={() => setHisaabOpen(true)}
@@ -86,12 +86,10 @@ export function TopBar() {
         </button>
         {/* Phone: Pause appears once the mic is on (before that, "Mic chalu karo"
             needs the room, and there's nothing to pause). Tablet: always there. */}
+        <SmartToggle className="hidden md:flex" />
         <PauseButton className={mic === 'on' ? 'shrink-0' : 'hidden md:block'} />
         <PushButton onClick={() => setHisaabOpen(true)} className="hidden md:block">
           Hisaab
-        <SmartToggle />
-        <PushButton onClick={() => setPaused(!paused)} disabled={status === 'offline'}>
-          {paused ? 'Resume' : 'Pause'}
         </PushButton>
       </div>
     </header>

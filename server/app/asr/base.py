@@ -1,4 +1,4 @@
-"""One interface for transcription, so the provider is a setting (plan 3.2)."""
+"""One interface for transcription, so the provider is a setting, not a rewrite."""
 
 from __future__ import annotations
 

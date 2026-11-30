@@ -28,7 +28,7 @@ const broadcast = (event) => counters.forEach((ws) => send(ws, event))
 
 // ---------- REST: confirm and paid ----------
 const server = http.createServer((req, res) => {
-  const match = req.method === 'POST' && req.url?.match(/^\/orders\/([^/]+)\/(confirm|paid)$/)
+  const match = req.method === 'POST' && req.url?.match(/^\/api\/orders\/([^/]+)\/(confirm|paid)$/)
   if (!match) return res.writeHead(404).end() // /tts too: the app then uses the browser's voice
 
   const order = orders.get(match[1])

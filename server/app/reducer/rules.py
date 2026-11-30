@@ -1,8 +1,7 @@
 """Basic-mode order reducer: Hinglish counter speech to order lines, no LLM.
 
 Same contract as the smart reducer: current lines + one new utterance +
-recent operator lines in, the full updated line list out. Rules, from
-plan section 3.7:
+recent operator lines in, the full updated line list out. The rules:
 
 - The latest quantity wins ("nahi nahi, teen chai kar do" sets chai to 3).
 - "ek aur chai" / "one more chai" adds instead.

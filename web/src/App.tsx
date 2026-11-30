@@ -1,7 +1,5 @@
 import { MotionConfig } from 'framer-motion'
 import { useEffect } from 'react'
-import { startLiveSocket, isMockMode } from './api/socket'
-import { startMockServer } from './mock/mockServer'
 import { CounterPage } from './pages/CounterPage'
 import { connectCounter, disconnectCounter } from './state/counterSocket'
 
@@ -11,8 +9,6 @@ export default function App() {
     connectCounter()
     return disconnectCounter
   }, [])
-  // Live backend by default; ?mock=1 replays the scripted story (reload to replay).
-  useEffect(() => (isMockMode() ? startMockServer() : startLiveSocket()), [])
 
   return (
     // reducedMotion="user": if the phone asks for less motion, Framer drops

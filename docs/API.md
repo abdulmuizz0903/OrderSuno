@@ -8,7 +8,7 @@ Base URL: the app's origin. In Docker, nginx serves everything on port 3000; in 
 
 ## WebSocket: `/ws/counter`
 
-The full event contract is frozen in [contract.md](contract.md). In short:
+The full event contract is in [contract.md](contract.md). In short:
 
 **Client → server**
 - Binary frames: PCM16, 16 kHz, mono, 20 ms (640 bytes) each.

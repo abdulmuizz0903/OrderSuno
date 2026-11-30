@@ -5,3 +5,9 @@ __pycache__/
 .pytest_cache/
 server/models/
 server/data/
+
+# Team-internal notes and tooling (kept locally, not published)
+docs/plan.md
+docs/DEMO.md
+CLAUDE.md
+.claude/

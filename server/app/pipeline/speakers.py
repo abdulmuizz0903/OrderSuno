@@ -1,4 +1,4 @@
-"""Who is speaking: operator, a known customer, or someone new (plan 3.3 steps 3-4).
+"""Who is speaking: operator, a known customer, or someone new.
 
 Each turn gets a voice embedding (CAM++ via sherpa-onnx, ~30 ms on CPU).
 Turns are clustered online against running customer centroids by cosine

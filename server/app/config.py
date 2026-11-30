@@ -48,7 +48,7 @@ class Settings:
     # Start in smart mode? The operator can flip it at runtime (PUT /api/settings).
     smart_mode: bool = _env_bool("SMART_MODE", False)
 
-    # Smart reducer. The plan asks for a fast model: speed beats size here.
+    # Smart reducer. A fast model: at a counter, speed beats size.
     # Flash-Lite: correct on the fixtures at ~1.3 s a turn. Any model from ListModels works here.
     gemini_model: str = _env("GEMINI_MODEL", "gemini-3.5-flash-lite")
     llm_timeout_s: float = _env_float("LLM_TIMEOUT_S", 4.0)
@@ -66,7 +66,7 @@ class Settings:
     sarvam_tts_model: str = _env("SARVAM_TTS_MODEL", "bulbul:v3")
     sarvam_tts_speaker: str = _env("SARVAM_TTS_SPEAKER", "")
 
-    # Audio pipeline tuning (plan section 3.3).
+    # Audio pipeline tuning.
     turn_pause_s: float = _env_float("TURN_PAUSE_S", 0.6)
     turn_max_s: float = _env_float("TURN_MAX_S", 8.0)
     vad_threshold: float = _env_float("VAD_THRESHOLD", 0.5)

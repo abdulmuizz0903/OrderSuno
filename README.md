@@ -1,8 +1,7 @@
 <div align="center">
-    
-<img width="200" height="150" alt="image" src="https://github.com/user-attachments/assets/d7f7c844-a808-4b71-8cbb-fb234aabd6ec" />
 
-    
+<img width="200" height="150" alt="OrderSuno" src="https://github.com/user-attachments/assets/d7f7c844-a808-4b71-8cbb-fb234aabd6ec" />
+
 # OrderSuno
 
 ### The order pad that listens.
@@ -11,7 +10,7 @@ Customers speak. Slips write themselves. The operator taps once to bill.
 
 **Voice-first order taking for busy Indian counters, built for Hinglish, crosstalk and noise.**
 
-[Run it](#run-it-in-one-command) · [How it works](#how-it-works) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md) · [Demo runbook](docs/DEMO.md)
+[Run it](#run-it-in-one-command) · [Try it](#try-it) · [How it works](#how-it-works) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md)
 
 </div>
 
@@ -39,7 +38,7 @@ Put a phone on the counter. OrderSuno listens to the whole counter and keeps **o
 - **Never guesses.** An unclear item gets a red `?` and a one-tap fix ("Samosa?"). Anything not on the menu is flagged, never invented.
 - **Never lets the LLM do maths.** The server computes every rupee from the menu.
 
-The operator's whole job becomes: glance, tap **Confirm**, hear the read-back, take payment.
+The operator's whole job becomes: glance, tap **Confirm**, show the UPI QR, tap **Paid**.
 
 ## Tested on a real counter recording
 
@@ -63,7 +62,6 @@ All three slips were correct in both modes:
 | Who is speaking, per turn | 0.05 – 0.8 s | 0.05 – 0.8 s |
 | Speech to text, per turn | 3 – 5 s (Whisper small) | **0.3 – 1.3 s** (Saaras v4) |
 | Reading the order, per turn | **under 15 ms** (rules) | 1.4 – 1.9 s (Gemini Flash-Lite) |
-| Spoken read-back | browser voice | 1.2 s (Bulbul) |
 
 One recording is a smoke test, not a benchmark. The 46 automated tests cover the edge cases.
 
@@ -73,7 +71,7 @@ One recording is a smoke test, not a benchmark. The 46 automated tests cover the
 docker compose up --build
 ```
 
-Open **http://localhost:3000**, tap **Mic chalu karo**, and order: *"do kadak chai aur ek bun maska"*.
+Open **http://localhost:3000**, tap **Mic chalu karo**, and start ordering.
 
 **No API keys, no `.env`, no GPU.** Everything runs locally in basic mode. The first build bakes about 600 MB of speech models into the image, so after that it works offline.
 
@@ -87,6 +85,29 @@ docker compose up -d --force-recreate
 If a key is missing, the button names it ("Smart mode: GEMINI_API_KEY not set") and that one part stays in basic mode. **The counter never stops taking orders.**
 
 > The mic needs a secure page. `http://localhost` is fine; for a phone on the same Wi-Fi, serve over HTTPS (for example through a tunnel).
+
+## Try it
+
+Say these out loud, with a second person for C2 and a third for C3. The operator line is optional:
+
+> **C1:** "Bhaiya, do kadak chai aur ek bun maska."
+> **C2:** "Ek maggi extra cheese."
+> **Operator:** "Maggi spicy chalega?"
+> **C2:** "Haan, par kam spicy."
+> **C1:** "Nahi nahi, teen chai kar do, ek mein cheeni kam."
+> **C3:** "Do samoosaa."
+
+You should end up with:
+
+| Slip | Total | What it shows off |
+|---|---|---|
+| **C1:** 3 Chai kadak *(1 cheeni kam)*, 1 Bun maska | ₹90 | A change of mind updates the same slip; "ek mein" is one of three |
+| **C2:** 1 Maggi extra cheese, kam spicy | ₹60 | "Haan, par kam spicy" lands on the Maggi the operator asked about |
+| **C3:** `?` 2 samoosaa | ₹30 | Unclear word flagged, never guessed; tap **Samosa?** to fix it |
+
+Then tap **Confirm** on a slip, show the UPI QR, tap **Paid**, and watch it tear off onto the spike. **Hisaab** totals the day.
+
+No mic handy? Type the same lines through the API (`POST /api/simulate/utterance`), or run any recording through the full pipeline with `POST /api/simulate/clip`. See [docs/API.md](docs/API.md).
 
 ## How it works
 
@@ -109,7 +130,7 @@ Three decisions do most of the work:
 2. **Every model has a local fallback.** Smart mode swaps in cloud models part by part. If one fails or runs slow, that single turn uses the local version and the screen says why. No key, bad network, rate limit: orders keep flowing.
 3. **Models read speech; code handles money.** The LLM never sees a price. The server checks every item against the menu, computes every total, and flags anything it isn't sure about (confidence below 0.75) for a one-tap fix.
 
-The full design, with the trade-offs: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**.
+The full design, with the trade-offs: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**. The live event format: **[docs/contract.md](docs/contract.md)**.
 
 ## Basic mode and smart mode
 
@@ -118,7 +139,6 @@ The full design, with the trade-offs: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE
 | **Needs** | nothing | `SARVAM_API_KEY`, `GEMINI_API_KEY` |
 | **Speech to text** | Whisper `small`, on the machine | Sarvam **Saaras v4** in `codemix` mode, menu items sent as keyterms |
 | **Reading the order** | Rule-based Hinglish reducer | **Gemini 3.5 Flash-Lite**, output held to a JSON schema |
-| **Read-back voice** | Browser speech | Sarvam **Bulbul** |
 | **Who is speaking** | Silero VAD + CAM++ voice embeddings, local ONNX | same |
 
 The rule-based reducer is no toy. It passes 33 tests, covering:
@@ -130,23 +150,26 @@ The rule-based reducer is no toy. It passes 33 tests, covering:
 - the *do = two / do = give* trap
 - answers to operator questions
 
-## The interface: steel counter, carbon slips
+## The counter screen: steel counter, carbon slips
 
 Every dhaba already runs on objects: a yellow carbon-copy pad, a steel rail for tickets, a spike for paid bills. OrderSuno is built out of exactly those objects, so an operator understands it in one look.
 
-- **Scribble to print.** While a customer talks, their words write onto their slip in blue pen. When the order is understood, the scribble shrinks to one "heard" line and the items stamp in.
-- **Confirm tears the slip off the rail** and drops it onto the bill spike.
+- **Scribble to print.** While a customer talks, their words write onto their slip in blue pen. When the order is understood, the scribble shrinks to one "heard" line and the items stamp in, one by one.
+- **Bill in one tap.** Confirm opens the bill with a UPI QR for the exact amount. Paid tears the slip off the rail and drops it onto the spike.
+- **Fix without typing.** Tap a `?` chip to accept the suggestion, nudge a quantity, or discard a slip.
+- **Hisaab.** The day's sales, order count and best sellers on a ruled khata page.
 - **Truck-art clip colours:** marigold, parrot, rani and peacock, one per customer.
-- **Built to read at arm's length:** 17 px minimum text, 48 px touch targets, reduced motion respected.
+- **Tablet or phone.** On a phone, the rail scrolls sideways and the spike becomes a "done" badge. 17 px minimum text and 48 px touch targets throughout, and reduced motion is respected.
+- **Never a blank screen.** With no server, the app plays a labelled demo scene; if a live server drops, the slips stay and it reconnects on its own.
 
 ## Tech stack
 
 | Layer | Stack |
 |---|---|
-| Frontend | React 19, TypeScript, Vite, Tailwind 4, Zustand, Framer Motion, AudioWorklet |
+| Frontend | React 19, TypeScript, Vite, Tailwind 4, Zustand, Framer Motion, AudioWorklet, installable PWA |
 | Backend | Python 3.11, FastAPI, WebSockets, Pydantic v2, SQLite |
 | Local AI | sherpa-onnx (Silero VAD, CAM++ speaker embeddings), faster-whisper |
-| Cloud AI | Sarvam Saaras v4 and Bulbul, Google Gemini with structured output |
+| Cloud AI | Sarvam Saaras v4, Google Gemini with structured output |
 | Ship | Docker Compose; nginx serves the app and proxies `/api` and `/ws` |
 
 ## Repository map
@@ -154,14 +177,14 @@ Every dhaba already runs on objects: a yellow carbon-copy pad, a steel rail for 
 ```
 ordersuno/
 ├── docker-compose.yml       one command, port 3000
-├── web/                     React app: counter screen, slips, mic, live socket
+├── web/                     React app: counter screen, slips, bill, mic, live socket
 ├── server/
 │   ├── app/main.py          REST under /api, live audio on /ws/counter
 │   ├── app/pipeline/        VAD, voice-change split, speaker matching, audio session
 │   ├── app/asr/             Whisper (local) and Saaras (cloud)
 │   ├── app/reducer/         rules, Gemini, pricing, transliteration
 │   └── tests/               46 tests: reducer, Gemini contract, API flow
-└── docs/                    plan, event contract, architecture, API, demo runbook
+└── docs/                    architecture, API reference, event contract
 ```
 
 ## Develop
@@ -180,16 +203,28 @@ npm install
 npm run dev                                          # http://localhost:5173
 ```
 
-The dev server proxies `/api` and `/ws` to port 8000.
+The dev server proxies `/api` and `/ws` to port 8000. More frontend commands (phone over HTTPS, a stand-in backend) are in [web/README.md](web/README.md).
 
-- Add `?mock=1` to the URL to play a scripted counter scene with no backend.
-- No mic? `POST /api/simulate/clip` runs any recording through the full pipeline. See [docs/API.md](docs/API.md).
+## Configuration
+
+Everything is optional. Copy [.env.example](.env.example) to `.env`:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `GEMINI_API_KEY` | none | Smart order reading ([free key](https://aistudio.google.com/apikey)) |
+| `SARVAM_API_KEY` | none | Smart speech to text |
+| `SMART_MODE` | `false` | Start in smart mode |
+| `WHISPER_MODEL` | `small` | Basic-mode speech model: `tiny`, `base`, `small` or `medium` |
+| `VITE_UPI_VPA` | none | The UPI ID the bill's QR pays. Unset gives a demo QR that can't move money. |
+| `VITE_SHOP_NAME` | `OrderSuno` | Shown on the bill and in the customer's UPI app |
+
+Tuning knobs for the audio pipeline are listed in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#configuration).
 
 ## What's next
 
-- **Bill sheet with UPI QR, and the Hisaab day screen.** The backend endpoints already exist.
-- **Move a line between customers, merge two slips.** Also ready in the backend.
 - **Streaming transcription,** so the handwriting appears mid-sentence.
+- **Screens for features the backend already has:** operator voice enrollment, menu editor, moving a line between customers, merging two slips.
+- **A labelled field-test set,** to turn the edit rate into a real accuracy number.
 - **Hindi and Bengali UI, thermal printer, kitchen display.**
 
 ## Team
@@ -199,7 +234,7 @@ Built at the **Scalar × Wispr Flow hackathon**, with code and prompts dictated 
 | | |
 |---|---|
 | **Abdul Muizz** | Backend: audio pipeline, speaker detection, transcription, order reducer, pricing |
-| **Babar** | Frontend: counter screen, motion design, mic capture, demo video |
+| **Babar** | Frontend: counter screen, motion design, mic capture, bill and UPI, demo video |
 
 ## License
 

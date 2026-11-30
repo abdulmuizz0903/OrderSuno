@@ -61,7 +61,7 @@ Matching after that is online clustering:
 - **Short turns:** turns under 0.9 s ("haan") give unreliable embeddings, so they join the closest known voice instead of creating a new customer.
 - **No ghost slips:** a voice that never says anything orderable (a cough, a passer-by's "hmm") is forgotten, so it never becomes a slip.
 
-**Why not diart or pyannote, as first planned?** They need torch (several GB) and a Hugging Face token with gated model terms accepted, which a judge's fresh checkout won't have. The ONNX stack is the same family of models (Silero VAD plus a VoxCeleb-trained speaker embedding), needs no token, adds about 30 MB, and was correct on the field recording.
+**Why not diart or pyannote?** They need torch (several GB) and a Hugging Face token with gated model terms accepted, which a fresh checkout won't have. The ONNX stack is the same family of models (Silero VAD plus a VoxCeleb-trained speaker embedding), needs no token, adds about 30 MB, and was correct on the field recording.
 
 ## Reading the order
 
@@ -123,7 +123,7 @@ Returning the whole order instead of a diff is the most important decision in th
 | Smart mode on, one key missing | `GET/PUT /api/settings` names the key; that part runs in basic mode. |
 | Sarvam error or timeout (10 s) | The turn is re-transcribed with local Whisper; the screen shows an `error` event. |
 | Gemini error, refusal or timeout (4 s) | The turn uses the rule reducer; the screen shows an `error` event. |
-| Bulbul unavailable | `/api/tts` answers 503 with `fallback: browser`; the browser speaks the read-back. |
+| Bulbul unavailable (`/api/tts`) | Answers 503 with `fallback: browser`, so a client can speak the text itself. |
 | Socket drops | The browser reconnects with backoff (0.5 s to 5 s); the server replays the current slips. |
 | Local models missing | They download on first start; the image already contains them. |
 | Customer walks away | `order.stale` after 120 s untouched; the operator keeps or discards the slip. |
@@ -143,7 +143,7 @@ Every setting is optional and read from the environment ([config.py](../server/a
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `SARVAM_API_KEY` | none | Saaras v4 transcription, Bulbul voice |
+| `SARVAM_API_KEY` | none | Saaras v4 transcription (and Bulbul voice for `/api/tts`) |
 | `GEMINI_API_KEY` | none | Gemini reducer |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Any model your key lists |
 | `SMART_MODE` | `false` | Start in smart mode |
@@ -159,7 +159,7 @@ Placeholder values copied from `.env.example` (starting with `your-`) count as n
 
 ## Known limits
 
-- **True simultaneous speech** (two voices on the same syllable) stays in one turn and goes to the stronger voice. Turn-taking with no pause is handled; real overlap would need a separation model. The fallback is the planned move-line and merge fixes, which the backend already supports.
+- **True simultaneous speech** (two voices on the same syllable) stays in one turn and goes to the stronger voice. Turn-taking with no pause is handled; real overlap would need a separation model. The fix today is the operator's: move a line or merge two slips, which the backend already supports.
 - **Basic-mode transcription is slow on CPU** (3–5 s per turn with Whisper small). Smart mode is the live-demo path; `WHISPER_MODEL=base` trades accuracy for speed.
 - **One counter per server.** All sockets share one set of slips, which is right for a stall. A second open tab with its mic on will also be heard.
-- **Accuracy is measured on one field recording.** A larger labelled set (`demo/ground_truth.json` in the plan) is the next step for a real edit-rate number.
+- **Accuracy is measured on one field recording.** A larger labelled set of counter recordings is the next step for a real edit-rate number.

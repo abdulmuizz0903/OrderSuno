@@ -1,4 +1,4 @@
-"""Streaming speech detection and turn segmenting (plan 3.3 steps 2 and 5).
+"""Streaming speech detection and turn segmenting.
 
 Silero VAD (ONNX, via sherpa-onnx) splits the stream into speech segments.
 A segment closes after TURN_PAUSE_S of silence or TURN_MAX_S of continuous

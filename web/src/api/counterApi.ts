@@ -4,8 +4,8 @@ import type { Order, OrderLine } from '../types/contract'
 // Operator actions. Each one is "ask the server; the server answers with
 // order.updated over the socket". In demo mode we play the server's part locally.
 //
-// If the server is live but hasn't built that endpoint yet (404 / 405 / 501),
-// we also do it locally, so nothing gets stuck during the hackathon.
+// If the server answers 404 / 405 / 501 (an older or stand-in server without
+// that endpoint), we also do it locally, so the counter never gets stuck.
 
 type Outcome = 'done' | 'not-built' | 'failed'
 const NOT_BUILT = [404, 405, 501]
@@ -58,21 +58,21 @@ async function act(
 
 // ---------- Status ----------
 
-// Confirm locks the order (contract: POST /orders/{id}/confirm).
+// Confirm locks the order (POST /api/orders/{id}/confirm).
 export const confirmOrder = (orderId: string) =>
-  act(orderId, { method: 'POST', path: `/orders/${orderId}/confirm` }, (o) => ({ ...o, status: 'confirmed' }), 'Confirm')
+  act(orderId, { method: 'POST', path: `/api/orders/${orderId}/confirm` }, (o) => ({ ...o, status: 'confirmed' }), 'Confirm')
 
-// Paid closes it (contract: POST /orders/{id}/paid).
+// Paid closes it and writes it to the day's hisaab (POST /api/orders/{id}/paid).
 export const markPaid = (orderId: string) =>
-  act(orderId, { method: 'POST', path: `/orders/${orderId}/paid` }, (o) => ({ ...o, status: 'paid' }), 'Paid')
+  act(orderId, { method: 'POST', path: `/api/orders/${orderId}/paid` }, (o) => ({ ...o, status: 'paid' }), 'Paid')
 
-// Discard drops it (contract: POST /orders/{id}/discard).
+// Discard drops it (POST /api/orders/{id}/discard).
 export const discardOrder = (orderId: string) =>
-  act(orderId, { method: 'POST', path: `/orders/${orderId}/discard` }, (o) => ({ ...o, status: 'discarded' }), 'Discard')
+  act(orderId, { method: 'POST', path: `/api/orders/${orderId}/discard` }, (o) => ({ ...o, status: 'discarded' }), 'Discard')
 
-// ---------- Line edits (contract: PATCH /orders/{id}/lines/{line_id}) ----------
-// Body shape isn't frozen yet; we send { quantity } or { accept_suggestion: true }.
-// The server recomputes prices. Locally we keep the same price per unit.
+// ---------- Line edits (PATCH /api/orders/{id}/lines/{line_id}) ----------
+// We send { quantity } or { accept_suggestion: true }; the server recomputes
+// prices. Locally (demo mode) we keep the same price per unit.
 
 function updateLine(order: Order, lineId: string, change: (line: OrderLine) => OrderLine | null): Order {
   const lines = order.lines.flatMap((line) => {
@@ -86,7 +86,7 @@ function updateLine(order: Order, lineId: string, change: (line: OrderLine) => O
 export const setQuantity = (orderId: string, lineId: string, quantity: number) =>
   act(
     orderId,
-    { method: 'PATCH', path: `/orders/${orderId}/lines/${lineId}`, body: { quantity } },
+    { method: 'PATCH', path: `/api/orders/${orderId}/lines/${lineId}`, body: { quantity } },
     (o) =>
       updateLine(o, lineId, (line) =>
         quantity <= 0
@@ -106,7 +106,7 @@ export const removeLine = (orderId: string, lineId: string) => setQuantity(order
 export const acceptSuggestion = (orderId: string, lineId: string) =>
   act(
     orderId,
-    { method: 'PATCH', path: `/orders/${orderId}/lines/${lineId}`, body: { accept_suggestion: true } },
+    { method: 'PATCH', path: `/api/orders/${orderId}/lines/${lineId}`, body: { accept_suggestion: true } },
     (o) =>
       updateLine(o, lineId, (line) => ({
         ...line,
@@ -118,85 +118,10 @@ export const acceptSuggestion = (orderId: string, lineId: string) =>
       })),
     'Badlav',
   )
-import type { Order } from '../types/contract'
-import { isMockMode } from './socket'
 
-// Operator actions. Each one is "ask the server, the server answers with
-// order.updated" (over the socket too, so every screen stays in step).
-// With ?mock=1 there is no server, so the mock answers locally.
-
-async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`/api${path}`, {
-    ...init,
-    headers: { 'Content-Type': 'application/json', ...init?.headers },
-  })
-  if (!res.ok) {
-    const body = await res.json().catch(() => ({}))
-    throw new Error(body.detail ?? `${res.status} ${res.statusText}`)
-  }
-  return res.json() as Promise<T>
-}
-
-function applyOrder(order: Order) {
-  useCounterStore.getState().applyEvent({ type: 'order.updated', order })
-}
-
-export async function confirmOrder(orderId: string) {
-  const { orders } = useCounterStore.getState()
-  const order = orders[orderId]
-  if (!order) return
-
-  if (isMockMode()) {
-    applyOrder({ ...order, status: 'confirmed', updated_at: new Date().toISOString() })
-    return
-  }
-  try {
-    const res = await api<{ order: Order; read_back: { text: string; language: string } }>(
-      `/orders/${orderId}/confirm`,
-      { method: 'POST' },
-    )
-    applyOrder(res.order)
-    void playReadBack(res.read_back.text, res.read_back.language)
-  } catch (err) {
-    useCounterStore.getState().applyEvent({ type: 'error', message: String((err as Error).message) })
-  }
-}
-
-export async function acceptSuggestion(orderId: string, lineId: string) {
-  if (isMockMode()) return
-  const res = await api<{ orders: Order[] }>(`/orders/${orderId}/lines/${lineId}`, {
-    method: 'PATCH',
-    body: JSON.stringify({ accept_suggestion: true }),
-  })
-  res.orders.forEach(applyOrder)
-}
-
-// Read-back: Sarvam Bulbul through the server in smart mode; when the server
-// says it has no voice (503, basic mode), the browser speaks it instead.
-export async function playReadBack(text: string, language: string) {
-  try {
-    const res = await fetch('/api/tts', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text, language }),
-    })
-    if (res.ok) {
-      const url = URL.createObjectURL(await res.blob())
-      const audio = new Audio(url)
-      audio.onended = () => URL.revokeObjectURL(url)
-      await audio.play()
-      return
-    }
-  } catch {
-    // network trouble: fall through to the browser voice
-  }
-  if (!('speechSynthesis' in window)) return
-  const speech = new SpeechSynthesisUtterance(text)
-  speech.lang = language === 'bengali' ? 'bn-IN' : language === 'english' ? 'en-IN' : 'hi-IN'
-  window.speechSynthesis.speak(speech)
-}
-
-// ---------- Smart mode ----------
+// ---------- Smart mode (GET / PUT /api/settings) ----------
+// Basic mode runs on local models with no keys. Smart mode swaps in Sarvam and
+// Gemini; a part whose key is missing is named in `message` and stays on basic.
 
 export interface ServerSettings {
   smart_mode: boolean
@@ -205,7 +130,13 @@ export interface ServerSettings {
   components: Record<string, { active: string; smart: boolean; missing_key: string | null }>
 }
 
-export const getSettings = () => api<ServerSettings>('/settings')
+async function settingsRequest(init?: RequestInit): Promise<ServerSettings> {
+  const res = await fetch('/api/settings', { ...init, headers: { 'content-type': 'application/json' } })
+  if (!res.ok) throw new Error(`Settings: ${res.status}`)
+  return res.json() as Promise<ServerSettings>
+}
+
+export const getSettings = () => settingsRequest()
 
 export const setSmartMode = (smart_mode: boolean) =>
-  api<ServerSettings>('/settings', { method: 'PUT', body: JSON.stringify({ smart_mode }) })
+  settingsRequest({ method: 'PUT', body: JSON.stringify({ smart_mode }) })

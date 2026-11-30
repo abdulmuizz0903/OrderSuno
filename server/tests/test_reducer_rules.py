@@ -1,4 +1,4 @@
-"""Reducer fixtures (plan 3.7): mind changes, cancels, weights, per-unit
+"""Reducer fixtures: mind changes, cancels, weights, per-unit
 modifiers, Bengali numbers, operator questions and items not on the menu.
 
 Each fixture plays a list of utterances into one customer's slip and checks
