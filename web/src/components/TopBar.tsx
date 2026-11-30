@@ -1,6 +1,7 @@
 import { startListening } from '../audio/micController'
 import { useCounterStore } from '../state/store'
 import { PushButton } from './PushButton'
+import { SmartToggle } from './SmartToggle'
 import { Waveform } from './Waveform'
 
 type Status = 'listening' | 'paused' | 'offline' | 'micOff' | 'micDenied' | 'micFailed'
@@ -68,6 +69,7 @@ export function TopBar() {
       </h1>
 
       <div className="flex justify-end gap-3">
+        <SmartToggle />
         <PushButton onClick={() => setPaused(!paused)} disabled={status === 'offline'}>
           {paused ? 'Resume' : 'Pause'}
         </PushButton>

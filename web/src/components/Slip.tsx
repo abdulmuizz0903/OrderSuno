@@ -1,6 +1,6 @@
 import { motion, useAnimate } from 'framer-motion'
 import { useState } from 'react'
-import { confirmOrder } from '../api/counterApi'
+import { acceptSuggestion, confirmOrder } from '../api/counterApi'
 import { formatDetails, formatQuantity, formatRupees } from '../lib/format'
 import { hangFor } from '../lib/hang'
 import type { RailSlip } from '../state/store'
@@ -40,7 +40,7 @@ function Clip({ color, label }: { color: ClipColor; label: string }) {
 }
 
 // The one-tap fix on a flagged line.
-function FlagChip({ line }: { line: OrderLine }) {
+function FlagChip({ line, orderId }: { line: OrderLine; orderId: string }) {
   if (!line.suggestion) {
     return <span className="block font-medium">Menu mein nahi</span>
   }
@@ -48,6 +48,7 @@ function FlagChip({ line }: { line: OrderLine }) {
     <button
       type="button"
       aria-label={`Accept ${line.suggestion}`}
+      onClick={() => void acceptSuggestion(orderId, line.id)}
       className="mt-1 min-h-12 rounded-full border-2 border-chili bg-white/60 px-4 font-semibold text-chili"
     >
       {line.suggestion}?
@@ -72,7 +73,17 @@ const fingerprint = (l: OrderLine) =>
 
 // One printed row: quantity | name and details | price.
 // It stamps in when it first appears; a changed line also gets a marker swipe.
-function SlipLine({ line, delay, changed }: { line: OrderLine; delay: number; changed: boolean }) {
+function SlipLine({
+  line,
+  orderId,
+  delay,
+  changed,
+}: {
+  line: OrderLine
+  orderId: string
+  delay: number
+  changed: boolean
+}) {
   const details = formatDetails(line)
   return (
     // baseline: the small price sits on the same line as the big name
@@ -100,7 +111,7 @@ function SlipLine({ line, delay, changed }: { line: OrderLine; delay: number; ch
       <span>
         <span className="text-title font-bold">{line.name}</span>
         {details && <span className="block text-steel-dark">{details}</span>}
-        {line.needs_review && <FlagChip line={line} />}
+        {line.needs_review && <FlagChip line={line} orderId={orderId} />}
       </span>
       <span className="text-right">{formatRupees(line.line_total)}</span>
     </motion.li>
@@ -227,6 +238,7 @@ export function Slip({
                   <SlipLine
                     key={`${line.id}:${fingerprint(line)}`}
                     line={line}
+                    orderId={order.id}
                     delay={delayFor(line.id)}
                     changed={changedIds.includes(line.id)}
                   />
