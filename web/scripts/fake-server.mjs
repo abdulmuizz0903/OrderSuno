@@ -26,21 +26,29 @@ function send(ws, event) {
 
 const broadcast = (event) => counters.forEach((ws) => send(ws, event))
 
-// ---------- REST: confirm ----------
+// ---------- REST: confirm and paid ----------
 const server = http.createServer((req, res) => {
-  const match = req.method === 'POST' && req.url?.match(/^\/orders\/([^/]+)\/confirm$/)
-  if (!match) return res.writeHead(404).end()
+  const match = req.method === 'POST' && req.url?.match(/^\/orders\/([^/]+)\/(confirm|paid)$/)
+  if (!match) return res.writeHead(404).end() // /tts too: the app then uses the browser's voice
 
   const order = orders.get(match[1])
   if (!order) return res.writeHead(404).end()
+
+  if (match[2] === 'paid') {
+    broadcast({ type: 'order.updated', order: { ...order, status: 'paid', updated_at: new Date().toISOString() } })
+    console.log(`₹ paid ${order.id} (${order.customer_id}): ${order.total} rupaye`)
+    return res.writeHead(200).end()
+  }
 
   broadcast({
     type: 'order.updated',
     order: { ...order, status: 'confirmed', updated_at: new Date().toISOString() },
   })
-  const readback = `${order.lines.map((l) => `${l.quantity} ${l.name}`).join(', ')}. Total ${order.total} rupaye.`
-  console.log(`✓ confirmed ${order.id} (${order.customer_id}): ${readback}`)
-  res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ readback }))
+  // No read-back text: each tab plays its own copy of the story, so this server's
+  // idea of the order can lag behind the screen. The app then builds the read-back
+  // from exactly what's on its bill. (The real server is the one source of truth.)
+  console.log(`✓ confirmed ${order.id} (${order.customer_id}), total ${order.total}`)
+  res.writeHead(200, { 'content-type': 'application/json' }).end('{}')
 })
 
 // ---------- WebSocket: audio in, events out ----------

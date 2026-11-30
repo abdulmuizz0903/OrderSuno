@@ -1,9 +1,10 @@
 import { motion, useAnimate } from 'framer-motion'
-import { useState } from 'react'
-import { confirmOrder } from '../api/counterApi'
+import { useEffect, useState } from 'react'
+import { markPaid } from '../api/counterApi'
+import { confirmAndBill, registerTear } from '../lib/billing'
 import { formatDetails, formatQuantity, formatRupees } from '../lib/format'
 import { hangFor } from '../lib/hang'
-import type { RailSlip } from '../state/store'
+import { useCounterStore, type RailSlip } from '../state/store'
 import type { ClipColor, Order, OrderLine } from '../types/contract'
 import { Scribble } from './Scribble'
 
@@ -135,6 +136,7 @@ export function Slip({
   const { order, handwriting } = slip
   const serial = order?.id.replace(/\D/g, '')
   const hang = hangFor(slip.customerId)
+  const openBill = useCounterStore((s) => s.openBill)
 
   // Compare with the previous version of the order to find what changed.
   const [previousOrder, setPreviousOrder] = useState(order)
@@ -150,7 +152,17 @@ export function Slip({
   const delayFor = (id: string) => SHRINK + Math.max(0, printing.indexOf(id)) * GAP
   const totalDelay = SHRINK + printing.length * GAP
 
-  // ---------- Confirm: tear off, then fly to the spike ----------
+  // ---------- Confirm: read-back and bill ----------
+  const [confirming, setConfirming] = useState(false)
+  async function confirm() {
+    if (!order || confirming) return
+    setConfirming(true)
+    await confirmAndBill(order.id) // reads the order aloud and opens the bill sheet
+    setConfirming(false)
+  }
+  const confirmed = order?.status === 'confirmed'
+
+  // ---------- Paid: tear off, then fly to the spike ----------
   const [paper, animate] = useAnimate()
   const [tearing, setTearing] = useState(false)
   const pull = hang.tilt < 0 ? -1 : 1 // tear further the way it already leans
@@ -162,15 +174,18 @@ export function Slip({
     await animate(paper.current, { y: hang.drop - 5, rotate: hang.tilt - pull * 1.5 }, { duration: 0.08 })
     // 2. it rips free: drops and twists
     await animate(paper.current, { y: hang.drop + 26, rotate: hang.tilt + pull * 7 }, { duration: 0.16, ease: 'easeIn' })
-    // 3. confirmed: the order leaves the rail and joins the spike. Framer sees the
+    // 3. paid: the order leaves the rail and joins the spike. Framer sees the
     //    same layoutId on the spike and flies the paper there.
-    const ok = await confirmOrder(order.id)
+    const ok = await markPaid(order.id)
     if (!ok) {
       // The server said no (or wasn't there): hang the slip back up, try again later.
       setTearing(false)
       await animate(paper.current, { y: hang.drop, rotate: hang.tilt }, { duration: 0.2 })
     }
   }
+
+  // Paid is pressed in the bill sheet; let it find this slip's tear by order id.
+  useEffect(() => (order ? registerTear(order.id, tearOff) : undefined))
 
   return (
     // layout="position": when a neighbour leaves, slide over smoothly (position only,
@@ -200,8 +215,20 @@ export function Slip({
         }}
         className="-mt-3 w-full drop-shadow-[3px_4px_0_var(--color-ink)]"
       >
-        <div className={`perforated paper pt-7 pb-5 pl-5 ${crowded ? 'pr-10' : 'pr-5'}`}>
+        <div className={`perforated paper relative pt-7 pb-5 pl-5 ${crowded ? 'pr-10' : 'pr-5'}`}>
           {serial && <p className="text-right text-label text-chili">No. {serial}</p>}
+
+          {confirmed && (
+            // Rubber stamp in carbon ink: "the bill is made, waiting for payment"
+            <motion.p
+              initial={{ scale: 1.4, opacity: 0 }}
+              animate={{ scale: 1, opacity: 0.85 }}
+              transition={{ duration: 0.15 }}
+              className="absolute top-12 right-6 z-10 -rotate-12 rounded-sm border-[3px] border-carbon px-2 text-title font-bold text-carbon"
+            >
+              Bill bana
+            </motion.p>
+          )}
 
           {/* Live handwriting while they speak; afterwards, the small heard record */}
           {handwriting ? (
@@ -251,14 +278,25 @@ export function Slip({
                 </motion.span>
               </div>
 
-              <button
-                type="button"
-                onClick={tearOff}
-                disabled={tearing}
-                className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
-              >
-                Confirm
-              </button>
+              {confirmed ? (
+                // Waiting for payment: stays on the rail, stamped, bill one tap away
+                <button
+                  type="button"
+                  onClick={() => openBill(order.id)}
+                  className="mt-4 min-h-12 w-full border-2 border-ink font-semibold text-ink"
+                >
+                  Bill dikhao
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={confirm}
+                  disabled={confirming}
+                  className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
+                >
+                  Confirm
+                </button>
+              )}
             </>
           )}
         </div>

@@ -15,7 +15,7 @@ export async function openMic(
   const stream = await navigator.mediaDevices.getUserMedia({
     audio: {
       channelCount: 1,
-      echoCancellation: true, // don't hear the read-back speaker as a customer
+      echoCancellation: true, // don't pick up the phone's own speaker
       noiseSuppression: false, // the server's VAD wants real noise to judge it
       autoGainControl: true, // near and far customers end up at a similar loudness
     },
