@@ -27,6 +27,10 @@ Timestamps are ISO 8601 strings.
 { "type": "operator.line", "text": "Maggi spicy chalega?" }
 
 { "type": "noise.high" }
+  Sent when noise stays high with no speech for 10 s.
+
+{ "type": "noise.ok" }
+  Sent when noise drops back to normal. Frontend hides the noise banner.
 
 { "type": "order.stale", "order_id": "o5" }
 
@@ -52,12 +56,28 @@ Timestamps are ISO 8601 strings.
 {
   "id": "l1",
   "menu_item_id": "maggi",     // null if not on menu
+  "name": "Maggi",             // display name from the menu; heard_as if not on menu
+  "unit": "plate",             // piece | cup | plate | kg | gram | packet
   "heard_as": "maggi",
   "quantity": 1,
   "modifiers": ["extra cheese"],
-  "per_unit_modifiers": [],
+  "per_unit_modifiers": [],    // see below
   "line_total": 50,
   "confidence": 0.92,
   "needs_review": false,
   "suggestion": null           // e.g. "Samosa" when needs_review is true
 }
+
+## per_unit_modifiers
+Modifiers that apply to only some of the units on a line.
+Each entry: { "count": number, "modifiers": [string] }
+
+Example: "teen chai, ek mein cheeni kam"
+{ "quantity": 3, "modifiers": [],
+  "per_unit_modifiers": [ { "count": 1, "modifiers": ["cheeni kam"] } ] }
+Frontend shows: 3 Chai (1 cheeni kam)
+
+## Changes from the first version
+- OrderLine: added name and unit
+- Added the noise.ok event
+- Defined the shape of per_unit_modifiers
