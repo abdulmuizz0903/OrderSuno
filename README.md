@@ -1,5 +1,8 @@
 <div align="center">
+    
+<img width="200" height="150" alt="image" src="https://github.com/user-attachments/assets/d7f7c844-a808-4b71-8cbb-fb234aabd6ec" />
 
+    
 # OrderSuno
 
 ### The order pad that listens.
