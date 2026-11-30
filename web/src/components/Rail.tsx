@@ -16,8 +16,7 @@ function Bracket({ side }: { side: 'left' | 'right' }) {
   )
 }
 
-// The steel ticket rail. Slips passed as children hang below it,
-// with their top edge tucked behind the lip.
+// The steel ticket rail. Slips passed as children hang below it from their clips.
 export function Rail({ children, empty }: { children: ReactNode; empty: boolean }) {
   return (
     <section aria-label="Order rail" className="mt-3 px-4">
@@ -29,8 +28,9 @@ export function Rail({ children, empty }: { children: ReactNode; empty: boolean 
         <Bracket side="right" />
       </div>
 
-      {/* -mt-2 pulls the slips up behind the lip, so they look tucked in */}
-      <div className="relative z-10 -mt-2 flex items-start gap-8 px-10">
+      {/* No z-index here on purpose: then each slip's clip (z-30) can draw
+          on top of the rail (z-20), as if it grips the rail. */}
+      <div className="flex items-start gap-8 px-10">
         {empty ? (
           <p className="mt-10 max-w-[34ch] text-steel-dark">
             Counter khaali hai. Jaise hi koi order bolega, slip yahan aayegi.

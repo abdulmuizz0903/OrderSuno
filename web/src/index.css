@@ -82,6 +82,33 @@ body {
   box-shadow: 0 4px 0 rgb(30 34 43 / 0.22);
 }
 
+/* ---------- Slip ---------- */
+
+/* Cheap order-pad paper: an uneven tone (slow noise) plus fine fibre
+   speckle (fast noise), both grey and faint, multiplied into the yellow. */
+:root {
+  --paper-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='tone'><feTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><filter id='fibre'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23tone)' opacity='0.10'/><rect width='100%' height='100%' filter='url(%23fibre)' opacity='0.13'/></svg>");
+}
+
+@utility paper {
+  background-color: var(--color-slip);
+  background-image: var(--paper-grain);
+  background-blend-mode: multiply;
+}
+
+/* Torn-off-the-pad top edge. Two stencil layers:
+   1. a strip of half-circle holes along the top, repeating every 14px
+   2. solid everywhere below that strip */
+@utility perforated {
+  --hole: 5px;
+  --pitch: 14px;
+  mask:
+    radial-gradient(circle var(--hole) at 50% 0, transparent 98%, black)
+      top left / var(--pitch) calc(var(--hole) * 2) repeat-x,
+    linear-gradient(black, black)
+      0 calc(var(--hole) * 2) / 100% calc(100% - var(--hole) * 2) no-repeat;
+}
+
 /* Screw head: domed, with a slot */
 .screw {
   position: relative;

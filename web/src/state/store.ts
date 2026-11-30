@@ -113,7 +113,7 @@ export interface RailSlip {
   handwriting: Handwriting | null
 }
 
-const customerNumber = (id: string) => Number(id.replace(/\D/g, '')) || 0
+export const customerNumber = (id: string) => Number(id.replace(/\D/g, '')) || 0
 
 // Slips hanging on the rail: anyone talking now, or with a live order.
 export function useRailSlips(): RailSlip[] {
