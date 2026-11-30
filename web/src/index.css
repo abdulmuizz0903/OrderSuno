@@ -1,0 +1,33 @@
+@import "tailwindcss";
+
+@theme {
+  /* Counter colours */
+  --color-steel: #C7CED1;
+  --color-steel-deep: #8E989D;
+  --color-slip: #FFF2A8;
+  --color-carbon: #24338F;
+  --color-ink: #1E222B;
+  --color-chili: #C62D2D;
+
+  /* Customer clip colours */
+  --color-marigold: #F0A30A;
+  --color-parrot: #3E9B4F;
+  --color-rani: #D1386C;
+  --color-peacock: #12707A;
+
+  /* Fonts */
+  --font-sans: "Anek Latin", "Anek Devanagari", "Anek Bangla", system-ui, sans-serif;
+  --font-hand: "Kalam", cursive;
+
+  /* Type scale */
+  --text-label: 14px;
+  --text-body: 17px;
+  --text-title: 22px;
+  --text-heading: 30px;
+  --text-total: 44px;
+}
+
+body {
+  @apply bg-steel text-ink font-sans text-body;
+  font-variant-numeric: tabular-nums;
+}
