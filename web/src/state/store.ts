@@ -26,16 +26,29 @@ interface CounterState {
   lastError: string | null
   connection: Connection
   paused: boolean // app state, not from the server
+  billOrderId: string | null
+  hisaabOpen: boolean
   mic: MicState // the device, not the order data: reset() leaves it alone
   micLevel: number // 0..1, about 25 updates a second
+  source: Source // where events come from; reset() leaves it alone too
 
   applyEvent: (event: ServerEvent) => void
   setConnection: (connection: Connection) => void
   setPaused: (paused: boolean) => void
   setMic: (mic: MicState) => void
   setMicLevel: (level: number) => void
+  setSource: (source: Source) => void
+  openBill: (orderId: string) => void
+  closeBill: () => void
+  clearError: () => void
+  setHisaabOpen: (open: boolean) => void
+  keepOrder: (orderId: string) => void // "Customer chala gaya?" → Keep
   reset: () => void
 }
+
+// connecting: first try. live: the real server. demo: couldn't connect, mock is playing.
+// reconnecting: was live, the connection dropped; slips stay, retrying.
+export type Source = 'connecting' | 'live' | 'demo' | 'reconnecting'
 
 export type MicState = 'off' | 'starting' | 'on' | 'denied' | 'failed'
 
@@ -50,12 +63,15 @@ const empty = {
   lastError: null,
   connection: 'idle' as Connection,
   paused: false,
+  billOrderId: null as string | null, // the order whose bill sheet is open
+  hisaabOpen: false,
 }
 
 export const useCounterStore = create<CounterState>()((set) => ({
   ...empty,
   mic: 'off',
   micLevel: 0,
+  source: 'connecting',
 
   // The one door every server event walks through: mock, live socket or replay.
   applyEvent: (event) =>
@@ -111,6 +127,12 @@ export const useCounterStore = create<CounterState>()((set) => ({
   setPaused: (paused) => set({ paused }), // step 4 also sends { type: 'pause' } to the server
   setMic: (mic) => set({ mic }),
   setMicLevel: (micLevel) => set({ micLevel }),
+  setSource: (source) => set({ source }),
+  openBill: (billOrderId) => set({ billOrderId }),
+  closeBill: () => set({ billOrderId: null }),
+  clearError: () => set({ lastError: null }),
+  setHisaabOpen: (hisaabOpen) => set({ hisaabOpen }),
+  keepOrder: (orderId) => set((s) => ({ staleOrderIds: s.staleOrderIds.filter((id) => id !== orderId) })),
   reset: () => set(empty),
 }))
 
@@ -125,7 +147,9 @@ export interface RailSlip {
 
 export const customerNumber = (id: string) => Number(id.replace(/\D/g, '')) || 0
 
-// Slips hanging on the rail: anyone talking now, or with a live order.
+// Slips hanging on the rail: anyone talking now, or with an order not yet paid.
+// Our display rule (tell the backend): live and confirmed stay on the rail,
+// only paid goes to the spike. The WebSocket messages don't change.
 export function useRailSlips(): RailSlip[] {
   // Pick each raw piece separately so this re-renders only when one changes...
   const orders = useCounterStore((s) => s.orders)
@@ -139,7 +163,8 @@ export function useRailSlips(): RailSlip[] {
     const slips: RailSlip[] = []
     for (const [customerId, color] of Object.entries(speakers)) {
       const mine = all.filter((o) => o.customer_id === customerId)
-      const order = mine.find((o) => o.status === 'live') ?? null
+      const order =
+        mine.find((o) => o.status === 'live') ?? mine.find((o) => o.status === 'confirmed') ?? null
       const writing = handwriting[customerId] ?? null
       const justArrived = mine.length === 0 // new speaker, no order yet
       if (order || writing || justArrived) {
@@ -150,13 +175,13 @@ export function useRailSlips(): RailSlip[] {
   }, [orders, speakers, handwriting])
 }
 
-// Bills stabbed on the spike: confirmed or paid, newest on top.
+// Bills stabbed on the spike: paid, newest on top.
 export function useSpikeOrders(): Order[] {
   const orders = useCounterStore((s) => s.orders)
   return useMemo(
     () =>
       Object.values(orders)
-        .filter((o) => o.status === 'confirmed' || o.status === 'paid')
+        .filter((o) => o.status === 'paid')
         .sort((a, b) => b.updated_at.localeCompare(a.updated_at)),
     [orders],
   )

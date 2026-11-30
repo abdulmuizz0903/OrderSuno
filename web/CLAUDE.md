@@ -36,9 +36,13 @@ Babar is building the OrderSuno frontend for the Scalar x Wispr Flow hackathon, 
 | 2. Counter screen | 15:45 |
 | 3. Slip details, scribble-to-print | 17:15 |
 | 4. Mic, live WebSocket | 18:45 |
-| 5. Bill, UPI QR | 19:45 |
-| 6. Demo mode, phone layout | 21:15 |
-| Polish and buffer | 21:45 |
-| Demo video, backup video | 00:00 |
+| 5. Bill, UPI QR | 19:45 (done ~20:00) |
+| 6. Demo mode, phone layout | 21:30 |
+| Polish and buffer | 22:45 |
+| Demo video, backup video (~45 min, Babar's estimate) | 23:30 |
+| Spare | 00:00 |
+
+Decisions so far: no spoken read-back (Babar: gimmicky). Cut: noise slider, Hisaab page, print bill.
+Display rule: confirmed orders stay on the rail ("Bill bana"); only paid go to the spike.
 
 If a step runs more than ~30 minutes over, say so and suggest what to cut (P1/P2 items from plan section 0 go first).

@@ -1,0 +1,11 @@
+{
+  "name": "OrderSuno",
+  "short_name": "OrderSuno",
+  "description": "Voice-first order taking for busy Indian counters",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#C7CED1",
+  "theme_color": "#C7CED1",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
