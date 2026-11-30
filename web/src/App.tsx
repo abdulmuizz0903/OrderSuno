@@ -1,38 +1,29 @@
 import { useEffect, useState } from 'react'
+import { Rail } from './components/Rail'
+import { TopBar } from './components/TopBar'
 import { startMockServer } from './mock/mockServer'
 import { useCounterStore, useRailSlips, useSpikeOrders } from './state/store'
 
-// Temporary debug page for step 1: proves events flow into the store.
-// Step 2 replaces this with the real counter screen.
+// Work in progress: real top bar and rail, plain debug slips for now.
+// The next piece replaces the debug slips with the real Slip.
 export default function App() {
   const [run, setRun] = useState(0)
   useEffect(() => startMockServer(), [run]) // start on load; the returned stop() cleans up
 
   const slips = useRailSlips()
   const spike = useSpikeOrders()
-  const connection = useCounterStore((s) => s.connection)
   const operatorLine = useCounterStore((s) => s.operatorLine)
   const noiseHigh = useCounterStore((s) => s.noiseHigh)
   const stale = useCounterStore((s) => s.staleOrderIds)
   const latency = useCounterStore((s) => s.latency)
 
   return (
-    <div className="p-6 space-y-4">
-      <div className="flex gap-4 items-center flex-wrap">
-        <b>Debug: store</b>
-        <span>connection: {connection}</span>
-        <span>noise: {noiseHigh ? 'HIGH' : 'ok'}</span>
-        <span>latency: {latency ? JSON.stringify(latency) : '-'}</span>
-        <button className="border border-ink px-3 py-1" onClick={() => setRun((r) => r + 1)}>
-          Replay mock
-        </button>
-      </div>
+    <>
+      <TopBar />
 
-      <p>operator: {operatorLine ?? '-'}</p>
-
-      <div className="flex gap-4 flex-wrap items-start">
+      <Rail empty={slips.length === 0}>
         {slips.map((slip) => (
-          <div key={slip.customerId} className="bg-slip p-3 w-64 border border-ink">
+          <div key={slip.customerId} className="bg-slip px-3 pt-5 pb-3 w-64 border border-ink">
             <p>
               <b>{slip.customerId}</b> ({slip.color})
               {slip.order && stale.includes(slip.order.id) && ' STALE'}
@@ -52,9 +43,18 @@ export default function App() {
             {slip.order && <p className="font-bold">₹{slip.order.total}</p>}
           </div>
         ))}
-      </div>
+      </Rail>
 
-      <p>spike: {spike.map((o) => `${o.customer_id} ₹${o.total} (${o.status})`).join(', ') || '-'}</p>
-    </div>
+      <div className="mt-10 p-6 space-y-2 text-label text-steel-dark">
+        <p>
+          debug: noise {noiseHigh ? 'HIGH' : 'ok'} · latency {latency ? JSON.stringify(latency) : '-'} ·
+          operator {operatorLine ?? '-'} · spike{' '}
+          {spike.map((o) => `${o.customer_id} ₹${o.total}`).join(', ') || '-'}
+        </p>
+        <button className="border border-steel-dark px-3 py-1" onClick={() => setRun((r) => r + 1)}>
+          Replay mock
+        </button>
+      </div>
+    </>
   )
 }

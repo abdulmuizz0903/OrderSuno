@@ -18,7 +18,7 @@ Babar is building the OrderSuno frontend for the Scalar x Wispr Flow hackathon, 
 3. Show the result in the browser pane, then **wait for Babar to say "next"**.
 4. When anything new appears (a library like Zustand or Framer Motion, or an API like AudioWorklet), first give a 3-line explanation.
 5. Every few steps, ask one multiple-choice question to check understanding.
-6. Suggest a Git commit (with a message) whenever something works. Don't commit without Babar's OK.
+6. Never run `git commit` or `git push`. When something works, tell Babar it's a good time to commit, list the files to include, and give a commit message. Babar runs the commit and push.
 7. Watch the clock and warn Babar if we're falling behind.
 
 ## Build order

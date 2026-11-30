@@ -25,9 +25,11 @@ interface CounterState {
   latency: LatencyStages | null
   lastError: string | null
   connection: Connection
+  paused: boolean // app state, not from the server
 
   applyEvent: (event: ServerEvent) => void
   setConnection: (connection: Connection) => void
+  setPaused: (paused: boolean) => void
   reset: () => void
 }
 
@@ -41,6 +43,7 @@ const empty = {
   latency: null,
   lastError: null,
   connection: 'idle' as Connection,
+  paused: false,
 }
 
 export const useCounterStore = create<CounterState>()((set) => ({
@@ -97,6 +100,7 @@ export const useCounterStore = create<CounterState>()((set) => ({
     }),
 
   setConnection: (connection) => set({ connection }),
+  setPaused: (paused) => set({ paused }), // step 4 also sends { type: 'pause' } to the server
   reset: () => set(empty),
 }))
 
