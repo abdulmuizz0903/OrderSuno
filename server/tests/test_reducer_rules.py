@@ -138,3 +138,10 @@ def test_unknown_word_after_digit_is_flagged():
     (line,) = run(["2 jalebis"])
     assert line.menu_item_id is None and line.heard_as == "jalebis" and line.quantity == 2
     assert line.confidence < 0.75  # pricing turns this into needs_review: true
+
+
+def test_own_item_beats_operator_question_about_someone_else():
+    """The demo script: the operator just asked C2 about Maggi, then C1 corrects their chai."""
+    lines = run(["do kadak chai aur ek bun maska", "Nahi nahi, teen chai kar do, ek mein cheeni kam."],
+                operator={1: ["Maggi spicy chalega?"]})
+    assert summary(lines) == {"chai": (3, ("kadak",), ((1, ("cheeni kam",)),)), "bun-maska": (1, (), ())}

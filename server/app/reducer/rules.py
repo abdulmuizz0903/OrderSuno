@@ -405,6 +405,7 @@ def reduce_rules(
 
     op_item, op_mods = _operator_context(operator_lines, now, matcher)
     touched_any = False
+    named_this_turn: str | None = None  # the last line the customer named in this utterance
 
     for clause in _split_clauses(all_toks):
         toks = [t for t in clause.toks if t != "+more"]
@@ -424,7 +425,11 @@ def reduce_rules(
                 continue
             # Modifier-only clause: "ek mein cheeni kam", "haan, par kam spicy".
             target = None
-            if op_item:
+            if named_this_turn and mods:
+                # "teen chai kar do, ek mein cheeni kam": the item the customer just
+                # named beats whatever the operator asked someone else about.
+                target = next((l for l in state.lines if l.id == named_this_turn), None)
+            elif op_item:
                 target = state.find_item(op_item.id)
                 # The operator offered an item ("samosa bhi?") and the customer said yes.
                 if target is None and not op_mods and _has_any(toks, _YES) and not bare_no:
@@ -474,6 +479,7 @@ def reduce_rules(
                 line.confidence = max(line.confidence, mention.confidence) if line.menu_item_id else line.confidence
             _add_modifiers(line, my_mods, _per_unit_count(toks) if my_mods else None)
             state.last_line_id = line.id
+            named_this_turn = line.id
             touched_any = True
 
     return state.lines
