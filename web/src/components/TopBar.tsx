@@ -3,10 +3,11 @@ import { useCounterStore } from '../state/store'
 import { PushButton } from './PushButton'
 import { Waveform } from './Waveform'
 
-type Status = 'listening' | 'paused' | 'offline' | 'micOff' | 'micDenied' | 'micFailed'
+type Status = 'listening' | 'paused' | 'connecting' | 'offline' | 'micOff' | 'micDenied' | 'micFailed'
 
 const statusText: Record<Status, string> = {
   listening: 'Sun raha hoon',
+  connecting: 'Server se jod raha hoon…',
   paused: 'Ruka hua hoon',
   offline: 'Connect nahi hai',
   micOff: 'Mic band hai',
@@ -17,6 +18,7 @@ const statusText: Record<Status, string> = {
 const dotStyle: Record<Status, string> = {
   listening: 'bg-chili',
   paused: 'border-2 border-steel-dark', // hollow ring
+  connecting: 'border-2 border-steel-dark',
   offline: 'bg-steel-deep',
   micOff: 'border-2 border-steel-dark',
   micDenied: 'bg-chili',
@@ -31,7 +33,9 @@ export function TopBar() {
 
   // One status, in priority order: no connection, then mic problems, then paused.
   const status: Status =
-    connection !== 'open'
+    connection === 'connecting'
+      ? 'connecting'
+      : connection !== 'open'
       ? 'offline'
       : mic === 'denied'
         ? 'micDenied'
@@ -68,7 +72,7 @@ export function TopBar() {
       </h1>
 
       <div className="flex justify-end gap-3">
-        <PushButton onClick={() => setPaused(!paused)} disabled={status === 'offline'}>
+        <PushButton onClick={() => setPaused(!paused)} disabled={connection !== 'open'}>
           {paused ? 'Resume' : 'Pause'}
         </PushButton>
         {/* Hisaab page is P1; the button is here so the layout is final. */}

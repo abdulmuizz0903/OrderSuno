@@ -28,14 +28,20 @@ interface CounterState {
   paused: boolean // app state, not from the server
   mic: MicState // the device, not the order data: reset() leaves it alone
   micLevel: number // 0..1, about 25 updates a second
+  source: Source // where events come from; reset() leaves it alone too
 
   applyEvent: (event: ServerEvent) => void
   setConnection: (connection: Connection) => void
   setPaused: (paused: boolean) => void
   setMic: (mic: MicState) => void
   setMicLevel: (level: number) => void
+  setSource: (source: Source) => void
   reset: () => void
 }
+
+// connecting: first try. live: the real server. demo: couldn't connect, mock is playing.
+// reconnecting: was live, the connection dropped; slips stay, retrying.
+export type Source = 'connecting' | 'live' | 'demo' | 'reconnecting'
 
 export type MicState = 'off' | 'starting' | 'on' | 'denied' | 'failed'
 
@@ -56,6 +62,7 @@ export const useCounterStore = create<CounterState>()((set) => ({
   ...empty,
   mic: 'off',
   micLevel: 0,
+  source: 'connecting',
 
   // The one door every server event walks through: mock, live socket or replay.
   applyEvent: (event) =>
@@ -111,6 +118,7 @@ export const useCounterStore = create<CounterState>()((set) => ({
   setPaused: (paused) => set({ paused }), // step 4 also sends { type: 'pause' } to the server
   setMic: (mic) => set({ mic }),
   setMicLevel: (micLevel) => set({ micLevel }),
+  setSource: (source) => set({ source }),
   reset: () => set(empty),
 }))
 

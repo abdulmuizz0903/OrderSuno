@@ -7,11 +7,17 @@ import { Spike } from './Spike'
 export function CounterEdge() {
   const operatorLine = useCounterStore((s) => s.operatorLine)
   const noiseHigh = useCounterStore((s) => s.noiseHigh)
+  const lastError = useCounterStore((s) => s.lastError) // from the server's error event, or a failed action
   const doneCount = useSpikeOrders().length
 
   return (
     <footer className="rail-face relative flex min-h-18 items-center gap-6 border-t-4 border-steel-dark px-6 py-3">
       <div className="min-w-0 flex-1">
+        {lastError && (
+          <p role="alert" className="font-semibold text-chili">
+            {lastError}
+          </p>
+        )}
         {noiseHigh && (
           <p role="alert" className="font-semibold text-chili">
             Bahut shor hai. Phone ko customer ke paas rakhein.

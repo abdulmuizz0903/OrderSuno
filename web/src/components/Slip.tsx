@@ -164,7 +164,12 @@ export function Slip({
     await animate(paper.current, { y: hang.drop + 26, rotate: hang.tilt + pull * 7 }, { duration: 0.16, ease: 'easeIn' })
     // 3. confirmed: the order leaves the rail and joins the spike. Framer sees the
     //    same layoutId on the spike and flies the paper there.
-    await confirmOrder(order.id)
+    const ok = await confirmOrder(order.id)
+    if (!ok) {
+      // The server said no (or wasn't there): hang the slip back up, try again later.
+      setTearing(false)
+      await animate(paper.current, { y: hang.drop, rotate: hang.tilt }, { duration: 0.2 })
+    }
   }
 
   return (

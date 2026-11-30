@@ -1,5 +1,6 @@
 import { CounterEdge } from '../components/CounterEdge'
 import { Rail } from '../components/Rail'
+import { SourceNotice } from '../components/SourceNotice'
 import { TopBar } from '../components/TopBar'
 import { useRailSlips } from '../state/store'
 
@@ -13,6 +14,7 @@ export function CounterPage() {
     // the counter edge and the spike stay put. Only the rail scrolls, inside.
     <div className="flex h-dvh flex-col overflow-hidden">
       <TopBar />
+      <SourceNotice />
 
       {/* min-h-0 lets this middle part shrink to the space left between the bars */}
       <main className="relative flex min-h-0 flex-1 flex-col">
