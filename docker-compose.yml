@@ -1,0 +1,32 @@
+# docker compose up --build   →   open http://localhost:3000
+#
+# No keys needed: the app starts in basic mode on local models. To use smart
+# mode, copy .env.example to .env and fill in the keys (all optional).
+
+services:
+  server:
+    build:
+      context: ./server
+      args:
+        WHISPER_MODEL: ${WHISPER_MODEL:-small}
+    environment:
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      SMART_MODE: ${SMART_MODE:-false}
+      UPI_VPA: ${UPI_VPA:-ordersuno@upi}
+      SHOP_NAME: ${SHOP_NAME:-OrderSuno Chai Stall}
+    volumes:
+      - ordersuno-data:/data
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    ports:
+      - "3000:3000"
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  ordersuno-data:

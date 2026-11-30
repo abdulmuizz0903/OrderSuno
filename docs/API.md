@@ -1,0 +1,187 @@
+# OrderSuno API
+
+Base URL: the app's origin. In Docker, nginx serves everything on port 3000; in development, Vite proxies to the backend on port 8000.
+
+- **REST** lives under `/api`. Errors are `{ "detail": "what happened" }` with a matching status code.
+- **Live audio and events** use one WebSocket at `/ws/counter`.
+- **Interactive docs:** with the backend running directly (`uvicorn` on port 8000), FastAPI serves Swagger UI at `/docs`.
+
+## WebSocket: `/ws/counter`
+
+The full event contract is frozen in [contract.md](contract.md). In short:
+
+**Client → server**
+- Binary frames: PCM16, 16 kHz, mono, 20 ms (640 bytes) each.
+- `{ "type": "pause" }` and `{ "type": "resume" }`. While paused, audio is dropped and a half-heard turn is discarded.
+
+**Server → client**
+
+| Event | When |
+|---|---|
+| `speaker.new` | A new customer said something orderable. Carries their clip colour. |
+| `transcript.partial` | What a customer said, as the slip's handwriting. |
+| `order.updated` | The full order, after every change: speech, confirm, paid, discard, edit. |
+| `operator.line` | What the operator said. |
+| `noise.high` / `noise.ok` | Loud non-speech for 10 s / back to quiet. |
+| `order.stale` | A live slip untouched for 120 s. |
+| `latency` | Per-turn stage timings in ms: `vad`, `diar`, `asr`, `llm`. |
+| `error` | Something fell back or failed, in words an operator can act on. |
+
+**On connect**, the server first replays the current state (`speaker.new` for each customer, `order.updated` for each slip, the last `operator.line`, plus any `noise.high` and `order.stale`), so the screen rebuilds itself after a reload.
+
+## Mode and health
+
+### `GET /api/health`
+
+```json
+{ "ok": true, "whisper_ready": true, "whisper_error": null, "vad": true, "speaker": true }
+```
+
+### `GET /api/settings` · `PUT /api/settings`
+
+`PUT` body: `{ "smart_mode": true }`. Both return:
+
+```json
+{
+  "smart_mode": true,
+  "missing_keys": ["GEMINI_API_KEY"],
+  "message": "Smart mode: GEMINI_API_KEY not set",
+  "components": {
+    "transcription": { "active": "Sarvam saaras:v4", "smart": true, "key": "SARVAM_API_KEY", "key_set": true, "missing_key": null },
+    "reducer": { "active": "Rule-based (local)", "smart": false, "key": "GEMINI_API_KEY", "key_set": false, "missing_key": "GEMINI_API_KEY" },
+    "read_back": { "active": "Sarvam bulbul:v3", "smart": true, "key": "SARVAM_API_KEY", "key_set": true, "missing_key": null },
+    "diarization": { "active": "Silero VAD + CAM++ voice embeddings (local)", "smart": false, "key": null, "key_set": true, "missing_key": null }
+  },
+  "whisper_ready": true,
+  "shop": { "name": "OrderSuno Chai Stall", "upi_vpa": "ordersuno@upi" }
+}
+```
+
+- `message` is ready to show as is; it is `null` when nothing is missing.
+- Keys themselves are never sent, only whether they are set.
+
+## Menu
+
+### `GET /api/menu` · `PUT /api/menu`
+
+```json
+{
+  "items": [
+    {
+      "id": "maggi", "name": "Maggi", "price": 50, "unit": "plate",
+      "aliases": ["maggi", "maggie", "noodles", "मैगी"],
+      "modifiers": ["extra cheese", "spicy", "kam spicy"],
+      "modifier_prices": { "extra cheese": 10 }
+    }
+  ]
+}
+```
+
+- `unit` is one of `piece`, `cup`, `plate`, `kg`, `gram`, `packet`.
+- Item ids must be unique.
+- `PUT` replaces the whole menu and saves it; new aliases take effect on the next turn, including as transcription keyterms.
+
+## Operator voice
+
+| Request | Result |
+|---|---|
+| `POST /api/operator/enroll` | Enroll the operator from about 10 s of speech (at least 3 s). Send a multipart `file` in any common format (wav, webm/opus, mp3, ogg) or a raw PCM16 16 kHz body. Returns `{ "enrolled": true, "seconds": 10.2 }`. |
+| `GET /api/operator` | `{ "enrolled": true }` |
+| `DELETE /api/operator/enroll` | Forget the operator's voice. |
+
+After enrollment, the operator's turns become `operator.line` events and context for the reducer; they never make a slip.
+
+## Orders
+
+| Request | Result |
+|---|---|
+| `GET /api/orders` | Every order, any status. |
+| `POST /api/orders/{id}/confirm` | Locks the slip. 409 if it is empty or already paid or discarded. |
+| `POST /api/orders/{id}/paid` | Marks it paid and writes it to the Hisaab log. Calling it twice is safe. |
+| `POST /api/orders/{id}/discard` | Drops the slip. |
+| `POST /api/orders/{id}/keep` | The answer to "Customer chala gaya?": clears the stale flag. |
+
+`confirm` returns the read-back text as well as the order:
+
+```json
+{
+  "order": { "id": "o1", "status": "confirmed", "total": 90, "...": "..." },
+  "read_back": { "text": "Teen Chai kadak, ek Bun maska. Total 90 rupaye.", "language": "hinglish" }
+}
+```
+
+The others return `{ "order": … }`. Every change is also broadcast as `order.updated`.
+
+### `PATCH /api/orders/{id}/lines/{line_id}`
+
+Send only the fields you want to change:
+
+| Field | Effect |
+|---|---|
+| `accept_suggestion: true` | The one-tap fix: the line becomes its suggested menu item. |
+| `menu_item_id: "samosa"` | Point the line at a different menu item. |
+| `quantity: 3` | Set the quantity; `0` removes the line. |
+| `modifiers: ["kadak"]` | Replace the line's modifiers. |
+| `per_unit_modifiers: [{ "count": 1, "modifiers": ["cheeni kam"] }]` | Replace the per-unit modifiers. |
+| `move_to_customer: "C2"` | Move the line to that customer's live slip (created if needed). |
+| `remove: true` | Delete the line. |
+
+- **Returns** `{ "orders": [ … ] }`: the changed order, plus the receiving order on a move.
+- **Edit rate:** any edit marks the order as operator-corrected, which feeds the Hisaab edit rate.
+
+### `POST /api/orders/merge`
+
+Body: `{ "from_order_id": "o2", "into_order_id": "o1" }`.
+
+- Moves every line into the target. The same item with the same modifiers sums its quantity.
+- The source slip is discarded.
+- Returns `{ "orders": [source, target] }`.
+
+## Hisaab and read-back
+
+### `GET /api/hisaab?date=YYYY-MM-DD`
+
+The day's paid orders (default: today).
+
+```json
+{
+  "date": "2026-11-30",
+  "total_sales": 90, "order_count": 1, "average_order": 90,
+  "top_items": [{ "name": "Chai", "unit": "cup", "quantity": 3, "sales": 60 }],
+  "items": ["…every item, by sales…"],
+  "edited_orders": 0, "edit_rate": 0,
+  "by_hour": [{ "hour": "14", "sales": 90 }]
+}
+```
+
+`edit_rate` is the share of orders the operator had to fix: the product's accuracy number.
+
+### `POST /api/tts`
+
+Body: `{ "text": "Teen Chai. Total 60 rupaye.", "language": "hinglish" }`. `language` is one of `hinglish`, `hindi`, `bengali`, `english`.
+
+| Status | Meaning |
+|---|---|
+| `200` | MP3 audio (`audio/mpeg`) from Sarvam Bulbul. |
+| `503` | `{ "detail": "SARVAM_API_KEY not set", "fallback": "browser" }`: basic mode, so speak it in the browser. |
+| `502` | Bulbul failed; same `fallback: browser`. |
+
+## Demo and testing tools
+
+| Request | What it does |
+|---|---|
+| `POST /api/simulate/utterance` | Body `{ "text": "do chai", "customer_id": "C1" }`. Runs the text through the same reducer as live speech; omit `customer_id` to start a new customer. Returns `{ "order", "reducer": "rules"\|"gemini", "llm_ms" }`. |
+| `POST /api/simulate/operator` | Body `{ "text": "Maggi spicy chalega?" }`. As if the operator said it. |
+| `POST /api/simulate/clip` | Multipart `file`: any recording, through the **full** audio pipeline (VAD, voice split, speakers, transcription, reducer). Query `realtime=true` plays it at speaking speed; `wait=true` returns after the last slip. Returns `{ "seconds", "done" }`. |
+| `POST /api/reset` | A fresh counter (menu and operator voice kept). `?clear_hisaab=true` also empties the day's book. |
+| `POST /api/replays` | Body `{ "name": "good-run" }`. Saves every event since the last reset as `[{ "at": ms, "event": … }]`. |
+| `GET /api/replays` | Saved replay names. |
+| `GET /api/replays/{name}` | One replay. Same shape as the frontend's mock script, so `startMockServer(replay)` plays it. |
+
+Run the field recording end to end from a shell:
+
+```bash
+curl -X POST "localhost:3000/api/reset"
+curl -X POST "localhost:3000/api/simulate/clip?wait=true" -F "file=@counter-clip.mp3"
+curl localhost:3000/api/orders
+```

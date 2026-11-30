@@ -1,0 +1,15 @@
+# Web server
+fastapi==0.165.0
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+python-multipart>=0.0.9
+numpy>=1.26
+
+# Basic mode: local models, no keys
+sherpa-onnx==2.0.3        # Silero VAD + CAM++ speaker embeddings (ONNX, no torch)
+faster-whisper==1.2.1     # local Whisper transcription (CTranslate2)
+av>=12,<16                # audio decoding; faster-whisper 1.2 breaks on av 16+
+
+# Smart mode: cloud providers, used only when their keys are set
+sarvamai==0.1.50          # Saaras v4 speech-to-text, Bulbul read-back voice
+google-genai==3.6.1       # Gemini order reducer

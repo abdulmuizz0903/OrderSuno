@@ -11,6 +11,10 @@ const server = process.env.SERVER_URL ?? 'http://localhost:8000'
 // only allow the mic on https:// pages (localhost is the one exception).
 const phone = Boolean(process.env.PHONE)
 
+// In dev, the backend runs separately (uvicorn on :8000). The proxy makes it
+// look same-origin, exactly like nginx does in Docker.
+const backend = process.env.BACKEND_URL ?? 'http://localhost:8000'
+
 export default defineConfig({
   plugins: [react(), tailwindcss(), phone && basicSsl()],
   server: {
@@ -20,6 +24,11 @@ export default defineConfig({
     proxy: {
       '/ws': { target: server.replace(/^http/, 'ws'), ws: true },
       '^/(orders|menu|tts|operator|hisaab)': server,
+  plugins: [react(), tailwindcss()],
+  server: {
+    proxy: {
+      '/api': backend,
+      '/ws': { target: backend.replace(/^http/, 'ws'), ws: true },
     },
   },
 })
