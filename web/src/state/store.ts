@@ -27,6 +27,7 @@ interface CounterState {
   connection: Connection
   paused: boolean // app state, not from the server
   billOrderId: string | null
+  hisaabOpen: boolean
   mic: MicState // the device, not the order data: reset() leaves it alone
   micLevel: number // 0..1, about 25 updates a second
   source: Source // where events come from; reset() leaves it alone too
@@ -40,6 +41,7 @@ interface CounterState {
   openBill: (orderId: string) => void
   closeBill: () => void
   clearError: () => void
+  setHisaabOpen: (open: boolean) => void
   keepOrder: (orderId: string) => void // "Customer chala gaya?" → Keep
   reset: () => void
 }
@@ -62,6 +64,7 @@ const empty = {
   connection: 'idle' as Connection,
   paused: false,
   billOrderId: null as string | null, // the order whose bill sheet is open
+  hisaabOpen: false,
 }
 
 export const useCounterStore = create<CounterState>()((set) => ({
@@ -128,6 +131,7 @@ export const useCounterStore = create<CounterState>()((set) => ({
   openBill: (billOrderId) => set({ billOrderId }),
   closeBill: () => set({ billOrderId: null }),
   clearError: () => set({ lastError: null }),
+  setHisaabOpen: (hisaabOpen) => set({ hisaabOpen }),
   keepOrder: (orderId) => set((s) => ({ staleOrderIds: s.staleOrderIds.filter((id) => id !== orderId) })),
   reset: () => set(empty),
 }))

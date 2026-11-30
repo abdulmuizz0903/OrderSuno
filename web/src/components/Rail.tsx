@@ -1,6 +1,7 @@
 import { AnimatePresence } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { hangFor } from '../lib/hang'
+import { useIsPhone } from '../lib/useIsPhone'
 import type { RailSlip } from '../state/store'
 import { Slip } from './Slip'
 
@@ -75,13 +76,18 @@ export function Rail({ slips }: { slips: RailSlip[] }) {
     return () => observer.disconnect()
   }, [measure])
 
-  const spacing = spacingFor(slips.length, view.width || window.innerWidth)
+  // Phone: one full slip and the edge of the next; swipes snap slip by slip.
+  // No squeezing or overlap there: snapping does that job.
+  const phone = useIsPhone()
+  const edge = phone ? 16 : EDGE
+  const spacing = phone ? 16 : spacingFor(slips.length, view.width || window.innerWidth)
   const scrolls = view.moreLeft || view.moreRight
+  const fade = phone ? 32 : FADE
 
   // Fade the edges that have more slips beyond them, so you know to swipe.
   // A mask fades the content itself, so the steel behind shows through cleanly.
-  const left = view.moreLeft ? `transparent 0, black ${FADE * 0.7}px` : 'black 0'
-  const right = view.moreRight ? `black calc(100% - ${FADE}px), transparent 100%` : 'black 100%'
+  const left = view.moreLeft ? `transparent 0, black ${fade * 0.7}px` : 'black 0'
+  const right = view.moreRight ? `black calc(100% - ${fade}px), transparent 100%` : 'black 100%'
   const mask = `linear-gradient(to right, ${left}, ${right})`
 
   return (
@@ -89,18 +95,27 @@ export function Rail({ slips }: { slips: RailSlip[] }) {
       <div
         ref={scroller}
         onScroll={measure}
-        // A normal mouse wheel scrolls up and down; turn that into sideways here.
+        // A normal mouse wheel scrolls up and down. If no slip is taller than the
+        // screen, turn that into sideways here; otherwise let it scroll down.
         onWheel={(e) => {
-          if (scroller.current && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-            scroller.current.scrollLeft += e.deltaY
+          const el = scroller.current
+          const tallSlip = el && el.scrollHeight > el.clientHeight + 1
+          if (el && !tallSlip && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            el.scrollLeft += e.deltaY
           }
         }}
-        style={{ maskImage: mask, WebkitMaskImage: mask }}
-        className="h-full overflow-x-auto overflow-y-hidden [scrollbar-width:thin]"
+        // scrollPaddingLeft: where a snapped slip comes to rest (rail padding + edge)
+        style={{ maskImage: mask, WebkitMaskImage: mask, scrollPaddingLeft: 16 + edge }}
+        className={[
+          // Sideways for more slips; down too, when a long slip doesn't fit the screen.
+          'h-full overflow-auto overscroll-contain [scrollbar-width:thin]',
+          phone ? 'snap-x snap-mandatory [&_article]:snap-start' : '',
+        ].join(' ')}
       >
         {/* inline-flex + min-w-full: as wide as the screen, or as wide as all the
             slips if that's wider. The rail strip below takes this full width. */}
-        <div ref={content} className="relative inline-flex min-w-full flex-col px-4 pt-3 pb-4">
+        {/* pb-10: room under the last line, so a long slip scrolls fully into view, shadow and all */}
+        <div ref={content} className="relative inline-flex min-w-full flex-col px-4 pt-3 pb-10">
           {/* The rail itself */}
           <div aria-hidden="true" className="relative z-20">
             <div className="rail-face mx-1 h-10" />
@@ -111,7 +126,10 @@ export function Rail({ slips }: { slips: RailSlip[] }) {
 
           {/* When it scrolls, extra room at the end lets the last slip
               come fully out of the fade and clear of the spike. */}
-          <div className="flex items-start" style={{ paddingLeft: EDGE, paddingRight: scrolls ? 200 : EDGE }}>
+          <div
+            className="flex items-start"
+            style={{ paddingLeft: edge, paddingRight: scrolls ? (phone ? 64 : 200) : edge }}
+          >
             {/* AnimatePresence keeps a leaving slip on screen until its exit
                 animation finishes, instead of React deleting it instantly. */}
             <AnimatePresence>
@@ -135,7 +153,7 @@ export function Rail({ slips }: { slips: RailSlip[] }) {
       </div>
 
       {view.hidden > 0 && (
-        <p className="stamped pointer-events-none absolute top-5 right-8 text-title font-bold text-steel-dark">
+        <p className="stamped pointer-events-none absolute top-5 right-3 text-title font-bold text-steel-dark md:right-8">
           +{view.hidden} aur
         </p>
       )}

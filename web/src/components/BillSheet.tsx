@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'framer-motion'
 import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
 import { payAndTear } from '../lib/billing'
@@ -6,6 +5,7 @@ import { formatDetails, formatQuantity, formatRupees } from '../lib/format'
 import { billQr, shopName, upiId } from '../lib/upi'
 import { useCounterStore } from '../state/store'
 import type { Order } from '../types/contract'
+import { Sheet } from './Sheet'
 
 // The UPI QR as an SVG, drawn in our ink colour.
 function UpiQr({ link }: { link: string }) {
@@ -55,8 +55,8 @@ function Receipt({ order }: { order: Order }) {
           </div>
         </div>
 
-        {/* Right: scan to pay */}
-        <div className="flex flex-col items-center gap-2">
+        {/* Right: scan to pay. On a phone it comes first: the customer scans it. */}
+        <div className="order-first flex flex-col items-center gap-2 md:order-none">
           <UpiQr link={qr.content} />
           <p className="font-semibold">Scan karke {formatRupees(order.total)} pay karein</p>
           {/* Small and honest: a demo QR says so, a real one shows where the money goes */}
@@ -87,43 +87,10 @@ export function BillSheet() {
   const order = useCounterStore((s) => (s.billOrderId ? s.orders[s.billOrderId] : undefined))
   const closeBill = useCounterStore((s) => s.closeBill)
 
-  // Escape closes it, like "Baad mein"
-  useEffect(() => {
-    if (!order) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeBill()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [order, closeBill])
-
+  // Closing (tap outside, Escape) is the same as "Baad mein"
   return (
-    <AnimatePresence>
-      {order && (
-        <>
-          {/* Dim the counter behind; tapping it is "Baad mein" */}
-          <motion.div
-            key="shade"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={closeBill}
-            className="fixed inset-0 z-50 bg-ink/45"
-          />
-          <motion.section
-            key="sheet"
-            role="dialog"
-            aria-modal="true"
-            aria-label={`Bill for ${order.customer_id}`}
-            // Slides up from below the screen, settles with a small spring
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            exit={{ y: '100%' }}
-            transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-            className="fixed inset-x-0 bottom-0 z-50 mx-auto w-full max-w-3xl px-4 pb-4"
-          >
-            <Receipt order={order} />
-          </motion.section>
-        </>
-      )}
-    </AnimatePresence>
+    <Sheet open={!!order} onClose={closeBill} label={order ? `Bill for ${order.customer_id}` : 'Bill'}>
+      {order && <Receipt order={order} />}
+    </Sheet>
   )
 }

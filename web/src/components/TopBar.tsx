@@ -1,5 +1,6 @@
 import { startListening } from '../audio/micController'
-import { useCounterStore } from '../state/store'
+import { useCounterStore, useSpikeOrders } from '../state/store'
+import { PauseButton } from './PauseButton'
 import { PushButton } from './PushButton'
 import { Waveform } from './Waveform'
 
@@ -28,8 +29,9 @@ const dotStyle: Record<Status, string> = {
 export function TopBar() {
   const connection = useCounterStore((s) => s.connection)
   const paused = useCounterStore((s) => s.paused)
-  const setPaused = useCounterStore((s) => s.setPaused)
   const mic = useCounterStore((s) => s.mic)
+  const doneCount = useSpikeOrders().length
+  const setHisaabOpen = useCounterStore((s) => s.setHisaabOpen)
 
   // One status, in priority order: no connection, then mic problems, then paused.
   const status: Status =
@@ -48,9 +50,9 @@ export function TopBar() {
             : 'listening'
 
   return (
-    // Three columns: the outer two always share space equally,
-    // so the name sits in the exact centre whatever is on either side.
-    <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 px-6 py-3">
+    // Tablet: three columns, the outer two share space equally, so the name sits
+    // in the exact centre. Phone: just status on the left, done-count on the right.
+    <header className="flex items-center justify-between gap-3 px-4 py-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4 md:px-6">
       <div className="flex items-center gap-3">
         <span aria-hidden="true" className={`size-3 shrink-0 rounded-full ${dotStyle[status]}`} />
         {/* role="status" makes screen readers announce the change */}
@@ -67,16 +69,26 @@ export function TopBar() {
         )}
       </div>
 
-      <h1 className="stamped text-title font-bold font-stretch-semi-condensed text-steel-dark">
+      <h1 className="stamped hidden text-title font-bold font-stretch-semi-condensed text-steel-dark md:block">
         OrderSuno
       </h1>
 
       <div className="flex justify-end gap-3">
-        <PushButton onClick={() => setPaused(!paused)} disabled={connection !== 'open'}>
-          {paused ? 'Resume' : 'Pause'}
+        {/* Phone: the spike becomes this badge (plan 4.2). Tapping it opens the hisaab. */}
+        <button
+          type="button"
+          onClick={() => setHisaabOpen(true)}
+          aria-label={`${doneCount} done. Hisaab kholo`}
+          className="stamped min-h-12 shrink-0 border-2 border-steel-dark px-3 font-bold text-steel-dark md:hidden"
+        >
+          {doneCount} done
+        </button>
+        {/* Phone: Pause appears once the mic is on (before that, "Mic chalu karo"
+            needs the room, and there's nothing to pause). Tablet: always there. */}
+        <PauseButton className={mic === 'on' ? 'shrink-0' : 'hidden md:block'} />
+        <PushButton onClick={() => setHisaabOpen(true)} className="hidden md:block">
+          Hisaab
         </PushButton>
-        {/* Hisaab page is P1; the button is here so the layout is final. */}
-        <PushButton>Hisaab</PushButton>
       </div>
     </header>
   )

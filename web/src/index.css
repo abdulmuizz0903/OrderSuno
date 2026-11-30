@@ -90,6 +90,15 @@ body {
   background-blend-mode: multiply;
 }
 
+/* A shop's khata (account book) page: off-white paper, faint blue ruled lines
+   every 36px, and a red margin line down the left. */
+@utility khata {
+  background-color: color-mix(in oklab, var(--color-slip), white 80%);
+  background-image:
+    linear-gradient(to right, transparent 44px, var(--color-chili) 44px 46px, transparent 46px),
+    repeating-linear-gradient(to bottom, transparent 0 35px, rgb(36 51 143 / 0.18) 35px 36px);
+}
+
 /* Torn-off-the-pad top edge. Two stencil layers:
    1. a strip of half-circle holes along the top, repeating every 14px
    2. solid everywhere below that strip */

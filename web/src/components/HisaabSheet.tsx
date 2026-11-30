@@ -1,0 +1,91 @@
+import { useMemo } from 'react'
+import { formatRupees } from '../lib/format'
+import { useCounterStore } from '../state/store'
+import type { Order, Unit } from '../types/contract'
+import { Sheet } from './Sheet'
+
+const TOP_ITEMS = 5
+
+interface ItemTotal {
+  name: string
+  unit: Unit
+  quantity: number
+}
+
+// Today's paid orders → total sales, number of orders, best sellers.
+// Worked out here from the orders on this screen; the server's GET /hisaab can replace it.
+function summarise(orders: Order[]) {
+  const today = new Date().toDateString()
+  const paid = orders.filter((o) => o.status === 'paid' && new Date(o.updated_at).toDateString() === today)
+
+  const byItem = new Map<string, ItemTotal>()
+  for (const line of paid.flatMap((o) => o.lines)) {
+    // Group by the menu item, not the spelling heard: a flagged "somosa" that was
+    // never fixed counts as its suggestion, "Samosa", not as a separate item.
+    const name = line.menu_item_id ? line.name : (line.suggestion ?? line.name)
+    const key = `${(line.menu_item_id ?? name).toLowerCase()}|${line.unit}`
+    const item = byItem.get(key) ?? { name, unit: line.unit, quantity: 0 }
+    item.quantity += line.quantity
+    byItem.set(key, item)
+  }
+
+  return {
+    sales: paid.reduce((sum, o) => sum + o.total, 0),
+    count: paid.length,
+    top: [...byItem.values()].sort((a, b) => b.quantity - a.quantity).slice(0, TOP_ITEMS),
+  }
+}
+
+// One ruled line of the khata: label on the left, value on the right.
+// Each row is exactly one ruling tall (h-9 = 36px), so text sits on the lines.
+function Row({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
+  return (
+    <div className="flex h-9 items-end justify-between pb-1">
+      <span className={strong ? 'font-bold' : ''}>{label}</span>
+      <span className={strong ? 'font-bold' : 'text-steel-dark'}>{value}</span>
+    </div>
+  )
+}
+
+export function HisaabSheet() {
+  const open = useCounterStore((s) => s.hisaabOpen)
+  const setOpen = useCounterStore((s) => s.setHisaabOpen)
+  const orders = useCounterStore((s) => s.orders)
+  const { sales, count, top } = useMemo(() => summarise(Object.values(orders)), [orders])
+  const date = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
+
+  return (
+    <Sheet open={open} onClose={() => setOpen(false)} label="Aaj ka hisaab">
+      <div className="khata pt-9 pr-6 pb-6 pl-16 shadow-[4px_6px_0_var(--color-ink)]">
+        {/* Heading written in the khata by hand, like the owner's own book */}
+        <p className="font-hand h-9 text-title leading-9 text-carbon">Aaj ka hisaab, {date}</p>
+
+        {/* The day's total, big: the one number an owner looks for */}
+        <div className="flex h-18 items-end justify-between pb-1">
+          <span>Kul bikri</span>
+          <span className="text-total font-bold leading-none font-stretch-condensed">{formatRupees(sales)}</span>
+        </div>
+        <Row label="Orders" value={String(count)} />
+
+        {top.length > 0 ? (
+          <>
+            <p className="h-9 pt-3 font-semibold text-steel-dark">Sabse zyada bika</p>
+            {top.map((item) => (
+              <Row key={`${item.name}|${item.unit}`} label={item.name} value={`${item.quantity} ${item.unit}`} strong />
+            ))}
+          </>
+        ) : (
+          <p className="h-9 pt-3 text-steel-dark">Abhi tak koi bill paid nahi hua.</p>
+        )}
+
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="mt-6 min-h-12 w-full border-2 border-ink font-semibold"
+        >
+          Band karo
+        </button>
+      </div>
+    </Sheet>
+  )
+}

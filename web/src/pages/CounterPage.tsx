@@ -1,5 +1,6 @@
 import { BillSheet } from '../components/BillSheet'
 import { CounterEdge } from '../components/CounterEdge'
+import { HisaabSheet } from '../components/HisaabSheet'
 import { Rail } from '../components/Rail'
 import { SourceNotice } from '../components/SourceNotice'
 import { TopBar } from '../components/TopBar'
@@ -24,6 +25,7 @@ export function CounterPage() {
 
       <CounterEdge />
       <BillSheet />
+      <HisaabSheet />
     </div>
   )
 }
