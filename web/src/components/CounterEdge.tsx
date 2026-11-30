@@ -28,7 +28,8 @@ export function CounterEdge() {
       </div>
 
       {/* The spike stands ON the counter: its bottom sits just inside the top edge */}
-      <div className="absolute right-6 bottom-[calc(100%-12px)]">
+      {/* z-40: slips scrolling past go behind the spike, never in front of it */}
+      <div className="absolute right-6 bottom-[calc(100%-12px)] z-40">
         <Spike />
       </div>
       {/* New count = new key = stamps in again, right as the bill lands */}

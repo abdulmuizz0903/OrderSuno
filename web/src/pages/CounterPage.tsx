@@ -1,6 +1,5 @@
 import { CounterEdge } from '../components/CounterEdge'
 import { Rail } from '../components/Rail'
-import { Slip } from '../components/Slip'
 import { TopBar } from '../components/TopBar'
 import { useRailSlips } from '../state/store'
 
@@ -10,16 +9,14 @@ export function CounterPage() {
   const slips = useRailSlips()
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    // h-dvh + overflow-hidden: the page itself never scrolls, so the top bar,
+    // the counter edge and the spike stay put. Only the rail scrolls, inside.
+    <div className="flex h-dvh flex-col overflow-hidden">
       <TopBar />
 
-      {/* flex-1 pushes the counter edge to the bottom of the screen */}
-      <main className="flex-1 pb-8">
-        <Rail empty={slips.length === 0}>
-          {slips.map((slip) => (
-            <Slip key={slip.customerId} slip={slip} />
-          ))}
-        </Rail>
+      {/* min-h-0 lets this middle part shrink to the space left between the bars */}
+      <main className="relative flex min-h-0 flex-1 flex-col">
+        <Rail slips={slips} />
       </main>
 
       <CounterEdge />

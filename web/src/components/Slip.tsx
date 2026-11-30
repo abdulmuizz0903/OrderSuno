@@ -2,22 +2,11 @@ import { motion, useAnimate } from 'framer-motion'
 import { useState } from 'react'
 import { confirmOrder } from '../api/counterApi'
 import { formatDetails, formatQuantity, formatRupees } from '../lib/format'
-import { customerNumber, type RailSlip } from '../state/store'
+import { hangFor } from '../lib/hang'
+import type { RailSlip } from '../state/store'
 import type { ClipColor, Order, OrderLine } from '../types/contract'
 import { Scribble } from './Scribble'
 
-// How each slip hangs, fixed per customer so C1 never jumps on an update:
-// tilt in degrees, how far off-centre the clip grips it, how low it hangs.
-const hangs = [
-  { tilt: -1.8, shift: -10, drop: 0 },
-  { tilt: 1.4, shift: 8, drop: 7 },
-  { tilt: -1.1, shift: 3, drop: 3 },
-  { tilt: 2.0, shift: -6, drop: 10 },
-  { tilt: -1.5, shift: 12, drop: 5 },
-  { tilt: 1.2, shift: -4, drop: 1 },
-]
-const hangFor = (customerId: string) =>
-  hangs[(customerNumber(customerId) - 1 + hangs.length) % hangs.length]
 
 // Full class names (Tailwind can't see classes built from strings).
 // Label colour picked per clip so "C1" passes contrast at 22px bold.
@@ -129,7 +118,20 @@ function changedLineIds(before: Order | null, after: Order | null): string[] {
     .map((line) => line.id)
 }
 
-export function Slip({ slip }: { slip: RailSlip }) {
+// offset: space before this slip (negative = overlap the one before it).
+// stack: its place in the row; later slips hang in front of earlier ones.
+// crowded: slips overlap, so keep a wider blank right margin that can be covered safely.
+export function Slip({
+  slip,
+  offset,
+  stack,
+  crowded,
+}: {
+  slip: RailSlip
+  offset: number
+  stack: number
+  crowded: boolean
+}) {
   const { order, handwriting } = slip
   const serial = order?.id.replace(/\D/g, '')
   const hang = hangFor(slip.customerId)
@@ -172,7 +174,9 @@ export function Slip({ slip }: { slip: RailSlip }) {
       layout="position"
       exit={{ opacity: 0, transition: { duration: 0.3 } }}
       aria-label={`Slip ${slip.customerId}`}
-      className="flex w-72 shrink-0 flex-col items-center"
+      // z-index above the rail (z-20) so the clip still grips it
+      style={{ marginLeft: offset, zIndex: 30 + stack }}
+      className="relative flex w-72 shrink-0 flex-col items-center"
     >
       <Clip color={slip.color} label={slip.customerId} />
 
@@ -191,7 +195,7 @@ export function Slip({ slip }: { slip: RailSlip }) {
         }}
         className="-mt-3 w-full drop-shadow-[3px_4px_0_var(--color-ink)]"
       >
-        <div className="perforated paper px-5 pt-7 pb-5">
+        <div className={`perforated paper pt-7 pb-5 pl-5 ${crowded ? 'pr-10' : 'pr-5'}`}>
           {serial && <p className="text-right text-label text-chili">No. {serial}</p>}
 
           {/* Live handwriting while they speak; afterwards, the small heard record */}
