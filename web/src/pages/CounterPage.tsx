@@ -1,11 +1,11 @@
 import { CounterEdge } from '../components/CounterEdge'
 import { Rail } from '../components/Rail'
 import { Slip } from '../components/Slip'
-import { Spike } from '../components/Spike'
 import { TopBar } from '../components/TopBar'
 import { useRailSlips } from '../state/store'
 
-// The main screen: top bar, rail with slips, spike on the right, counter edge at the bottom.
+// The main screen: top bar, rail with slips, and the counter edge at the
+// bottom with your last line and the bill spike standing on it.
 export function CounterPage() {
   const slips = useRailSlips()
 
@@ -13,14 +13,13 @@ export function CounterPage() {
     <div className="flex min-h-dvh flex-col">
       <TopBar />
 
-      {/* Two columns: the rail takes all spare width, the spike keeps its own */}
-      <main className="grid flex-1 grid-cols-[1fr_auto] items-start gap-4 pr-6 pb-8">
+      {/* flex-1 pushes the counter edge to the bottom of the screen */}
+      <main className="flex-1 pb-8">
         <Rail empty={slips.length === 0}>
           {slips.map((slip) => (
             <Slip key={slip.customerId} slip={slip} />
           ))}
         </Rail>
-        <Spike />
       </main>
 
       <CounterEdge />

@@ -66,15 +66,17 @@ function FlagChip({ line }: { line: OrderLine }) {
 function SlipLine({ line }: { line: OrderLine }) {
   const details = formatDetails(line)
   return (
+    // baseline: the small price sits on the same line as the big name
     <li
-      className={`col-span-3 grid grid-cols-subgrid items-start ${line.needs_review ? 'text-chili' : ''}`}
+      className={`col-span-3 grid grid-cols-subgrid items-baseline ${line.needs_review ? 'text-chili' : ''}`}
     >
-      <span className="text-right font-semibold">
+      {/* Quantity and name are what the kitchen needs at a glance: 22px bold */}
+      <span className="text-right text-title font-bold">
         {line.needs_review && '? '}
         {formatQuantity(line)}
       </span>
       <span>
-        <span className="font-semibold">{line.name}</span>
+        <span className="text-title font-bold">{line.name}</span>
         {details && <span className="block text-steel-dark">{details}</span>}
         {line.needs_review && <FlagChip line={line} />}
       </span>
@@ -109,7 +111,8 @@ export function Slip({ slip }: { slip: RailSlip }) {
           {handwriting ? (
             <p className="font-hand text-title leading-snug text-carbon">{handwriting.text}</p>
           ) : order ? (
-            <p className="font-hand line-clamp-2 leading-snug text-carbon">{order.heard.join(', ')}</p>
+            // One quiet line once printed, so the eye goes to the print, not the scribble
+            <p className="font-hand line-clamp-1 text-carbon">{order.heard.join(', ')}</p>
           ) : (
             <p className="font-hand text-carbon/50">…</p>
           )}
