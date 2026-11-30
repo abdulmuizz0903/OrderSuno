@@ -1,0 +1,263 @@
+import { motion, useAnimate } from 'framer-motion'
+import { useState } from 'react'
+import { confirmOrder } from '../api/counterApi'
+import { formatDetails, formatQuantity, formatRupees } from '../lib/format'
+import { hangFor } from '../lib/hang'
+import type { RailSlip } from '../state/store'
+import type { ClipColor, Order, OrderLine } from '../types/contract'
+import { Scribble } from './Scribble'
+
+
+// Full class names (Tailwind can't see classes built from strings).
+// Label colour picked per clip so "C1" passes contrast at 22px bold.
+const clipColor: Record<ClipColor, string> = {
+  marigold: 'bg-marigold text-ink',
+  parrot: 'bg-parrot text-white',
+  rani: 'bg-rani text-white',
+  peacock: 'bg-peacock text-white',
+}
+
+// A bulldog clip: steel spring roll on top, painted jaw with the customer label.
+function Clip({ color, label }: { color: ClipColor; label: string }) {
+  return (
+    <div className="relative z-30 -mt-7 flex flex-col items-center">
+      <span
+        aria-hidden="true"
+        className="relative z-10 h-3.5 w-[4.5rem] rounded-full border border-ink/60 bg-linear-to-b from-white/70 via-steel-deep to-steel-dark"
+      />
+      <span
+        className={[
+          '-mt-1.5 flex h-10 w-16 items-center justify-center rounded-b-md',
+          'bg-linear-to-b from-white/35 via-transparent to-black/25',
+          'border-2 border-ink/70 text-title font-bold',
+          clipColor[color],
+        ].join(' ')}
+      >
+        {label}
+      </span>
+    </div>
+  )
+}
+
+// The one-tap fix on a flagged line.
+function FlagChip({ line }: { line: OrderLine }) {
+  if (!line.suggestion) {
+    return <span className="block font-medium">Menu mein nahi</span>
+  }
+  return (
+    <button
+      type="button"
+      aria-label={`Accept ${line.suggestion}`}
+      className="mt-1 min-h-12 rounded-full border-2 border-chili bg-white/60 px-4 font-semibold text-chili"
+    >
+      {line.suggestion}?
+    </button>
+  )
+}
+
+// ---------- Print timing ----------
+const SHRINK = 0.2 // s: handwriting shrinks into the heard line first
+const STAMP = 0.15 // s: each line presses in
+const GAP = 0.09 // s: between lines, like a printer feeding paper
+
+// A rubber stamp: a touch too big and faint, then pressed flat and solid.
+const stamp = {
+  initial: { opacity: 0, scale: 1.04 },
+  animate: { opacity: 1, scale: 1 },
+}
+
+// Everything that changes how a line reads. Different fingerprint = the line changed.
+const fingerprint = (l: OrderLine) =>
+  JSON.stringify([l.name, l.quantity, l.modifiers, l.per_unit_modifiers, l.line_total, l.needs_review])
+
+// One printed row: quantity | name and details | price.
+// It stamps in when it first appears; a changed line also gets a marker swipe.
+function SlipLine({ line, delay, changed }: { line: OrderLine; delay: number; changed: boolean }) {
+  const details = formatDetails(line)
+  return (
+    // baseline: the small price sits on the same line as the big name
+    <motion.li
+      {...stamp}
+      transition={{ duration: STAMP, delay, ease: 'easeOut' }}
+      className={`relative col-span-3 grid grid-cols-subgrid items-baseline ${line.needs_review ? 'text-chili' : ''}`}
+    >
+      {changed && (
+        // Highlighter: swipes left to right, holds, then fades over about a second.
+        // multiply keeps the text on top readable.
+        <motion.span
+          aria-hidden="true"
+          className="absolute -inset-x-2 inset-y-0 origin-left bg-marker mix-blend-multiply"
+          initial={{ scaleX: 0, opacity: 1 }}
+          animate={{ scaleX: [0, 1, 1], opacity: [1, 1, 0] }}
+          transition={{ duration: 1.3, delay, times: [0, 0.2, 1] }}
+        />
+      )}
+      {/* Quantity and name are what the kitchen needs at a glance: 22px bold */}
+      <span className="text-right text-title font-bold">
+        {line.needs_review && '? '}
+        {formatQuantity(line)}
+      </span>
+      <span>
+        <span className="text-title font-bold">{line.name}</span>
+        {details && <span className="block text-steel-dark">{details}</span>}
+        {line.needs_review && <FlagChip line={line} />}
+      </span>
+      <span className="text-right">{formatRupees(line.line_total)}</span>
+    </motion.li>
+  )
+}
+
+// Lines that are new or different since the last version of this order.
+function changedLineIds(before: Order | null, after: Order | null): string[] {
+  if (!before || !after) return [] // first print: nothing "changed", it's all new
+  return after.lines
+    .filter((line) => {
+      const old = before.lines.find((l) => l.id === line.id)
+      return !old || fingerprint(old) !== fingerprint(line)
+    })
+    .map((line) => line.id)
+}
+
+// offset: space before this slip (negative = overlap the one before it).
+// stack: its place in the row; later slips hang in front of earlier ones.
+// crowded: slips overlap, so keep a wider blank right margin that can be covered safely.
+export function Slip({
+  slip,
+  offset,
+  stack,
+  crowded,
+}: {
+  slip: RailSlip
+  offset: number
+  stack: number
+  crowded: boolean
+}) {
+  const { order, handwriting } = slip
+  const serial = order?.id.replace(/\D/g, '')
+  const hang = hangFor(slip.customerId)
+
+  // Compare with the previous version of the order to find what changed.
+  const [previousOrder, setPreviousOrder] = useState(order)
+  const [changedIds, setChangedIds] = useState<string[]>([])
+  if (order !== previousOrder) {
+    setChangedIds(changedLineIds(previousOrder, order))
+    setPreviousOrder(order)
+  }
+
+  // Which lines print this time, in order: all of them on first print,
+  // only the changed ones on an update. Unchanged lines don't move at all.
+  const printing = changedIds.length > 0 ? changedIds : (order?.lines.map((l) => l.id) ?? [])
+  const delayFor = (id: string) => SHRINK + Math.max(0, printing.indexOf(id)) * GAP
+  const totalDelay = SHRINK + printing.length * GAP
+
+  // ---------- Confirm: tear off, then fly to the spike ----------
+  const [paper, animate] = useAnimate()
+  const [tearing, setTearing] = useState(false)
+  const pull = hang.tilt < 0 ? -1 : 1 // tear further the way it already leans
+
+  async function tearOff() {
+    if (!order || tearing) return
+    setTearing(true) // also gives the paper its layoutId, so Framer can fly it
+    // 1. the jerk: a quick tug up against the perforation
+    await animate(paper.current, { y: hang.drop - 5, rotate: hang.tilt - pull * 1.5 }, { duration: 0.08 })
+    // 2. it rips free: drops and twists
+    await animate(paper.current, { y: hang.drop + 26, rotate: hang.tilt + pull * 7 }, { duration: 0.16, ease: 'easeIn' })
+    // 3. confirmed: the order leaves the rail and joins the spike. Framer sees the
+    //    same layoutId on the spike and flies the paper there.
+    await confirmOrder(order.id)
+  }
+
+  return (
+    // layout="position": when a neighbour leaves, slide over smoothly (position only,
+    // so a slip growing taller never gets squashed). exit: fade away the clip and all.
+    <motion.article
+      layout="position"
+      exit={{ opacity: 0, transition: { duration: 0.3 } }}
+      aria-label={`Slip ${slip.customerId}`}
+      // z-index above the rail (z-20) so the clip still grips it
+      style={{ marginLeft: offset, zIndex: 30 + stack }}
+      className="relative flex w-72 shrink-0 flex-col items-center"
+    >
+      <Clip color={slip.color} label={slip.customerId} />
+
+      {/* Wrapper swings from its top centre and carries the shadow.
+          drop-shadow follows the masked shape; box-shadow would be cut off. */}
+      <motion.div
+        ref={paper}
+        // Only while tearing: the spike's bill has the same layoutId, so it flies in from here
+        layoutId={tearing && order ? `bill-${order.id}` : undefined}
+        style={{
+          x: hang.shift,
+          y: hang.drop,
+          rotate: hang.tilt,
+          // swing from the point the clip holds, not from the paper's centre
+          transformOrigin: `calc(50% - ${hang.shift}px) 0`,
+        }}
+        className="-mt-3 w-full drop-shadow-[3px_4px_0_var(--color-ink)]"
+      >
+        <div className={`perforated paper pt-7 pb-5 pl-5 ${crowded ? 'pr-10' : 'pr-5'}`}>
+          {serial && <p className="text-right text-label text-chili">No. {serial}</p>}
+
+          {/* Live handwriting while they speak; afterwards, the small heard record */}
+          {handwriting ? (
+            // key = turnId: a new turn starts fresh handwriting (contract rule)
+            <Scribble key={handwriting.turnId} text={handwriting.text} />
+          ) : order ? (
+            // One quiet line once printed, so the eye goes to the print, not the scribble.
+            // It starts at the handwriting's size (22/17 = 1.3x) in the same spot and
+            // shrinks up to normal, so the big scribble seems to shrink into it.
+            <motion.p
+              initial={{ scale: 22 / 17, opacity: 0.6 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: SHRINK, ease: 'easeOut' }}
+              className="font-hand line-clamp-1 origin-top-left text-carbon"
+            >
+              {order.heard.join(', ')}
+            </motion.p>
+          ) : (
+            <p className="font-hand text-carbon/50">…</p>
+          )}
+
+          {order && (
+            <>
+              <ul className="mt-4 grid grid-cols-[auto_1fr_auto] gap-x-3 gap-y-2">
+                {order.lines.map((line) => (
+                  // The fingerprint is in the key: a changed line gets a new key,
+                  // so React mounts it fresh and it stamps in again. Unchanged lines keep theirs.
+                  <SlipLine
+                    key={`${line.id}:${fingerprint(line)}`}
+                    line={line}
+                    delay={delayFor(line.id)}
+                    changed={changedIds.includes(line.id)}
+                  />
+                ))}
+              </ul>
+
+              <div className="mt-4 flex items-baseline justify-between border-t-2 border-dashed border-ink/40 pt-2">
+                <span>Total</span>
+                {/* Stamped last; a new total (new key) stamps again */}
+                <motion.span
+                  key={order.total}
+                  {...stamp}
+                  transition={{ duration: STAMP, delay: totalDelay, ease: 'easeOut' }}
+                  className="text-total font-bold leading-none font-stretch-condensed"
+                >
+                  {formatRupees(order.total)}
+                </motion.span>
+              </div>
+
+              <button
+                type="button"
+                onClick={tearOff}
+                disabled={tearing}
+                className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
+              >
+                Confirm
+              </button>
+            </>
+          )}
+        </div>
+      </motion.div>
+    </motion.article>
+  )
+}

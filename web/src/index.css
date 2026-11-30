@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@theme {
+  /* Counter colours */
+  --color-steel: #C7CED1;
+  --color-steel-deep: #8E989D;
+  --color-steel-dark: #4A545A; /* stamped text on steel; also the night rail */
+  --color-slip: #FFF2A8;
+  --color-carbon: #24338F;
+  --color-ink: #1E222B;
+  --color-chili: #C62D2D;
+  --color-marker: #FFB938; /* highlighter swipe on a changed line */
+
+  /* Customer clip colours */
+  --color-marigold: #F0A30A;
+  --color-parrot: #3E9B4F;
+  --color-rani: #D1386C;
+  --color-peacock: #12707A;
+
+  /* Fonts */
+  --font-sans: "Anek Latin", "Anek Devanagari", "Anek Bangla", system-ui, sans-serif;
+  --font-hand: "Kalam", cursive;
+
+  /* Type scale */
+  --text-label: 14px;
+  --text-body: 17px;
+  --text-title: 22px;
+  --text-heading: 30px;
+  --text-total: 44px;
+}
+
+:root {
+  /* Brushed grain: SVG noise, slow along x and fast along y, so it turns
+     into fine horizontal streaks. Grey, faint, and it tiles seamlessly. */
+  --steel-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23g)' opacity='0.16'/></svg>");
+}
+
+/* The countertop: grain, two faint hairline patterns, one soft sheen */
+@utility brushed-steel {
+  background-color: var(--color-steel);
+  background-image:
+    linear-gradient(112deg, transparent 15%, rgb(255 255 255 / 0.22) 42%, transparent 68%),
+    var(--steel-grain),
+    repeating-linear-gradient(180deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(180deg, rgb(0 0 0 / 0.025) 0 1px, transparent 1px 7px);
+}
+
+body {
+  @apply brushed-steel text-ink font-sans text-body;
+  min-height: 100dvh;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Ticket rail ---------- */
+
+/* Face: a flat strip. Bright top edge, a gentle even sheen, the same grain */
+@utility rail-face {
+  background-image:
+    linear-gradient(180deg, rgb(255 255 255 / 0.95) 0 1px, transparent 1px),
+    var(--steel-grain),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-steel), white 40%) 0%,
+      color-mix(in oklab, var(--color-steel), white 28%) 55%,
+      color-mix(in oklab, var(--color-steel), white 10%) 100%
+    );
+}
+
+/* Lip along the bottom: slips tuck behind it. Hard shadow onto the wall. */
+@utility rail-lip {
+  background: linear-gradient(
+    180deg,
+    var(--color-steel-dark),
+    color-mix(in oklab, var(--color-steel-dark), black 35%)
+  );
+  box-shadow: 0 4px 0 rgb(30 34 43 / 0.22);
+}
+
+/* ---------- Slip ---------- */
+
+/* Cheap order-pad paper: an uneven tone (slow noise) plus fine fibre
+   speckle (fast noise), both grey and faint, multiplied into the yellow. */
+:root {
+  --paper-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='tone'><feTurbulence type='fractalNoise' baseFrequency='0.012' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><filter id='fibre'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23tone)' opacity='0.10'/><rect width='100%' height='100%' filter='url(%23fibre)' opacity='0.13'/></svg>");
+}
+
+@utility paper {
+  background-color: var(--color-slip);
+  background-image: var(--paper-grain);
+  background-blend-mode: multiply;
+}
+
+/* Torn-off-the-pad top edge. Two stencil layers:
+   1. a strip of half-circle holes along the top, repeating every 14px
+   2. solid everywhere below that strip */
+@utility perforated {
+  --hole: 5px;
+  --pitch: 14px;
+  mask:
+    radial-gradient(circle var(--hole) at 50% 0, transparent 98%, black)
+      top left / var(--pitch) calc(var(--hole) * 2) repeat-x,
+    linear-gradient(black, black)
+      0 calc(var(--hole) * 2) / 100% calc(100% - var(--hole) * 2) no-repeat;
+}
+
+/* Screw head: domed, with a slot */
+.screw {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in oklab, var(--color-steel), white 70%),
+    var(--color-steel-deep) 75%
+  );
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -1px 1px rgb(0 0 0 / 0.3);
+}
+.screw::after {
+  content: "";
+  position: absolute;
+  inset: 4px 1px;
+  background: var(--color-steel-dark);
+  transform: rotate(-35deg);
+}
+
+/* Letters pressed into steel: light edge below, dark edge above */
+@utility stamped {
+  text-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6),
+    0 -1px 0 rgb(0 0 0 / 0.2);
+}
+
+/* Visible keyboard focus everywhere, in carbon blue */
+:focus-visible {
+  outline: 3px solid var(--color-carbon);
+  outline-offset: 2px;
+}
