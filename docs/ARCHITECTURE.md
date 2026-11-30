@@ -131,9 +131,11 @@ Returning the whole order instead of a diff is the most important decision in th
 
 ## State and storage
 
-- **Live counter state is in memory:** slips, customers, voices and operator lines. A counter's working set is small and short-lived; `POST /api/reset` clears it for the next demo run.
+- **Live counter state is in memory:** slips, customers, voices and operator lines. A counter's working set is small and short-lived; `POST /api/reset` clears it for a fresh start.
 - **Persisted under `DATA_DIR`:**
-  - the menu (`menu.json`)
+  - the menu (`menu.json`), edited in Setup → Menu
+  - the shop's UPI ID and name (`shop.json`), edited in Setup → UPI; every bill's QR is built from them plus the bill's total
+  - the operator's voice print (`operator_voice.npy`), recorded in Setup → Awaaz, so it survives a restart
   - paid orders (`hisaab.db`, SQLite), which feed the day summary and the edit rate (share of orders the operator had to fix)
 - **Replays:** every broadcast event is recorded with its time offset. `POST /api/replays` saves the run as `[{at, event}]`, the same shape as the frontend's mock script, so a good run can be replayed on stage if the network fails.
 
@@ -154,6 +156,7 @@ Every setting is optional and read from the environment ([config.py](../server/a
 | `REVIEW_CONFIDENCE` | `0.75` | Below this, a line gets the `?` flag |
 | `STALE_AFTER_S` | `120` | When to ask "Customer chala gaya?" |
 | `LLM_TIMEOUT_S` | `4` | Gemini deadline before the rules take over |
+| `UPI_VPA` / `SHOP_NAME` | none / `OrderSuno` | Starting bill details; Setup → UPI overrides them |
 
 Placeholder values copied from `.env.example` (starting with `your-`) count as not set.
 

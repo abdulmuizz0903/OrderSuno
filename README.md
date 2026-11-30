@@ -63,7 +63,7 @@ All three slips were correct in both modes:
 | Speech to text, per turn | 3 – 5 s (Whisper small) | **0.3 – 1.3 s** (Saaras v4) |
 | Reading the order, per turn | **under 15 ms** (rules) | 1.4 – 1.9 s (Gemini Flash-Lite) |
 
-One recording is a smoke test, not a benchmark. The 46 automated tests cover the edge cases.
+One recording is a smoke test, not a benchmark. The 49 automated tests cover the edge cases.
 
 ## Run it in one command
 
@@ -186,7 +186,7 @@ ordersuno/
 │   ├── app/pipeline/        VAD, voice-change split, speaker matching, audio session
 │   ├── app/asr/             Whisper (local) and Saaras (cloud)
 │   ├── app/reducer/         rules, Gemini, pricing, transliteration
-│   └── tests/               46 tests: reducer, Gemini contract, API flow
+│   └── tests/               49 tests: reducer, Gemini contract, API flow
 └── docs/                    architecture, API reference, event contract
 ```
 
@@ -198,7 +198,7 @@ cd server
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 uvicorn app.main:app --reload --port 8000
-pytest                                               # 46 tests, no keys or network needed
+pytest                                               # 49 tests, no keys or network needed
 
 # Frontend, in a second terminal
 cd web
