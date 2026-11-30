@@ -27,13 +27,6 @@
   --text-title: 22px;
   --text-heading: 30px;
   --text-total: 44px;
-
-  /* Waveform bar: grows and shrinks around its middle */
-  --animate-wave: wave 0.9s ease-in-out infinite;
-  @keyframes wave {
-    0%, 100% { transform: scaleY(0.3); }
-    50% { transform: scaleY(1); }
-  }
 }
 
 :root {

@@ -1,19 +1,20 @@
-// Five thin bars. They move only while someone is speaking, and lie flat otherwise.
-// Step 4 swaps the fake motion for the real mic level.
+import { useCounterStore } from '../state/store'
 
-const delays = ['0s', '0.25s', '0.5s', '0.15s', '0.4s'] // out of step, so it looks like speech
+// Five thin bars that follow the real mic level. Each bar reacts a little
+// differently, so it looks like a voice, not one block moving up and down.
+const reach = [0.55, 0.85, 1, 0.75, 0.5]
 
 export function Waveform({ active }: { active: boolean }) {
+  // Read the level here, not in TopBar, so only these bars re-render 25×/s.
+  const level = useCounterStore((s) => s.micLevel)
+
   return (
     <span aria-hidden="true" className="flex h-5 items-center gap-[3px]">
-      {delays.map((delay) => (
+      {reach.map((r, i) => (
         <span
-          key={delay}
-          style={{ animationDelay: delay }}
-          className={[
-            'h-full w-[3px] rounded-full bg-ink',
-            active ? 'animate-wave motion-reduce:animate-none' : 'scale-y-[0.2]',
-          ].join(' ')}
+          key={i}
+          style={{ transform: `scaleY(${active ? Math.max(0.2, level * r) : 0.2})` }}
+          className="h-full w-[3px] rounded-full bg-ink transition-transform duration-75 motion-reduce:transition-none"
         />
       ))}
     </span>

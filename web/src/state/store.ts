@@ -26,12 +26,18 @@ interface CounterState {
   lastError: string | null
   connection: Connection
   paused: boolean // app state, not from the server
+  mic: MicState // the device, not the order data: reset() leaves it alone
+  micLevel: number // 0..1, about 25 updates a second
 
   applyEvent: (event: ServerEvent) => void
   setConnection: (connection: Connection) => void
   setPaused: (paused: boolean) => void
+  setMic: (mic: MicState) => void
+  setMicLevel: (level: number) => void
   reset: () => void
 }
+
+export type MicState = 'off' | 'starting' | 'on' | 'denied' | 'failed'
 
 const empty = {
   orders: {},
@@ -48,6 +54,8 @@ const empty = {
 
 export const useCounterStore = create<CounterState>()((set) => ({
   ...empty,
+  mic: 'off',
+  micLevel: 0,
 
   // The one door every server event walks through: mock, live socket or replay.
   applyEvent: (event) =>
@@ -101,6 +109,8 @@ export const useCounterStore = create<CounterState>()((set) => ({
 
   setConnection: (connection) => set({ connection }),
   setPaused: (paused) => set({ paused }), // step 4 also sends { type: 'pause' } to the server
+  setMic: (mic) => set({ mic }),
+  setMicLevel: (micLevel) => set({ micLevel }),
   reset: () => set(empty),
 }))
 
