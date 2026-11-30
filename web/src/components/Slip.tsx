@@ -1,6 +1,6 @@
 import { motion, useAnimate } from 'framer-motion'
 import { useEffect, useState } from 'react'
-import { markPaid } from '../api/counterApi'
+import { acceptSuggestion, discardOrder, markPaid, removeLine, setQuantity } from '../api/counterApi'
 import { confirmAndBill, registerTear } from '../lib/billing'
 import { formatDetails, formatQuantity, formatRupees } from '../lib/format'
 import { hangFor } from '../lib/hang'
@@ -40,19 +40,63 @@ function Clip({ color, label }: { color: ClipColor; label: string }) {
   )
 }
 
-// The one-tap fix on a flagged line.
-function FlagChip({ line }: { line: OrderLine }) {
+// The one-tap fix on a flagged line: tap "Samosa?" and the line becomes Samosa.
+function FlagChip({ orderId, line }: { orderId: string; line: OrderLine }) {
   if (!line.suggestion) {
     return <span className="block font-medium">Menu mein nahi</span>
   }
   return (
     <button
       type="button"
+      onClick={() => acceptSuggestion(orderId, line.id)}
       aria-label={`Accept ${line.suggestion}`}
       className="mt-1 min-h-12 rounded-full border-2 border-chili bg-white/60 px-4 font-semibold text-chili"
     >
       {line.suggestion}?
     </button>
+  )
+}
+
+// Weights change by half a kilo (or 50 g); everything else by one.
+const stepFor = (line: OrderLine) => (line.unit === 'kg' ? 0.5 : line.unit === 'gram' ? 50 : 1)
+
+// A line in edit mode: name on top, then − quantity + and a remove button.
+// Two rows, because three 48px buttons and a name don't fit side by side on a slip.
+function EditLine({ orderId, line }: { orderId: string; line: OrderLine }) {
+  const step = stepFor(line)
+  const square = 'flex size-12 items-center justify-center border-2 border-ink text-title font-bold'
+  return (
+    <li className="col-span-3 border-b border-dashed border-ink/30 pb-2">
+      <p className={`text-title font-bold ${line.needs_review ? 'text-chili' : ''}`}>{line.name}</p>
+      <div className="mt-1 flex items-center gap-2">
+        <button
+          type="button"
+          aria-label={`${line.name} kam karo`}
+          disabled={line.quantity <= step} // to remove the line, use ✕
+          onClick={() => setQuantity(orderId, line.id, line.quantity - step)}
+          className={`${square} disabled:border-ink/25 disabled:text-ink/25`}
+        >
+          −
+        </button>
+        <span className="min-w-14 text-center text-title font-bold">{formatQuantity(line)}</span>
+        <button
+          type="button"
+          aria-label={`${line.name} badhao`}
+          onClick={() => setQuantity(orderId, line.id, line.quantity + step)}
+          className={square}
+        >
+          +
+        </button>
+        <button
+          type="button"
+          aria-label={`${line.name} hatao`}
+          onClick={() => removeLine(orderId, line.id)}
+          className={`${square} ml-auto border-chili text-chili`}
+        >
+          ✕
+        </button>
+      </div>
+    </li>
   )
 }
 
@@ -73,7 +117,17 @@ const fingerprint = (l: OrderLine) =>
 
 // One printed row: quantity | name and details | price.
 // It stamps in when it first appears; a changed line also gets a marker swipe.
-function SlipLine({ line, delay, changed }: { line: OrderLine; delay: number; changed: boolean }) {
+function SlipLine({
+  orderId,
+  line,
+  delay,
+  changed,
+}: {
+  orderId: string
+  line: OrderLine
+  delay: number
+  changed: boolean
+}) {
   const details = formatDetails(line)
   return (
     // baseline: the small price sits on the same line as the big name
@@ -101,7 +155,7 @@ function SlipLine({ line, delay, changed }: { line: OrderLine; delay: number; ch
       <span>
         <span className="text-title font-bold">{line.name}</span>
         {details && <span className="block text-steel-dark">{details}</span>}
-        {line.needs_review && <FlagChip line={line} />}
+        {line.needs_review && <FlagChip orderId={orderId} line={line} />}
       </span>
       <span className="text-right">{formatRupees(line.line_total)}</span>
     </motion.li>
@@ -152,15 +206,22 @@ export function Slip({
   const delayFor = (id: string) => SHRINK + Math.max(0, printing.indexOf(id)) * GAP
   const totalDelay = SHRINK + printing.length * GAP
 
-  // ---------- Confirm: read-back and bill ----------
+  // ---------- Confirm: open the bill ----------
   const [confirming, setConfirming] = useState(false)
   async function confirm() {
     if (!order || confirming) return
     setConfirming(true)
-    await confirmAndBill(order.id) // reads the order aloud and opens the bill sheet
+    await confirmAndBill(order.id) // locks the order and opens the bill sheet
     setConfirming(false)
   }
   const confirmed = order?.status === 'confirmed'
+
+  // ---------- Edit and discard ----------
+  const [editingNow, setEditing] = useState(false)
+  const editing = editingNow && order?.status === 'live' // only an unbilled slip can be edited
+  const [askDiscard, setAskDiscard] = useState(false) // discard asks once: it can't be undone
+  const stale = useCounterStore((s) => (order ? s.staleOrderIds.includes(order.id) : false))
+  const keepOrder = useCounterStore((s) => s.keepOrder)
 
   // ---------- Paid: tear off, then fly to the spike ----------
   const [paper, animate] = useAnimate()
@@ -253,16 +314,21 @@ export function Slip({
           {order && (
             <>
               <ul className="mt-4 grid grid-cols-[auto_1fr_auto] gap-x-3 gap-y-2">
-                {order.lines.map((line) => (
-                  // The fingerprint is in the key: a changed line gets a new key,
-                  // so React mounts it fresh and it stamps in again. Unchanged lines keep theirs.
-                  <SlipLine
-                    key={`${line.id}:${fingerprint(line)}`}
-                    line={line}
-                    delay={delayFor(line.id)}
-                    changed={changedIds.includes(line.id)}
-                  />
-                ))}
+                {order.lines.map((line) =>
+                  editing ? (
+                    <EditLine key={line.id} orderId={order.id} line={line} />
+                  ) : (
+                    // The fingerprint is in the key: a changed line gets a new key,
+                    // so React mounts it fresh and it stamps in again. Unchanged lines keep theirs.
+                    <SlipLine
+                      key={`${line.id}:${fingerprint(line)}`}
+                      orderId={order.id}
+                      line={line}
+                      delay={delayFor(line.id)}
+                      changed={changedIds.includes(line.id)}
+                    />
+                  ),
+                )}
               </ul>
 
               <div className="mt-4 flex items-baseline justify-between border-t-2 border-dashed border-ink/40 pt-2">
@@ -278,6 +344,21 @@ export function Slip({
                 </motion.span>
               </div>
 
+              {stale && !editing && (
+                // The server thinks this customer left. You decide.
+                <div role="alert" className="mt-4 border-2 border-chili p-2">
+                  <p className="font-semibold text-chili">Customer chala gaya?</p>
+                  <div className="mt-1 flex gap-2">
+                    <button type="button" onClick={() => keepOrder(order.id)} className="min-h-12 flex-1 border-2 border-ink font-semibold">
+                      Keep
+                    </button>
+                    <button type="button" onClick={() => discardOrder(order.id)} className="min-h-12 flex-1 bg-chili font-semibold text-white">
+                      Discard
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {confirmed ? (
                 // Waiting for payment: stays on the rail, stamped, bill one tap away
                 <button
@@ -287,15 +368,49 @@ export function Slip({
                 >
                   Bill dikhao
                 </button>
+              ) : editing ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditing(false)
+                      setAskDiscard(false)
+                    }}
+                    className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
+                  >
+                    Done
+                  </button>
+                  {askDiscard ? (
+                    <div className="mt-2 flex items-center gap-2">
+                      <span className="font-semibold text-chili">Pakka discard?</span>
+                      <button type="button" onClick={() => discardOrder(order.id)} className="min-h-12 flex-1 bg-chili font-semibold text-white">
+                        Haan
+                      </button>
+                      <button type="button" onClick={() => setAskDiscard(false)} className="min-h-12 flex-1 border-2 border-ink font-semibold">
+                        Nahi
+                      </button>
+                    </div>
+                  ) : (
+                    <button type="button" onClick={() => setAskDiscard(true)} className="mt-1 min-h-12 w-full font-semibold text-chili">
+                      Discard slip
+                    </button>
+                  )}
+                </>
               ) : (
-                <button
-                  type="button"
-                  onClick={confirm}
-                  disabled={confirming}
-                  className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
-                >
-                  Confirm
-                </button>
+                <>
+                  <button
+                    type="button"
+                    onClick={confirm}
+                    disabled={confirming}
+                    className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
+                  >
+                    Confirm
+                  </button>
+                  {/* Small text button, as the plan's slip anatomy says */}
+                  <button type="button" onClick={() => setEditing(true)} className="mt-1 min-h-12 w-full font-semibold text-steel-dark">
+                    Edit
+                  </button>
+                </>
               )}
             </>
           )}

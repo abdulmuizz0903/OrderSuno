@@ -40,6 +40,7 @@ interface CounterState {
   openBill: (orderId: string) => void
   closeBill: () => void
   clearError: () => void
+  keepOrder: (orderId: string) => void // "Customer chala gaya?" → Keep
   reset: () => void
 }
 
@@ -127,6 +128,7 @@ export const useCounterStore = create<CounterState>()((set) => ({
   openBill: (billOrderId) => set({ billOrderId }),
   closeBill: () => set({ billOrderId: null }),
   clearError: () => set({ lastError: null }),
+  keepOrder: (orderId) => set((s) => ({ staleOrderIds: s.staleOrderIds.filter((id) => id !== orderId) })),
   reset: () => set(empty),
 }))
 
