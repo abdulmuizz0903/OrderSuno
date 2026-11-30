@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import { useCounterStore, useSpikeOrders } from '../state/store'
 import { Spike } from './Spike'
 
@@ -30,7 +31,16 @@ export function CounterEdge() {
       <div className="absolute right-6 bottom-[calc(100%-12px)]">
         <Spike />
       </div>
-      <p className="stamped w-40 text-center text-title font-bold text-steel-dark">{doneCount} done</p>
+      {/* New count = new key = stamps in again, right as the bill lands */}
+      <motion.p
+        key={doneCount}
+        initial={{ scale: 1.25, opacity: 0.4 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ duration: 0.2, delay: 0.35, ease: 'easeOut' }}
+        className="stamped w-40 text-center text-title font-bold text-steel-dark"
+      >
+        {doneCount} done
+      </motion.p>
     </footer>
   )
 }

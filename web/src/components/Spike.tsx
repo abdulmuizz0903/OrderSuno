@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion'
 import { formatRupees } from '../lib/format'
 import { useSpikeOrders } from '../state/store'
 
@@ -22,9 +23,12 @@ export function Spike() {
       {/* The pile. Newest is highest and in front. */}
       <ol className="relative flex flex-col items-center pb-1">
         {pile.map((order, i) => (
-          <li
+          <motion.li
             key={order.id}
-            style={{ transform: `rotate(${angleFor(order.id)}deg)`, zIndex: pile.length - i }}
+            // Same layoutId as the torn slip: Framer flies the slip from the rail to here
+            layoutId={`bill-${order.id}`}
+            transition={{ layout: { duration: 0.45, ease: [0.3, 0, 0.2, 1] } }}
+            style={{ rotate: angleFor(order.id), zIndex: pile.length - i }}
             className={`paper relative flex h-10 w-36 items-center justify-between px-3 drop-shadow-[2px_2px_0_var(--color-ink)] ${i > 0 ? '-mt-7' : ''}`}
           >
             {/* where the nail went through */}
@@ -36,7 +40,7 @@ export function Spike() {
                 <span className="font-semibold">{formatRupees(order.total)}</span>
               </>
             )}
-          </li>
+          </motion.li>
         ))}
       </ol>
 

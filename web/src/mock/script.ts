@@ -108,8 +108,7 @@ export const demoScript: ScriptedEvent[] = [
 
   { at: 15000, event: { type: 'noise.high' } },
 
-  // The operator confirmed C1, so it moves from the rail to the spike.
-  { at: 17000, event: order('o1', 'C1', 'marigold', [threeChai, bunMaska], c1Heard, 'confirmed') },
+  // No scripted confirm: pressing Confirm on a slip is what sends it to the spike.
   { at: 18000, event: { type: 'noise.ok' } },
 
   { at: 19000, event: { type: 'order.stale', order_id: 'o2' } },

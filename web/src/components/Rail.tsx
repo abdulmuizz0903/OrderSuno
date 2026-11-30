@@ -1,3 +1,4 @@
+import { AnimatePresence } from 'framer-motion'
 import type { ReactNode } from 'react'
 
 // One mounting bracket with a screw, at each end of the rail.
@@ -31,12 +32,13 @@ export function Rail({ children, empty }: { children: ReactNode; empty: boolean 
       {/* No z-index here on purpose: then each slip's clip (z-30) can draw
           on top of the rail (z-20), as if it grips the rail. */}
       <div className="flex items-start gap-8 px-10">
-        {empty ? (
+        {/* AnimatePresence keeps a leaving slip on screen until its exit animation
+            finishes, instead of React deleting it instantly. */}
+        <AnimatePresence>{children}</AnimatePresence>
+        {empty && (
           <p className="mt-10 max-w-[34ch] text-steel-dark">
             Counter khaali hai. Jaise hi koi order bolega, slip yahan aayegi.
           </p>
-        ) : (
-          children
         )}
       </div>
     </section>

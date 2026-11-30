@@ -1,5 +1,6 @@
-import { motion } from 'framer-motion'
+import { motion, useAnimate } from 'framer-motion'
 import { useState } from 'react'
+import { confirmOrder } from '../api/counterApi'
 import { formatDetails, formatQuantity, formatRupees } from '../lib/format'
 import { customerNumber, type RailSlip } from '../state/store'
 import type { ClipColor, Order, OrderLine } from '../types/contract'
@@ -147,15 +148,44 @@ export function Slip({ slip }: { slip: RailSlip }) {
   const delayFor = (id: string) => SHRINK + Math.max(0, printing.indexOf(id)) * GAP
   const totalDelay = SHRINK + printing.length * GAP
 
+  // ---------- Confirm: tear off, then fly to the spike ----------
+  const [paper, animate] = useAnimate()
+  const [tearing, setTearing] = useState(false)
+  const pull = hang.tilt < 0 ? -1 : 1 // tear further the way it already leans
+
+  async function tearOff() {
+    if (!order || tearing) return
+    setTearing(true) // also gives the paper its layoutId, so Framer can fly it
+    // 1. the jerk: a quick tug up against the perforation
+    await animate(paper.current, { y: hang.drop - 5, rotate: hang.tilt - pull * 1.5 }, { duration: 0.08 })
+    // 2. it rips free: drops and twists
+    await animate(paper.current, { y: hang.drop + 26, rotate: hang.tilt + pull * 7 }, { duration: 0.16, ease: 'easeIn' })
+    // 3. confirmed: the order leaves the rail and joins the spike. Framer sees the
+    //    same layoutId on the spike and flies the paper there.
+    await confirmOrder(order.id)
+  }
+
   return (
-    <article aria-label={`Slip ${slip.customerId}`} className="flex w-72 shrink-0 flex-col items-center">
+    // layout="position": when a neighbour leaves, slide over smoothly (position only,
+    // so a slip growing taller never gets squashed). exit: fade away the clip and all.
+    <motion.article
+      layout="position"
+      exit={{ opacity: 0, transition: { duration: 0.3 } }}
+      aria-label={`Slip ${slip.customerId}`}
+      className="flex w-72 shrink-0 flex-col items-center"
+    >
       <Clip color={slip.color} label={slip.customerId} />
 
       {/* Wrapper swings from its top centre and carries the shadow.
           drop-shadow follows the masked shape; box-shadow would be cut off. */}
-      <div
+      <motion.div
+        ref={paper}
+        // Only while tearing: the spike's bill has the same layoutId, so it flies in from here
+        layoutId={tearing && order ? `bill-${order.id}` : undefined}
         style={{
-          transform: `translate(${hang.shift}px, ${hang.drop}px) rotate(${hang.tilt}deg)`,
+          x: hang.shift,
+          y: hang.drop,
+          rotate: hang.tilt,
           // swing from the point the clip holds, not from the paper's centre
           transformOrigin: `calc(50% - ${hang.shift}px) 0`,
         }}
@@ -212,14 +242,18 @@ export function Slip({ slip }: { slip: RailSlip }) {
                 </motion.span>
               </div>
 
-              {/* Wired up in step 5 */}
-              <button type="button" className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip">
+              <button
+                type="button"
+                onClick={tearOff}
+                disabled={tearing}
+                className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
+              >
                 Confirm
               </button>
             </>
           )}
         </div>
-      </div>
-    </article>
+      </motion.div>
+    </motion.article>
   )
 }
