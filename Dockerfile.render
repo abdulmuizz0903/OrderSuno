@@ -1,0 +1,49 @@
+# The online demo on Render: one container, one port.
+#
+#   - The React app is built and served by FastAPI itself (no nginx).
+#   - Cloud-only: Sarvam hears, Gemini reads; no local Whisper (fits 512 MB).
+#   - Every browser gets its own counter in memory (MULTI_COUNTER).
+#
+# For a shop's own install, use docker-compose.yml instead: keyless, all local.
+
+FROM node:22-alpine AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
+RUN npm run build
+
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    MODELS_DIR=/app/models \
+    DATA_DIR=/tmp/ordersuno \
+    REPLAY_DIR=/tmp/ordersuno/replays \
+    STATIC_DIR=/app/static \
+    CLOUD_ONLY=true \
+    MULTI_COUNTER=true
+WORKDIR /app
+
+COPY server/requirements-cloud.txt .
+RUN pip install -r requirements-cloud.txt
+
+# Voice-detection models (about 30 MB), baked in so a cold start doesn't download.
+COPY server/app/__init__.py server/app/config.py app/
+COPY server/app/pipeline/__init__.py server/app/pipeline/models.py app/pipeline/
+RUN python -c "from app.pipeline.models import ensure_files; ensure_files()"
+
+COPY server/app ./app
+COPY --from=web /web/dist ./static
+
+# A tenth of a CPU on the free plan: one thread, a voice-change scan every
+# 0.75 s (4x less work than 0.5 s, same split on our field recording), and more
+# patience for the cloud calls, since speech has no local fallback here.
+ENV EMBED_THREADS=1 \
+    SPLIT_HOP_S=0.75 \
+    ASR_TIMEOUT_S=20 \
+    LLM_TIMEOUT_S=8
+
+# Render tells the app which port to use in $PORT (10000 by default).
+EXPOSE 10000
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]

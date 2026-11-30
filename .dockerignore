@@ -1,0 +1,14 @@
+# Build context for Dockerfile.render (the repo root). docker-compose.yml builds
+# from server/ and web/, which have their own .dockerignore files.
+.git
+**/node_modules
+web/dist
+server/.venv*
+server/models
+server/data
+**/__pycache__
+**/.pytest_cache
+.env
+**/.env.local
+Recording*
+demo/replays/*.json

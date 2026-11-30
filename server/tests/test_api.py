@@ -156,3 +156,59 @@ def test_enroll_saves_voice(client):
     assert setup_store.load_voice() is not None  # survives a restart
     assert client.delete("/api/operator/enroll").json() == {"enrolled": False}
     assert setup_store.load_voice() is None
+
+
+def test_visitors_get_separate_counters(client):
+    from app.config import settings
+    settings.multi_counter = True
+    try:
+        a, b = {"X-Counter-Id": "visitor-aaaa"}, {"X-Counter-Id": "visitor-bbbb"}
+        r = client.post("/api/simulate/utterance", json={"text": "do chai"}, headers=a)
+        assert r.json()["order"]["customer_id"] == "C1"
+        # Visitor B starts from an empty counter, and gets their own C1.
+        assert client.get("/api/orders", headers=b).json() == []
+        r = client.post("/api/simulate/utterance", json={"text": "ek samosa"}, headers=b)
+        assert r.json()["order"]["customer_id"] == "C1" and r.json()["order"]["total"] == 15
+        # Settings are private too: B's UPI ID and menu don't touch A's.
+        client.put("/api/shop", json={"upi_vpa": "visitorb@okaxis", "shop_name": "B"}, headers=b)
+        assert client.get("/api/shop", headers=a).json()["upi_vpa"] == ""
+        menu = client.get("/api/menu", headers=b).json()
+        menu["items"] = menu["items"][:1]
+        client.put("/api/menu", json=menu, headers=b)
+        assert len(client.get("/api/menu", headers=a).json()["items"]) > 1
+        # The shop's own counter (no id) saw none of it.
+        assert client.get("/api/orders").json() == []
+        assert client.get("/api/shop").json()["upi_vpa"] == ""
+        # The socket follows the same id.
+        with client.websocket_connect("/ws/counter?counter=visitor-aaaa") as ws:
+            assert ws.receive_json()["customer_id"] == "C1"
+            assert ws.receive_json()["order"]["total"] == 40
+    finally:
+        settings.multi_counter = False
+
+
+def test_ids_are_ignored_on_a_shops_own_install(client):
+    say(client, "do chai")
+    r = client.get("/api/orders", headers={"X-Counter-Id": "visitor-aaaa"})
+    assert len(r.json()) == 1  # MULTI_COUNTER off: one counter for everyone
+
+
+def test_cloud_only_keeps_smart_mode_on_and_says_why_it_cannot_hear(client):
+    import asyncio
+    import numpy as np
+    from app.config import settings
+    from app.counter import counter
+    settings.cloud_only = True
+    try:
+        body = client.put("/api/settings", json={"smart_mode": False}).json()
+        assert body["smart_mode"] is True and body["cloud_only"] is True
+        assert body["components"]["transcription"]["active"] == "Not available in this online demo"
+        assert "SARVAM_API_KEY" in body["missing_keys"]
+        assert client.get("/api/health").json()["cloud_only"] is True
+        # No Sarvam key: no local Whisper to fall back on, just a clear message.
+        result = asyncio.run(counter.transcribe(np.zeros(16000, dtype=np.float32)))
+        assert result.text == ""
+        assert counter.hub.recording[-1]["event"]["message"].startswith("SARVAM_API_KEY not set")
+    finally:
+        settings.cloud_only = False
+        settings.smart_mode = False

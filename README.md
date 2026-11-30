@@ -86,6 +86,8 @@ If a key is missing, the button names it ("Smart mode: GEMINI_API_KEY not set") 
 
 > The mic needs a secure page. `http://localhost` is fine; for a phone on the same Wi-Fi, serve over HTTPS (for example through a tunnel).
 
+**Online demo:** a cloud-only build of this app (Sarvam + Gemini, one counter per browser, fits Render's free plan) lives in `Dockerfile.render` and `render.yaml`. See [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ## Try it
 
 Say these out loud, with a second person for C2 and a third for C3. The operator line is optional:

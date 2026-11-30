@@ -131,7 +131,11 @@ class AudioSession:
             voice = match.voice
             useless = not text or (is_filler(text) and not counter.operator_asked_recently())
             if useless:
-                counter.router.forget(voice)  # no slip for a cough or a passer-by's "hmm"
+                # No slip for a cough or a passer-by's "hmm". But if transcription
+                # failed, they did speak: keep the voice, so their next sentence
+                # lands on the same slip instead of a new one.
+                if not transcript.failed:
+                    counter.router.forget(voice)
                 return
             if voice.customer_id is None:
                 voice.customer_id = await counter.new_customer()

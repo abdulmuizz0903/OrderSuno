@@ -49,13 +49,13 @@ DEFAULT_MENU = Menu(items=[
 
 
 class MenuStore:
-    def __init__(self) -> None:
-        self.path = settings.data_dir / "menu.json"
+    def __init__(self, in_memory: bool = False) -> None:
+        self.path = None if in_memory else settings.data_dir / "menu.json"
         self.menu = self._load()
 
     def _load(self) -> Menu:
         try:
-            if self.path.exists():
+            if self.path and self.path.exists():
                 return Menu.model_validate_json(self.path.read_text(encoding="utf-8"))
         except Exception:  # a broken file should never stop the counter
             log.exception("Could not read %s, using the default menu", self.path)
@@ -66,6 +66,8 @@ class MenuStore:
         if len(ids) != len(set(ids)):
             raise ValueError("Menu item ids must be unique")
         self.menu = menu
+        if self.path is None:
+            return menu
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_text(json.dumps(menu.model_dump(), ensure_ascii=False, indent=2), encoding="utf-8")
         return menu

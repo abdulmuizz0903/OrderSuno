@@ -64,6 +64,7 @@ export type SetupTab = 'voice' | 'menu' | 'upi' | 'smart'
 // GET /api/settings
 export interface ServerSettings {
   smart_mode: boolean
+  cloud_only?: boolean // the online demo: smart mode is always on, nothing to switch
   missing_keys: string[]
   message: string | null // e.g. "Smart mode: GEMINI_API_KEY not set"
   components: Record<string, { active: string; smart: boolean; missing_key: string | null }>

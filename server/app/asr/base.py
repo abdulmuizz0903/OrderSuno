@@ -14,6 +14,7 @@ class Transcript(BaseModel):
     confidence: float | None = None  # only if the provider returns one
     latency_ms: int = 0
     provider: str = ""
+    failed: bool = False  # the provider errored: the speaker still said something
 
 
 class TranscriptionService(Protocol):

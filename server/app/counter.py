@@ -21,11 +21,12 @@ from .asr.base import Transcript
 from .asr.sarvam import sarvam
 from .asr.whisper_local import whisper
 from .config import settings, use_smart_asr, use_smart_reducer
-from .hisaab import hisaab
-from .menu import menu_store
+from .hisaab import Hisaab, hisaab
+from .menu import MenuStore, menu_store
 from .models import CLIP_COLORS, OperatorLine, Order, OrderLine, now_iso
 from .pipeline.speakers import SpeakerRouter
 from .pipeline.vad import NoiseMeter
+from .shop import SetupStore, setup_store
 from .reducer.llm import reduce_llm
 from .reducer.pricing import price_order, read_back_text
 from .reducer.rules import detect_language, reduce_rules
@@ -69,7 +70,15 @@ class OrderError(Exception):
 
 
 class Counter:
-    def __init__(self) -> None:
+    """One counter's slips, customers and voices, with its own menu, shop
+    details and day book. The shop's own install has exactly one, saved to
+    disk; the public demo gives every browser its own, kept in memory."""
+
+    def __init__(self, menu: MenuStore = menu_store, setup: SetupStore = setup_store, book: Hisaab = hisaab) -> None:
+        self.menu_store = menu
+        self.setup = setup
+        self.book = book
+        self.last_used = time.monotonic()
         self.hub = Hub()
         self.router = SpeakerRouter()
         self.noise = NoiseMeter()
@@ -138,17 +147,27 @@ class Counter:
     # ------------------------------------------------------------ speech
 
     async def transcribe(self, samples) -> Transcript:
-        keyterms = menu_store.menu.keyterms()
+        keyterms = self.menu_store.menu.keyterms()
+        if settings.cloud_only:
+            # The online demo has no local speech model to fall back on.
+            if not use_smart_asr():
+                await self.hub.error("SARVAM_API_KEY not set: this online demo can't hear speech.")
+                return Transcript(text="", failed=True)
+            try:
+                return await asyncio.wait_for(sarvam.transcribe(samples, keyterms), timeout=settings.asr_timeout_s)
+            except Exception as exc:
+                await self.hub.error(f"Sarvam transcription failed: {_short(exc)}")
+                return Transcript(text="", failed=True)
         if use_smart_asr():
             try:
-                return await asyncio.wait_for(sarvam.transcribe(samples, keyterms), timeout=10)
+                return await asyncio.wait_for(sarvam.transcribe(samples, keyterms), timeout=settings.asr_timeout_s)
             except Exception as exc:
                 await self.hub.error(f"Sarvam transcription failed, used local Whisper: {_short(exc)}")
         try:
             return await whisper.transcribe(samples, keyterms)
         except Exception as exc:
             await self.hub.error(f"Transcription failed: {_short(exc)}")
-            return Transcript(text="")
+            return Transcript(text="", failed=True)
 
     async def operator_said(self, text: str) -> None:
         self.operator_lines = (self.operator_lines + [OperatorLine(text=text, at=time.monotonic())])[-10:]
@@ -156,7 +175,7 @@ class Counter:
 
     async def apply_utterance(self, customer_id: str, text: str) -> tuple[Order, int, str]:
         """Run the reducer for one customer turn. Returns (order, reducer ms, reducer name)."""
-        menu = menu_store.menu
+        menu = self.menu_store.menu
         order = self.live_order(customer_id) or self._new_order(customer_id)
         now = time.monotonic()
         started = time.perf_counter()
@@ -204,7 +223,7 @@ class Counter:
             raise OrderError(409, f"Order {order_id} was discarded")
         if order.status != "paid":
             order.status = "paid"
-            hisaab.record(order, order.id in self.edited)
+            self.book.record(order, order.id in self.edited)
             await self._publish(order)
         return order
 
@@ -225,7 +244,7 @@ class Counter:
         line = next((l for l in order.lines if l.id == line_id), None)
         if not line:
             raise OrderError(404, f"No line {line_id} on order {order_id}")
-        menu = menu_store.menu
+        menu = self.menu_store.menu
         self.edited.add(order.id)
 
         if patch.get("remove"):
@@ -295,23 +314,21 @@ class Counter:
     # ------------------------------------------------------------ plumbing
 
     async def _publish(self, order: Order) -> None:
-        price_order(order, menu_store.menu)
+        price_order(order, self.menu_store.menu)
         order.updated_at = now_iso()
         self.touched[order.id] = time.monotonic()
         self.stale_sent.discard(order.id)
         await self.hub.broadcast({"type": "order.updated", "order": order.model_dump()})
 
-    async def watch_stale(self) -> None:
+    async def check_stale(self) -> None:
         """order.stale for a live slip nobody has touched for STALE_AFTER_S."""
-        while True:
-            await asyncio.sleep(5)
-            now = time.monotonic()
-            for order in list(self.orders.values()):
-                if order.status != "live" or order.id in self.stale_sent:
-                    continue
-                if now - self.touched.get(order.id, now) >= settings.stale_after_s:
-                    self.stale_sent.add(order.id)
-                    await self.hub.broadcast({"type": "order.stale", "order_id": order.id})
+        now = time.monotonic()
+        for order in list(self.orders.values()):
+            if order.status != "live" or order.id in self.stale_sent:
+                continue
+            if now - self.touched.get(order.id, now) >= settings.stale_after_s:
+                self.stale_sent.add(order.id)
+                await self.hub.broadcast({"type": "order.stale", "order_id": order.id})
 
     def save_replay(self, name: str | None) -> str:
         safe = re.sub(r"[^A-Za-z0-9_-]+", "-", name or "").strip("-") or datetime.now().strftime("run-%Y%m%d-%H%M%S")
@@ -345,4 +362,52 @@ def _short(exc: Exception) -> str:
     return text if len(text) < 160 else text[:157] + "..."
 
 
-counter = Counter()
+_COUNTER_ID = re.compile(r"^[A-Za-z0-9_-]{8,64}$")
+
+
+class Counters:
+    """Which counter a request belongs to.
+
+    Normally there is one: the shop's own, saved to disk. With MULTI_COUNTER
+    (the public demo) every browser sends its own id and gets a private
+    counter in memory, so visitors never see each other's slips or change each
+    other's menu, operator voice or UPI ID. Idle counters are dropped once
+    there are more than MAX_COUNTERS.
+    """
+
+    def __init__(self) -> None:
+        self.default = Counter()
+        self._by_id: dict[str, Counter] = {}
+
+    def get(self, counter_id: str | None) -> Counter:
+        if not settings.multi_counter or not counter_id or not _COUNTER_ID.match(counter_id):
+            self.default.last_used = time.monotonic()
+            return self.default
+        found = self._by_id.get(counter_id)
+        if found is None:
+            self._evict_idle()
+            found = Counter(menu=MenuStore(in_memory=True), setup=SetupStore(in_memory=True),
+                            book=Hisaab(in_memory=True))
+            self._by_id[counter_id] = found
+        found.last_used = time.monotonic()
+        return found
+
+    def all(self) -> list[Counter]:
+        return [self.default, *self._by_id.values()]
+
+    def _evict_idle(self) -> None:
+        while len(self._by_id) >= settings.max_counters:
+            idle = [(c.last_used, cid) for cid, c in self._by_id.items() if not c.hub.clients]
+            if not idle:
+                return
+            self._by_id.pop(min(idle)[1])
+
+    async def watch_stale(self) -> None:
+        while True:
+            await asyncio.sleep(5)
+            for c in self.all():
+                await c.check_stale()
+
+
+counters = Counters()
+counter = counters.default  # the shop's own counter (and the one tests use)

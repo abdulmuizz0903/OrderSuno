@@ -1,3 +1,4 @@
+import { counterHeaders } from '../lib/counterId'
 import { useCounterStore, type ServerSettings, type Shop } from '../state/store'
 import type { Order, OrderLine, Unit } from '../types/contract'
 
@@ -14,7 +15,7 @@ async function send(method: 'POST' | 'PATCH', path: string, body?: unknown): Pro
   try {
     const res = await fetch(path, {
       method,
-      headers: body ? { 'content-type': 'application/json' } : undefined,
+      headers: { ...counterHeaders(), ...(body ? { 'content-type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
     })
     if (res.ok) return 'done'
@@ -129,7 +130,7 @@ export const acceptSuggestion = (orderId: string, lineId: string) =>
 // Gemini; a part whose key is missing is named in `message` and stays on basic.
 
 async function settingsRequest(init?: RequestInit): Promise<ServerSettings> {
-  const res = await fetch('/api/settings', { ...init, headers: { 'content-type': 'application/json' } })
+  const res = await fetch('/api/settings', { ...init, headers: { ...counterHeaders(), 'content-type': 'application/json' } })
   if (!res.ok) throw new Error(`Settings: ${res.status}`)
   return res.json() as Promise<ServerSettings>
 }
@@ -142,7 +143,7 @@ export const setSmartMode = (smart_mode: boolean) =>
 // ---------- Counter setup: shop, operator voice, menu ----------
 
 async function json<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, init)
+  const res = await fetch(path, { ...init, headers: { ...counterHeaders(), ...(init?.headers as Record<string, string>) } })
   if (!res.ok) {
     // FastAPI errors are { detail: "…" }; validation errors put a list there.
     const body = await res.json().catch(() => ({}))

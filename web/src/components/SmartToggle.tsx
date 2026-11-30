@@ -64,15 +64,19 @@ export function SmartToggle({ className = '', detailed = false }: { className?: 
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          onClick={() => void toggle()}
-          disabled={busy}
-          aria-pressed={settings.smart_mode}
-          className="min-h-14 bg-ink px-6 text-title font-bold text-slip disabled:opacity-60"
-        >
-          {settings.smart_mode ? 'Smart mode band karo' : 'Smart mode chalu karo'}
-        </button>
+        {settings.cloud_only ? (
+          <p className="font-semibold">Is online demo mein smart mode hamesha chalu rehta hai.</p>
+        ) : (
+          <button
+            type="button"
+            onClick={() => void toggle()}
+            disabled={busy}
+            aria-pressed={settings.smart_mode}
+            className="min-h-14 bg-ink px-6 text-title font-bold text-slip disabled:opacity-60"
+          >
+            {settings.smart_mode ? 'Smart mode band karo' : 'Smart mode chalu karo'}
+          </button>
+        )}
         {settings.message && (
           <p role="alert" className="font-semibold text-chili">
             {settings.message}
@@ -81,6 +85,9 @@ export function SmartToggle({ className = '', detailed = false }: { className?: 
       </div>
     )
   }
+
+  // The online demo has nothing to switch; the top bar stays uncluttered.
+  if (settings.cloud_only && !settings.message) return null
 
   // Hover shows what each part is running right now.
   const detail = parts.map(([part, c]) => `${PART_NAMES[part]}: ${c.active}`).join('\n')

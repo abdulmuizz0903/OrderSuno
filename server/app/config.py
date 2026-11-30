@@ -48,6 +48,17 @@ class Settings:
     # Start in smart mode? The operator can flip it at runtime (PUT /api/settings).
     smart_mode: bool = _env_bool("SMART_MODE", False)
 
+    # Hosted build (the render branch): no local Whisper installed, smart mode
+    # always on. Speech-to-text needs SARVAM_API_KEY; the order reader still
+    # falls back to the rule-based reducer, which is plain code, not a model.
+    cloud_only: bool = _env_bool("CLOUD_ONLY", False)
+    # Public link: every browser gets its own counter (slips, menu, UPI, voice),
+    # kept in memory. Off for a shop's own install, where one counter is right.
+    multi_counter: bool = _env_bool("MULTI_COUNTER", False)
+    max_counters: int = int(_env("MAX_COUNTERS") or 200)
+    # The built frontend, when one server serves both (the render branch's image).
+    static_dir: Path | None = Path(_env("STATIC_DIR")) if _env("STATIC_DIR") else None
+
     # Smart reducer. A fast model: at a counter, speed beats size.
     # Flash-Lite: correct on the fixtures at ~1.3 s a turn. Any model from ListModels works here.
     gemini_model: str = _env("GEMINI_MODEL", "gemini-3.5-flash-lite")
@@ -76,6 +87,11 @@ class Settings:
     noise_hold_s: float = _env_float("NOISE_HOLD_S", 10.0)
     stale_after_s: float = _env_float("STALE_AFTER_S", 120.0)
     review_confidence: float = _env_float("REVIEW_CONFIDENCE", 0.75)
+    # CPU knobs. A server with a fraction of a CPU (Render's free plan) runs
+    # faster on one thread and with a coarser voice-change scan.
+    embed_threads: int = int(_env("EMBED_THREADS") or 2)
+    split_hop_s: float = _env_float("SPLIT_HOP_S", 0.5)
+    asr_timeout_s: float = _env_float("ASR_TIMEOUT_S", 10.0)
 
     # Where things live.
     models_dir: Path = Path(_env("MODELS_DIR") or SERVER_DIR / "models")
@@ -110,10 +126,11 @@ def component_status() -> dict:
     `smart` is what smart mode would use; `active` is what actually runs.
     `missing_key` is set when smart mode is on but that part's key is not.
     """
-    smart = settings.smart_mode
+    smart = settings.smart_mode or settings.cloud_only
+    local_asr = "Not available in this online demo" if settings.cloud_only else f"Whisper {settings.whisper_model} (local)"
     parts = {
         "transcription": ("SARVAM_API_KEY", settings.sarvam_api_key,
-                          f"Sarvam {settings.sarvam_asr_model}", f"Whisper {settings.whisper_model} (local)"),
+                          f"Sarvam {settings.sarvam_asr_model}", local_asr),
         "reducer": ("GEMINI_API_KEY", settings.gemini_api_key,
                     f"Gemini {settings.gemini_model}", "Rule-based (local)"),
         "read_back": ("SARVAM_API_KEY", settings.sarvam_api_key,
@@ -147,13 +164,17 @@ def missing_keys() -> list[str]:
     return seen
 
 
+def smart_on() -> bool:
+    return settings.smart_mode or settings.cloud_only
+
+
 def use_smart_asr() -> bool:
-    return settings.smart_mode and bool(settings.sarvam_api_key)
+    return smart_on() and bool(settings.sarvam_api_key)
 
 
 def use_smart_reducer() -> bool:
-    return settings.smart_mode and bool(settings.gemini_api_key)
+    return smart_on() and bool(settings.gemini_api_key)
 
 
 def use_smart_tts() -> bool:
-    return settings.smart_mode and bool(settings.sarvam_api_key)
+    return smart_on() and bool(settings.sarvam_api_key)

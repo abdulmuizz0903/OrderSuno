@@ -1,5 +1,6 @@
 import { loadCounterSetup } from '../api/counterApi'
 import { setFrameSink } from '../audio/micController'
+import { counterId } from '../lib/counterId'
 import type { ClientMessage, ServerEvent } from '../types/contract'
 import { useCounterStore } from './store'
 
@@ -17,7 +18,7 @@ let stopWatchingPause: (() => void) | null = null
 let retryTimer: number | undefined
 
 const socketUrl = () =>
-  `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/counter`
+  `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws/counter?counter=${encodeURIComponent(counterId())}`
 
 function send(message: ClientMessage) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message))

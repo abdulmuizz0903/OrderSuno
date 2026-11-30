@@ -27,7 +27,7 @@ class Embedder:
         import sherpa_onnx
 
         config = sherpa_onnx.SpeakerEmbeddingExtractorConfig(
-            model=str(settings.speaker_model_path), num_threads=2)
+            model=str(settings.speaker_model_path), num_threads=settings.embed_threads)
         self._extractor = sherpa_onnx.SpeakerEmbeddingExtractor(config)
         self._lock = threading.Lock()
 
@@ -41,7 +41,7 @@ class Embedder:
 
 
 CHANGE_THRESHOLD = 0.45  # single speakers stay above ~0.6 between halves of a turn
-_WIN_S, _HOP_S, _MIN_PART_S = 1.5, 0.5, 1.0
+_WIN_S, _MIN_PART_S = 1.5, 1.0
 
 
 def split_by_speaker(samples: np.ndarray, embedder: Embedder, depth: int = 2) -> list[tuple[int, int]]:
@@ -56,7 +56,7 @@ def split_by_speaker(samples: np.ndarray, embedder: Embedder, depth: int = 2) ->
     n = len(samples)
     if depth == 0 or n < (2 * _MIN_PART_S + 0.5) * SAMPLE_RATE:
         return [(0, n)]
-    win, hop = int(_WIN_S * SAMPLE_RATE), int(_HOP_S * SAMPLE_RATE)
+    win, hop = int(_WIN_S * SAMPLE_RATE), int(settings.split_hop_s * SAMPLE_RATE)
     starts = list(range(0, n - win + 1, hop))
     if len(starts) < 4:
         return [(0, n)]

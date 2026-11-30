@@ -1,0 +1,22 @@
+# Render Blueprint for the OrderSuno online demo.
+# Render → New → Blueprint → pick this repo; it deploys the `render` branch.
+# You'll be asked for the two keys marked `sync: false`; they stay in Render,
+# never in this repo.
+
+services:
+  - type: web
+    name: ordersuno
+    runtime: docker
+    plan: free
+    branch: render
+    dockerfilePath: ./Dockerfile.render
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite

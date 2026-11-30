@@ -13,14 +13,18 @@ from .models import Order
 
 
 class Hisaab:
-    def __init__(self) -> None:
+    def __init__(self, in_memory: bool = False) -> None:
         self._lock = threading.Lock()
         self._db: sqlite3.Connection | None = None
+        self._in_memory = in_memory  # a visitor's counter on the public demo: nothing on disk
 
     def _conn(self) -> sqlite3.Connection:
         if self._db is None:
-            settings.data_dir.mkdir(parents=True, exist_ok=True)
-            self._db = sqlite3.connect(settings.data_dir / "hisaab.db", check_same_thread=False)
+            if self._in_memory:
+                self._db = sqlite3.connect(":memory:", check_same_thread=False)
+            else:
+                settings.data_dir.mkdir(parents=True, exist_ok=True)
+                self._db = sqlite3.connect(settings.data_dir / "hisaab.db", check_same_thread=False)
             self._db.execute("""CREATE TABLE IF NOT EXISTS paid (
                 order_id TEXT PRIMARY KEY, day TEXT, paid_at TEXT, total REAL, edited INTEGER, body TEXT)""")
         return self._db

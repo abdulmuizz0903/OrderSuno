@@ -41,10 +41,11 @@ class Shop(BaseModel):
 
 
 class SetupStore:
-    def __init__(self) -> None:
+    def __init__(self, in_memory: bool = False) -> None:
+        self.in_memory = in_memory  # a visitor's counter on the public demo
         self.shop_path = settings.data_dir / "shop.json"
         self.voice_path = settings.data_dir / "operator_voice.npy"
-        self.shop = self._load_shop()
+        self.shop = Shop() if in_memory else self._load_shop()
 
     def _load_shop(self) -> Shop:
         try:
@@ -60,11 +61,15 @@ class SetupStore:
 
     def save_shop(self, shop: Shop) -> Shop:
         self.shop = shop
+        if self.in_memory:
+            return shop
         self.shop_path.parent.mkdir(parents=True, exist_ok=True)
         self.shop_path.write_text(json.dumps(shop.model_dump(), ensure_ascii=False, indent=2), encoding="utf-8")
         return shop
 
     def load_voice(self) -> np.ndarray | None:
+        if self.in_memory:
+            return None
         try:
             if self.voice_path.exists():
                 return np.load(self.voice_path)
@@ -73,6 +78,8 @@ class SetupStore:
         return None
 
     def save_voice(self, embedding: np.ndarray | None) -> None:
+        if self.in_memory:
+            return
         if embedding is None:
             self.voice_path.unlink(missing_ok=True)
             return
