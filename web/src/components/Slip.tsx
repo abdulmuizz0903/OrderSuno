@@ -1,6 +1,8 @@
+import { motion } from 'framer-motion'
+import { useState } from 'react'
 import { formatDetails, formatQuantity, formatRupees } from '../lib/format'
 import { customerNumber, type RailSlip } from '../state/store'
-import type { ClipColor, OrderLine } from '../types/contract'
+import type { ClipColor, Order, OrderLine } from '../types/contract'
 import { Scribble } from './Scribble'
 
 // How each slip hangs, fixed per customer so C1 never jumps on an update:
@@ -63,14 +65,43 @@ function FlagChip({ line }: { line: OrderLine }) {
   )
 }
 
+// ---------- Print timing ----------
+const SHRINK = 0.2 // s: handwriting shrinks into the heard line first
+const STAMP = 0.15 // s: each line presses in
+const GAP = 0.09 // s: between lines, like a printer feeding paper
+
+// A rubber stamp: a touch too big and faint, then pressed flat and solid.
+const stamp = {
+  initial: { opacity: 0, scale: 1.04 },
+  animate: { opacity: 1, scale: 1 },
+}
+
+// Everything that changes how a line reads. Different fingerprint = the line changed.
+const fingerprint = (l: OrderLine) =>
+  JSON.stringify([l.name, l.quantity, l.modifiers, l.per_unit_modifiers, l.line_total, l.needs_review])
+
 // One printed row: quantity | name and details | price.
-function SlipLine({ line }: { line: OrderLine }) {
+// It stamps in when it first appears; a changed line also gets a marker swipe.
+function SlipLine({ line, delay, changed }: { line: OrderLine; delay: number; changed: boolean }) {
   const details = formatDetails(line)
   return (
     // baseline: the small price sits on the same line as the big name
-    <li
-      className={`col-span-3 grid grid-cols-subgrid items-baseline ${line.needs_review ? 'text-chili' : ''}`}
+    <motion.li
+      {...stamp}
+      transition={{ duration: STAMP, delay, ease: 'easeOut' }}
+      className={`relative col-span-3 grid grid-cols-subgrid items-baseline ${line.needs_review ? 'text-chili' : ''}`}
     >
+      {changed && (
+        // Highlighter: swipes left to right, holds, then fades over about a second.
+        // multiply keeps the text on top readable.
+        <motion.span
+          aria-hidden="true"
+          className="absolute -inset-x-2 inset-y-0 origin-left bg-marker mix-blend-multiply"
+          initial={{ scaleX: 0, opacity: 1 }}
+          animate={{ scaleX: [0, 1, 1], opacity: [1, 1, 0] }}
+          transition={{ duration: 1.3, delay, times: [0, 0.2, 1] }}
+        />
+      )}
       {/* Quantity and name are what the kitchen needs at a glance: 22px bold */}
       <span className="text-right text-title font-bold">
         {line.needs_review && '? '}
@@ -82,14 +113,39 @@ function SlipLine({ line }: { line: OrderLine }) {
         {line.needs_review && <FlagChip line={line} />}
       </span>
       <span className="text-right">{formatRupees(line.line_total)}</span>
-    </li>
+    </motion.li>
   )
+}
+
+// Lines that are new or different since the last version of this order.
+function changedLineIds(before: Order | null, after: Order | null): string[] {
+  if (!before || !after) return [] // first print: nothing "changed", it's all new
+  return after.lines
+    .filter((line) => {
+      const old = before.lines.find((l) => l.id === line.id)
+      return !old || fingerprint(old) !== fingerprint(line)
+    })
+    .map((line) => line.id)
 }
 
 export function Slip({ slip }: { slip: RailSlip }) {
   const { order, handwriting } = slip
   const serial = order?.id.replace(/\D/g, '')
   const hang = hangFor(slip.customerId)
+
+  // Compare with the previous version of the order to find what changed.
+  const [previousOrder, setPreviousOrder] = useState(order)
+  const [changedIds, setChangedIds] = useState<string[]>([])
+  if (order !== previousOrder) {
+    setChangedIds(changedLineIds(previousOrder, order))
+    setPreviousOrder(order)
+  }
+
+  // Which lines print this time, in order: all of them on first print,
+  // only the changed ones on an update. Unchanged lines don't move at all.
+  const printing = changedIds.length > 0 ? changedIds : (order?.lines.map((l) => l.id) ?? [])
+  const delayFor = (id: string) => SHRINK + Math.max(0, printing.indexOf(id)) * GAP
+  const totalDelay = SHRINK + printing.length * GAP
 
   return (
     <article aria-label={`Slip ${slip.customerId}`} className="flex w-72 shrink-0 flex-col items-center">
@@ -113,8 +169,17 @@ export function Slip({ slip }: { slip: RailSlip }) {
             // key = turnId: a new turn starts fresh handwriting (contract rule)
             <Scribble key={handwriting.turnId} text={handwriting.text} />
           ) : order ? (
-            // One quiet line once printed, so the eye goes to the print, not the scribble
-            <p className="font-hand line-clamp-1 text-carbon">{order.heard.join(', ')}</p>
+            // One quiet line once printed, so the eye goes to the print, not the scribble.
+            // It starts at the handwriting's size (22/17 = 1.3x) in the same spot and
+            // shrinks up to normal, so the big scribble seems to shrink into it.
+            <motion.p
+              initial={{ scale: 22 / 17, opacity: 0.6 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: SHRINK, ease: 'easeOut' }}
+              className="font-hand line-clamp-1 origin-top-left text-carbon"
+            >
+              {order.heard.join(', ')}
+            </motion.p>
           ) : (
             <p className="font-hand text-carbon/50">…</p>
           )}
@@ -123,15 +188,28 @@ export function Slip({ slip }: { slip: RailSlip }) {
             <>
               <ul className="mt-4 grid grid-cols-[auto_1fr_auto] gap-x-3 gap-y-2">
                 {order.lines.map((line) => (
-                  <SlipLine key={line.id} line={line} />
+                  // The fingerprint is in the key: a changed line gets a new key,
+                  // so React mounts it fresh and it stamps in again. Unchanged lines keep theirs.
+                  <SlipLine
+                    key={`${line.id}:${fingerprint(line)}`}
+                    line={line}
+                    delay={delayFor(line.id)}
+                    changed={changedIds.includes(line.id)}
+                  />
                 ))}
               </ul>
 
               <div className="mt-4 flex items-baseline justify-between border-t-2 border-dashed border-ink/40 pt-2">
                 <span>Total</span>
-                <span className="text-total font-bold leading-none font-stretch-condensed">
+                {/* Stamped last; a new total (new key) stamps again */}
+                <motion.span
+                  key={order.total}
+                  {...stamp}
+                  transition={{ duration: STAMP, delay: totalDelay, ease: 'easeOut' }}
+                  className="text-total font-bold leading-none font-stretch-condensed"
+                >
                   {formatRupees(order.total)}
-                </span>
+                </motion.span>
               </div>
 
               {/* Wired up in step 5 */}
