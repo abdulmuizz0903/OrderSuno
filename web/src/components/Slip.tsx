@@ -1,6 +1,7 @@
 import { formatDetails, formatQuantity, formatRupees } from '../lib/format'
 import { customerNumber, type RailSlip } from '../state/store'
 import type { ClipColor, OrderLine } from '../types/contract'
+import { Scribble } from './Scribble'
 
 // How each slip hangs, fixed per customer so C1 never jumps on an update:
 // tilt in degrees, how far off-centre the clip grips it, how low it hangs.
@@ -109,7 +110,8 @@ export function Slip({ slip }: { slip: RailSlip }) {
 
           {/* Live handwriting while they speak; afterwards, the small heard record */}
           {handwriting ? (
-            <p className="font-hand text-title leading-snug text-carbon">{handwriting.text}</p>
+            // key = turnId: a new turn starts fresh handwriting (contract rule)
+            <Scribble key={handwriting.turnId} text={handwriting.text} />
           ) : order ? (
             // One quiet line once printed, so the eye goes to the print, not the scribble
             <p className="font-hand line-clamp-1 text-carbon">{order.heard.join(', ')}</p>
