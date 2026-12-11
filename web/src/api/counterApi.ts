@@ -1,63 +1,38 @@
 import { useCounterStore, type ServerSettings, type Shop } from '../state/store'
-import type { Order, OrderLine, Unit } from '../types/contract'
+import type { Unit } from '../types/contract'
 
-// Operator actions. Each one is "ask the server; the server answers with
-// order.updated over the socket". Every screen then updates together.
+// Operator actions. Each one asks the server; the server answers with
+// order.updated over the socket, and every screen updates together.
 //
-// If the server answers 404 / 405 / 501 (an older or stand-in server without
-// that endpoint), we also do it locally, so the counter never gets stuck.
+// Only the server changes an order. If it refuses (a lost order after a
+// restart, a bill already paid), we show its reason and change nothing,
+// so the screen can never disagree with the day's hisaab.
 
-type Outcome = 'done' | 'not-built' | 'failed'
-const NOT_BUILT = [404, 405, 501]
-
-async function send(method: 'POST' | 'PATCH', path: string, body?: unknown): Promise<Outcome> {
-  try {
-    const res = await fetch(path, {
-      method,
-      headers: body ? { 'content-type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
-    })
-    if (res.ok) return 'done'
-    if (NOT_BUILT.includes(res.status)) return 'not-built'
-    return 'failed'
-  } catch {
-    return 'failed' // server unreachable
-  }
-}
-
-// Locally: pretend the server changed the order and sent the full order back.
-function applyLocally(order: Order) {
-  const total = Math.round(order.lines.reduce((sum, l) => sum + l.line_total, 0) * 100) / 100
-  useCounterStore.getState().applyEvent({
-    type: 'order.updated',
-    order: { ...order, total, updated_at: new Date().toISOString() },
-  })
-}
-
-// Ask the server; if it's not live or hasn't built this yet, apply `local` on screen.
 async function act(
   orderId: string,
   request: { method: 'POST' | 'PATCH'; path: string; body?: unknown },
-  local: (order: Order) => Order,
   label: string,
 ): Promise<boolean> {
   const { orders, source, applyEvent } = useCounterStore.getState()
-  const order = orders[orderId]
-  if (!order) return false
+  if (!orders[orderId]) return false
 
   if (source !== 'live') {
-    // No server, no change: a bill marked paid on this screen alone would disagree with the hisaab.
     applyEvent({ type: 'error', message: `${label} nahi hua: server se connect nahi hai.` })
     return false
   }
-  const outcome = await send(request.method, request.path, request.body)
-  if (outcome === 'done') return true // the server's order.updated updates the slip
-  if (outcome === 'not-built') {
-    console.warn(`${request.path} not on this server; doing it on this screen only`)
-    applyLocally(local(order))
-    return true
+  try {
+    const res = await fetch(request.path, {
+      method: request.method,
+      headers: request.body ? { 'content-type': 'application/json' } : undefined,
+      body: request.body ? JSON.stringify(request.body) : undefined,
+    })
+    if (res.ok) return true // the server's order.updated moves the slip
+    const body = await res.json().catch(() => ({}))
+    const reason = typeof body.detail === 'string' ? body.detail : `server ne mana kiya (${res.status})`
+    applyEvent({ type: 'error', message: `${label} nahi hua: ${reason}` })
+  } catch {
+    applyEvent({ type: 'error', message: `${label} nahi hua: server tak nahi pahuncha.` })
   }
-  applyEvent({ type: 'error', message: `${label} nahi hua. Dobara dabayein.` })
   return false
 }
 
@@ -65,45 +40,21 @@ async function act(
 
 // Confirm locks the order (POST /api/orders/{id}/confirm).
 export const confirmOrder = (orderId: string) =>
-  act(orderId, { method: 'POST', path: `/api/orders/${orderId}/confirm` }, (o) => ({ ...o, status: 'confirmed' }), 'Confirm')
+  act(orderId, { method: 'POST', path: `/api/orders/${orderId}/confirm` }, 'Confirm')
 
 // Paid closes it and writes it to the day's hisaab (POST /api/orders/{id}/paid).
 export const markPaid = (orderId: string) =>
-  act(orderId, { method: 'POST', path: `/api/orders/${orderId}/paid` }, (o) => ({ ...o, status: 'paid' }), 'Paid')
+  act(orderId, { method: 'POST', path: `/api/orders/${orderId}/paid` }, 'Paid')
 
 // Discard drops it (POST /api/orders/{id}/discard).
 export const discardOrder = (orderId: string) =>
-  act(orderId, { method: 'POST', path: `/api/orders/${orderId}/discard` }, (o) => ({ ...o, status: 'discarded' }), 'Discard')
+  act(orderId, { method: 'POST', path: `/api/orders/${orderId}/discard` }, 'Discard')
 
 // ---------- Line edits (PATCH /api/orders/{id}/lines/{line_id}) ----------
-// We send { quantity } or { accept_suggestion: true }; the server recomputes
-// prices. Locally (stand-in server) we keep the same price per unit.
-
-function updateLine(order: Order, lineId: string, change: (line: OrderLine) => OrderLine | null): Order {
-  const lines = order.lines.flatMap((line) => {
-    if (line.id !== lineId) return [line]
-    const next = change(line)
-    return next ? [next] : [] // null = remove the line
-  })
-  return { ...order, lines }
-}
+// We send { quantity } or { accept_suggestion: true }; the server recomputes prices.
 
 export const setQuantity = (orderId: string, lineId: string, quantity: number) =>
-  act(
-    orderId,
-    { method: 'PATCH', path: `/api/orders/${orderId}/lines/${lineId}`, body: { quantity } },
-    (o) =>
-      updateLine(o, lineId, (line) =>
-        quantity <= 0
-          ? null
-          : {
-              ...line,
-              quantity,
-              line_total: Math.round((line.line_total / line.quantity) * quantity * 100) / 100,
-            },
-      ),
-    'Badlav',
-  )
+  act(orderId, { method: 'PATCH', path: `/api/orders/${orderId}/lines/${lineId}`, body: { quantity } }, 'Badlav')
 
 export const removeLine = (orderId: string, lineId: string) => setQuantity(orderId, lineId, 0)
 
@@ -112,15 +63,6 @@ export const acceptSuggestion = (orderId: string, lineId: string) =>
   act(
     orderId,
     { method: 'PATCH', path: `/api/orders/${orderId}/lines/${lineId}`, body: { accept_suggestion: true } },
-    (o) =>
-      updateLine(o, lineId, (line) => ({
-        ...line,
-        name: line.suggestion ?? line.name,
-        menu_item_id: line.menu_item_id ?? line.suggestion?.toLowerCase() ?? null,
-        needs_review: false,
-        suggestion: null,
-        confidence: 1,
-      })),
     'Badlav',
   )
 
