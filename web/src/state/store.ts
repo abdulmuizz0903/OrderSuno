@@ -199,8 +199,11 @@ export function useRailSlips(): RailSlip[] {
       const order =
         mine.find((o) => o.status === 'live') ?? mine.find((o) => o.status === 'confirmed') ?? null
       const writing = handwriting[customerId] ?? null
-      const justArrived = mine.length === 0 // new speaker, no order yet
-      if (order || writing || justArrived) {
+      // A slip needs something on it: words being written, or at least one item.
+      // Not shown: a voice that said nothing orderable ("hello", a cough Whisper
+      // heard as "Thank you"), or a customer whose only slip was discarded.
+      const hasItems = (order?.lines.length ?? 0) > 0
+      if (writing || hasItems) {
         slips.push({ customerId, color, order, handwriting: writing })
       }
     }

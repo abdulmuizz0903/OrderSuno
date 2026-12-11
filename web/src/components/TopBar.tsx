@@ -1,4 +1,5 @@
 import { startListening } from '../audio/micController'
+import { isKitchen } from '../lib/view'
 import { useCounterStore, useSpikeOrders } from '../state/store'
 import { PauseButton } from './PauseButton'
 import { PushButton } from './PushButton'
@@ -27,7 +28,29 @@ const dotStyle: Record<Status, string> = {
   micFailed: 'bg-chili',
 }
 
+// Kitchen screen: just whether it's connected, and what it is. No controls.
+function KitchenBar() {
+  const connection = useCounterStore((s) => s.connection)
+  const open = connection === 'open'
+  return (
+    <header className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
+      <div className="flex items-center gap-3">
+        <span aria-hidden="true" className={`size-3 shrink-0 rounded-full ${open ? 'bg-parrot' : 'bg-steel-deep'}`} />
+        <p role="status" className="font-medium">
+          {open ? 'Kitchen screen' : connection === 'connecting' ? 'Server se jod raha hoon…' : 'Connect nahi hai'}
+        </p>
+      </div>
+      <h1 className="stamped text-title font-bold font-stretch-semi-condensed text-steel-dark">OrderSuno · Kitchen</h1>
+    </header>
+  )
+}
+
 export function TopBar() {
+  if (isKitchen) return <KitchenBar />
+  return <CounterBar />
+}
+
+function CounterBar() {
   const connection = useCounterStore((s) => s.connection)
   const paused = useCounterStore((s) => s.paused)
   const mic = useCounterStore((s) => s.mic)

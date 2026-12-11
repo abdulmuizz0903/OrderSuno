@@ -1,3 +1,4 @@
+import { isKitchen } from '../lib/view'
 import { useCounterStore } from '../state/store'
 import { openMic, type MicHandle } from './mic'
 
@@ -26,7 +27,7 @@ const toLevel = (rms: number) => Math.min(1, Math.sqrt(rms) * 2.2)
 
 export async function startListening() {
   const { setMic, setMicLevel } = useCounterStore.getState()
-  if (handle) return
+  if (handle || isKitchen) return // the kitchen screen only watches
   setMic('starting')
   try {
     handle = await openMic(
