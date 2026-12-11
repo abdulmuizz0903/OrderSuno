@@ -5,6 +5,7 @@ import { Rail } from '../components/Rail'
 import { SetupSheet } from '../components/SetupSheet'
 import { SourceNotice } from '../components/SourceNotice'
 import { TopBar } from '../components/TopBar'
+import { isKitchen } from '../lib/view'
 import { useRailSlips } from '../state/store'
 
 // The main screen: top bar, rail with slips, and the counter edge at the
@@ -24,10 +25,15 @@ export function CounterPage() {
         <Rail slips={slips} />
       </main>
 
-      <CounterEdge />
-      <BillSheet />
-      <HisaabSheet />
-      <SetupSheet />
+      {/* The kitchen only reads slips: no operator line, spike, bill or setup */}
+      {!isKitchen && (
+        <>
+          <CounterEdge />
+          <BillSheet />
+          <HisaabSheet />
+          <SetupSheet />
+        </>
+      )}
     </div>
   )
 }
