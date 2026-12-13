@@ -442,38 +442,6 @@ def _unit(*xs):
     return v / np.linalg.norm(v)
 
 
-def test_weak_match_joins_but_does_not_blend_the_print():
-    from app.pipeline.speakers import SpeakerRouter
-    router = SpeakerRouter()
-    a = router.assign(_unit(1, 0, 0), 2.0).voice
-    before = a.centroid.copy()
-    m = router.assign(_unit(0.55, 0.835, 0), 2.0)   # similarity 0.55: above 0.5, below 0.6
-    assert m.voice is a and (a.centroid == before).all()  # joined, print untouched
-    m = router.assign(_unit(0.8, 0.6, 0), 2.0)      # 0.8: solid, the print learns
-    assert m.voice is a and not (a.centroid == before).all()
-
-
-def test_quiet_customer_needs_a_closer_match(monkeypatch):
-    import app.pipeline.speakers as sp
-    router = sp.SpeakerRouter()
-    a = router.assign(_unit(1, 0, 0), 2.0).voice
-    a.customer_id = "C1"
-    a.last_heard -= sp.IDLE_AFTER_S + 1              # silent for over two minutes
-    m = router.assign(_unit(0.35, 0.937, 0), 2.0)    # 0.35 would join an active customer...
-    assert m.is_new and m.voice is not a             # ...but not one who's been quiet (needs 0.40)
-    m = router.assign(_unit(0.9, 0, 0.436), 2.0)     # a clear match still does
-    assert m.voice is a
-
-
-def test_short_turn_only_joins_a_voice_like_it():
-    from app.pipeline.speakers import SpeakerRouter
-    router = SpeakerRouter()
-    a = router.assign(_unit(1, 0, 0), 2.0).voice
-    assert router.assign(_unit(0.4, 0.917, 0), 0.5).voice is a   # short, 0.4: joins
-    m = router.assign(_unit(0.1, 0.995, 0), 0.5)                 # short, 0.1: someone else
-    assert m.is_new and m.voice is not a
-
-
 # ---------------------------------------------------------------- welcome flow and menu presets
 
 
@@ -578,28 +546,15 @@ def test_preview_requests_without_an_id_are_not_kept(preview):
     assert visitors.count() == before
 
 
-def test_same_voice_through_a_speaker_still_joins():
-    """Recording111011: the "parathe aur coffee" customer's second sentence scored
-    only 0.33 against their first when played through a speaker into the mic
-    (next best 0.05). It must join them, not open a second slip."""
-    from app.pipeline.speakers import SpeakerRouter
-    router = SpeakerRouter()
-    a = router.assign(_unit(1, 0, 0, 0), 3.1).voice                    # "teen samose aur teen chai"
-    b = router.assign(_unit(0.27, 0.963, 0, 0), 2.3)                   # "do parathe": 0.27, someone new
-    assert b.is_new
-    b = b.voice
-    c = router.assign(_unit(0.19, 0.0, 0.982, 0), 3.9)                 # "fried rice": 0.19, someone new
-    assert c.is_new
-    later = (0.33 * b.centroid + 0.944 * _unit(0, 0, 0, 1))            # 0.33 to B, ~0.1 to the rest
-    m = router.assign(later / (later @ later) ** 0.5, 2.4)             # "ek coffee cheeni ke bagair"
-    assert m.voice is b and not m.is_new
-
-
-def test_too_close_to_call_starts_a_new_voice():
-    from app.pipeline.speakers import SpeakerRouter
-    router = SpeakerRouter()
-    a = router.assign(_unit(1, 0, 0), 3.0).voice
-    b = router.assign(_unit(0, 1, 0), 3.0).voice
-    m = router.assign(_unit(0.45, 0.42, 0.79), 3.0)   # 0.45 to A, 0.42 to B: nearly tied
-    assert m.is_new and m.voice not in (a, b)
-    assert "too close to call" in m.reason
+def test_danda_ends_a_word():
+    """Recording111011: "मेरी एक coffee चीनी के बगैर।" read "बगैर।" as "bagaira",
+    missed "cheeni ke bagair", and billed 1 kg of Sugar."""
+    from app.menu import DEFAULT_MENU
+    from app.reducer.rules import reduce_rules
+    from app.reducer.text import normalize
+    assert normalize("चीनी के बगैर।") == "cheenee ke bagair ,"
+    lines = reduce_rules([], "मेरे लिए 2 पराठे और 2 coffee.", [], DEFAULT_MENU, 1.0, None)
+    lines = reduce_rules(lines, "मेरी एक coffee चीनी के बगैर।", [], DEFAULT_MENU, 2.0, None)
+    by = {l.menu_item_id: l for l in lines}
+    assert set(by) == {"paratha", "coffee"}  # no Sugar
+    assert by["coffee"].quantity == 2 and by["coffee"].per_unit_modifiers[0].modifiers == ["bina cheeni"]
