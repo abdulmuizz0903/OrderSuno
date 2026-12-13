@@ -59,7 +59,7 @@ interface CounterState {
 // reconnecting: was live, the connection dropped; slips stay, retrying.
 export type Source = 'connecting' | 'live' | 'offline' | 'reconnecting'
 
-export type SetupTab = 'voice' | 'menu' | 'upi' | 'smart' | 'account'
+export type SetupTab = 'voice' | 'menu' | 'upi' | 'smart' | 'account' | 'language'
 
 // GET /api/settings
 export interface ServerSettings {

@@ -1,4 +1,5 @@
 import { startListening } from '../audio/micController'
+import { useT } from '../lib/i18n'
 import { isKitchen } from '../lib/view'
 import { useCounterStore, useSpikeOrders } from '../state/store'
 import { PauseButton } from './PauseButton'
@@ -8,15 +9,6 @@ import { Waveform } from './Waveform'
 
 type Status = 'listening' | 'paused' | 'connecting' | 'offline' | 'micOff' | 'micDenied' | 'micFailed'
 
-const statusText: Record<Status, string> = {
-  listening: 'Sun raha hoon',
-  connecting: 'Server se jod raha hoon…',
-  paused: 'Ruka hua hoon',
-  offline: 'Connect nahi hai',
-  micOff: 'Mic band hai',
-  micDenied: 'Mic ki permission nahi mili. Address bar ke lock icon se allow karein.',
-  micFailed: 'Mic chalu nahi hua. Check karein ki mic laga hai aur koi aur app use nahi kar raha.',
-}
 
 const dotStyle: Record<Status, string> = {
   listening: 'bg-chili',
@@ -31,13 +23,14 @@ const dotStyle: Record<Status, string> = {
 // Kitchen screen: just whether it's connected, and what it is. No controls.
 function KitchenBar() {
   const connection = useCounterStore((s) => s.connection)
+  const t = useT()
   const open = connection === 'open'
   return (
     <header className="flex items-center justify-between gap-4 px-4 py-3 md:px-6">
       <div className="flex items-center gap-3">
         <span aria-hidden="true" className={`size-3 shrink-0 rounded-full ${open ? 'bg-parrot' : 'bg-steel-deep'}`} />
         <p role="status" className="font-medium">
-          {open ? 'Kitchen screen' : connection === 'connecting' ? 'Server se jod raha hoon…' : 'Connect nahi hai'}
+          {open ? t('kitchenScreen') : connection === 'connecting' ? t('connecting') : t('offline')}
         </p>
       </div>
       <h1 className="stamped text-title font-bold font-stretch-semi-condensed text-steel-dark">OrderSuno · Kitchen</h1>
@@ -47,9 +40,10 @@ function KitchenBar() {
 
 function MicButton({ className = '' }: { className?: string }) {
   const mic = useCounterStore((s) => s.mic)
+  const t = useT()
   return (
     <PushButton onClick={startListening} disabled={mic === 'starting'} className={className}>
-      {mic === 'off' || mic === 'starting' ? 'Mic chalu karo' : 'Dobara try karo'}
+      {mic === 'off' || mic === 'starting' ? t('micStart') : t('micRetry')}
     </PushButton>
   )
 }
@@ -66,6 +60,7 @@ function CounterBar() {
   const doneCount = useSpikeOrders().length
   const setHisaabOpen = useCounterStore((s) => s.setHisaabOpen)
   const openSetup = useCounterStore((s) => s.openSetup)
+  const t = useT()
 
   // One status, in priority order: no connection, then mic problems, then paused.
   const status: Status =
@@ -94,7 +89,7 @@ function CounterBar() {
         <span aria-hidden="true" className={`size-3 shrink-0 rounded-full ${dotStyle[status]}`} />
         {/* role="status" makes screen readers announce the change */}
         <p role="status" className={`min-w-0 font-medium ${status === 'micDenied' || status === 'micFailed' ? 'text-chili' : ''}`}>
-          {statusText[status]}
+          {t(status)}
         </p>
         {micNeedsTap ? (
           // Browsers only allow audio after a tap, so the first start is a button.
@@ -114,24 +109,24 @@ function CounterBar() {
         <button
           type="button"
           onClick={() => setHisaabOpen(true)}
-          aria-label={`${doneCount} done. Hisaab kholo`}
+          aria-label={`${t('done', { n: doneCount })}. ${t('hisaab')}`}
           className="stamped min-h-12 shrink-0 border-2 border-steel-dark px-3 font-bold text-steel-dark md:hidden"
         >
-          {doneCount} done
+          {t('done', { n: doneCount })}
         </button>
         <SmartToggle className="hidden shrink-0 xl:flex" />
         {/* Phone: Pause sits in the second row. Tablet: always here. */}
         <PauseButton className="hidden md:block" />
         <PushButton onClick={() => setHisaabOpen(true)} className="hidden md:block">
-          Hisaab
+          {t('hisaab')}
         </PushButton>
         {/* Operator voice, menu, UPI, smart mode, account. Tablet: a word. Phone: a gear. */}
         <PushButton onClick={() => openSetup('voice')} className="hidden shrink-0 md:block">
-          Setup
+          {t('setup')}
         </PushButton>
         <PushButton
           onClick={() => openSetup('voice')}
-          aria-label="Setup"
+          aria-label={t('setup')}
           className="flex w-12 shrink-0 items-center justify-center px-0! md:hidden"
         >
           {/* A cog: eight teeth around a ring */}

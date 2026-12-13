@@ -1,3 +1,4 @@
+import { useT } from '../lib/i18n'
 import { useCounterStore } from '../state/store'
 import { PushButton } from './PushButton'
 
@@ -7,9 +8,10 @@ export function PauseButton({ className = '' }: { className?: string }) {
   const paused = useCounterStore((s) => s.paused)
   const setPaused = useCounterStore((s) => s.setPaused)
   const connected = useCounterStore((s) => s.connection === 'open')
+  const t = useT()
   return (
     <PushButton onClick={() => setPaused(!paused)} disabled={!connected} className={className}>
-      {paused ? 'Resume' : 'Pause'}
+      {paused ? t('resume') : t('pause')}
     </PushButton>
   )
 }

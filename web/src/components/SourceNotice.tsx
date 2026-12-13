@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useT } from '../lib/i18n'
 import { isKitchen } from '../lib/view'
 import { connectCounter } from '../state/counterSocket'
 import { useIsOwner } from '../state/auth'
@@ -11,6 +12,7 @@ export function SourceNotice() {
   const source = useCounterStore((s) => s.source)
   const enrolled = useCounterStore((s) => s.operatorEnrolled)
   const isOwner = useIsOwner() // only the owner can record it
+  const t = useT()
   const openSetup = useCounterStore((s) => s.openSetup)
   const [voiceLater, setVoiceLater] = useState(false)
 
@@ -19,12 +21,12 @@ export function SourceNotice() {
       <div role="status" className="flex items-center justify-between gap-3 bg-ink px-4 py-2 text-slip md:justify-start md:gap-4 md:px-6">
         {/* Shorter words on a phone, so the strip stays one line */}
         <p className="font-semibold">
-          <span className="md:hidden">Server nahi mila.</span>
-          <span className="hidden md:inline">Server se connect nahi hua. Har 2 second mein dobara koshish kar raha hoon.</span>
+          <span className="md:hidden">{t('offlineShort')}</span>
+          <span className="hidden md:inline">{t('offlineLong')}</span>
         </p>
         <button type="button" onClick={connectCounter} className="min-h-12 shrink-0 border-2 border-slip px-4 font-semibold">
-          <span className="md:hidden">Dobara</span>
-          <span className="hidden md:inline">Abhi try karo</span>
+          <span className="md:hidden">{t('retryShort')}</span>
+          <span className="hidden md:inline">{t('retryLong')}</span>
         </button>
       </div>
     )
@@ -33,7 +35,7 @@ export function SourceNotice() {
   if (source === 'reconnecting') {
     return (
       <div role="alert" className="bg-chili px-6 py-3 font-semibold text-white">
-        Server se connection toot gaya. Slips safe hain, dobara jod raha hoon…
+        {t('reconnecting')}
       </div>
     )
   }
@@ -44,15 +46,15 @@ export function SourceNotice() {
     return (
       <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-slip px-4 py-2 md:px-6">
         <p className="min-w-48 flex-1 font-semibold">
-          <span className="md:hidden">Pehle apni awaaz record karein.</span>
-          <span className="hidden md:inline">Pehle apni awaaz record karein, taaki aapke sawaal customer ki slip na banein.</span>
+          <span className="md:hidden">{t('enrolShort')}</span>
+          <span className="hidden md:inline">{t('enrolLong')}</span>
         </p>
         <div className="flex shrink-0 gap-2">
           <button type="button" onClick={() => openSetup('voice')} className="min-h-12 bg-ink px-4 font-semibold text-slip">
-            Record karo
+            {t('record')}
           </button>
           <button type="button" onClick={() => setVoiceLater(true)} className="min-h-12 px-3 font-semibold text-steel-dark">
-            Baad mein
+            {t('later')}
           </button>
         </div>
       </div>
