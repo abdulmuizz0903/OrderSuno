@@ -459,8 +459,8 @@ def test_quiet_customer_needs_a_closer_match(monkeypatch):
     a = router.assign(_unit(1, 0, 0), 2.0).voice
     a.customer_id = "C1"
     a.last_heard -= sp.IDLE_AFTER_S + 1              # silent for over two minutes
-    m = router.assign(_unit(0.55, 0.835, 0), 2.0)    # 0.55 would join an active customer...
-    assert m.is_new and m.voice is not a             # ...but not one who's been quiet
+    m = router.assign(_unit(0.35, 0.937, 0), 2.0)    # 0.35 would join an active customer...
+    assert m.is_new and m.voice is not a             # ...but not one who's been quiet (needs 0.40)
     m = router.assign(_unit(0.9, 0, 0.436), 2.0)     # a clear match still does
     assert m.voice is a
 
@@ -576,3 +576,30 @@ def test_preview_requests_without_an_id_are_not_kept(preview):
         preview.get("/api/health")
         preview.get("/api/orders")              # no counter id: a throwaway counter
     assert visitors.count() == before
+
+
+def test_same_voice_through_a_speaker_still_joins():
+    """Recording111011: the "parathe aur coffee" customer's second sentence scored
+    only 0.33 against their first when played through a speaker into the mic
+    (next best 0.05). It must join them, not open a second slip."""
+    from app.pipeline.speakers import SpeakerRouter
+    router = SpeakerRouter()
+    a = router.assign(_unit(1, 0, 0, 0), 3.1).voice                    # "teen samose aur teen chai"
+    b = router.assign(_unit(0.27, 0.963, 0, 0), 2.3)                   # "do parathe": 0.27, someone new
+    assert b.is_new
+    b = b.voice
+    c = router.assign(_unit(0.19, 0.0, 0.982, 0), 3.9)                 # "fried rice": 0.19, someone new
+    assert c.is_new
+    later = (0.33 * b.centroid + 0.944 * _unit(0, 0, 0, 1))            # 0.33 to B, ~0.1 to the rest
+    m = router.assign(later / (later @ later) ** 0.5, 2.4)             # "ek coffee cheeni ke bagair"
+    assert m.voice is b and not m.is_new
+
+
+def test_too_close_to_call_starts_a_new_voice():
+    from app.pipeline.speakers import SpeakerRouter
+    router = SpeakerRouter()
+    a = router.assign(_unit(1, 0, 0), 3.0).voice
+    b = router.assign(_unit(0, 1, 0), 3.0).voice
+    m = router.assign(_unit(0.45, 0.42, 0.79), 3.0)   # 0.45 to A, 0.42 to B: nearly tied
+    assert m.is_new and m.voice not in (a, b)
+    assert "too close to call" in m.reason

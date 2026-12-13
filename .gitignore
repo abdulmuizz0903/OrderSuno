@@ -16,3 +16,7 @@ CLAUDE.md
 scripts/data_pipeline/out/
 scripts/data_pipeline/.env
 .DS_Store
+
+# Impeccable: per-machine state (config.json and PRODUCT.md are shared)
+.impeccable/config.local.json
+.impeccable/hook.cache.json
