@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { useEffect } from 'react'
+import { useT } from '../lib/i18n'
 import { useCounterStore, useSpikeOrders } from '../state/store'
 import { Spike } from './Spike'
 
@@ -11,6 +12,7 @@ export function CounterEdge() {
   const lastError = useCounterStore((s) => s.lastError) // from the server's error event, or a failed action
   const clearError = useCounterStore((s) => s.clearError)
   const doneCount = useSpikeOrders().length
+  const t = useT()
 
   // An error stays 6 seconds: long enough to read, then out of the way.
   useEffect(() => {
@@ -37,7 +39,7 @@ export function CounterEdge() {
         )}
         {noiseHigh && (
           <p role="alert" className="font-semibold text-chili">
-            Bahut shor hai. Phone ko customer ke paas rakhein.
+            {t('noise')}
           </p>
         )}
       </div>
@@ -55,7 +57,7 @@ export function CounterEdge() {
         transition={{ duration: 0.2, delay: 0.35, ease: 'easeOut' }}
         className="stamped hidden w-40 text-center text-title font-bold text-steel-dark md:block"
       >
-        {doneCount} done
+        {t('done', { n: doneCount })}
       </motion.p>
     </footer>
   )

@@ -2,6 +2,7 @@ import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
 import { payAndTear } from '../lib/billing'
 import { formatDetails, formatQuantity, formatRupees } from '../lib/format'
+import { useT } from '../lib/i18n'
 import { billQr, useShopDetails } from '../lib/upi'
 import { useCounterStore } from '../state/store'
 import type { Order } from '../types/contract'
@@ -25,6 +26,7 @@ function Receipt({ order }: { order: Order }) {
   const shop = useCounterStore((s) => s.shop)
   const { upiId, shopName } = useShopDetails()
   const qr = billQr(order, shop)
+  const t = useT()
 
   return (
     <div className="perforated bg-white px-6 pt-8 pb-6 shadow-[4px_6px_0_var(--color-ink)]">
@@ -33,7 +35,7 @@ function Receipt({ order }: { order: Order }) {
         <div>
           <p className="text-title font-bold">{shopName}</p>
           <p className="text-steel-dark">
-            Bill no. {order.id.replace(/\D/g, '')}, {order.customer_id}
+            {t('billNo', { n: order.id.replace(/\D/g, ''), c: order.customer_id })}
           </p>
 
           <ul className="mt-4 grid grid-cols-[auto_1fr_auto] gap-x-3 gap-y-2 border-t-2 border-dashed border-ink/40 pt-4">
@@ -50,7 +52,7 @@ function Receipt({ order }: { order: Order }) {
           </ul>
 
           <div className="mt-4 flex items-baseline justify-between border-t-2 border-dashed border-ink/40 pt-2">
-            <span>Total</span>
+            <span>{t('total')}</span>
             <span className="text-total font-bold leading-none font-stretch-condensed">
               {formatRupees(order.total)}
             </span>
@@ -60,7 +62,7 @@ function Receipt({ order }: { order: Order }) {
         {/* Right: scan to pay. On a phone it comes first: the customer scans it. */}
         <div className="order-first flex flex-col items-center gap-2 md:order-none">
           <UpiQr link={qr.content} />
-          <p className="font-semibold">Scan karke {formatRupees(order.total)} pay karein</p>
+          <p className="font-semibold">{t('scanPay', { amount: formatRupees(order.total) })}</p>
           {/* Small and honest: a demo QR says so, a real one shows where the money goes */}
           <p className="text-label text-steel-dark">{qr.isDemo ? 'Demo QR' : upiId}</p>
         </div>
@@ -74,10 +76,10 @@ function Receipt({ order }: { order: Order }) {
           onClick={() => payAndTear(order.id)}
           className="min-h-14 w-full bg-ink text-title font-bold text-slip"
         >
-          Paid
+          {t('paid')}
         </button>
         <button type="button" onClick={closeBill} className="min-h-12 w-full font-semibold text-steel-dark">
-          Baad mein
+          {t('later')}
         </button>
       </div>
     </div>

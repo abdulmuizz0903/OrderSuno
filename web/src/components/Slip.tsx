@@ -4,6 +4,7 @@ import { acceptSuggestion, discardOrder, markPaid, removeLine, setQuantity } fro
 import { confirmAndBill, registerTear } from '../lib/billing'
 import { formatDetails, formatQuantity, formatRupees } from '../lib/format'
 import { hangFor } from '../lib/hang'
+import { useT } from '../lib/i18n'
 import { isKitchen } from '../lib/view'
 import { useCounterStore, type RailSlip } from '../state/store'
 import type { ClipColor, Order, OrderLine } from '../types/contract'
@@ -217,6 +218,7 @@ export function Slip({
     setConfirming(false)
   }
   const confirmed = order?.status === 'confirmed'
+  const t = useT()
 
   // ---------- Edit and discard ----------
   const [editingNow, setEditing] = useState(false)
@@ -289,7 +291,7 @@ export function Slip({
               transition={{ duration: 0.15 }}
               className="absolute top-12 right-6 z-10 -rotate-12 rounded-sm border-[3px] border-carbon px-2 text-title font-bold text-carbon"
             >
-              Bill bana
+              {t('billMade')}
             </motion.p>
           )}
 
@@ -336,7 +338,7 @@ export function Slip({
               {!isKitchen && (
                 <>
                   <div className="mt-4 flex items-baseline justify-between border-t-2 border-dashed border-ink/40 pt-2">
-                    <span>Total</span>
+                    <span>{t('total')}</span>
                     {/* Stamped last; a new total (new key) stamps again */}
                     <motion.span
                       key={order.total}
@@ -351,13 +353,13 @@ export function Slip({
                   {stale && !editing && (
                     // The server thinks this customer left. You decide.
                     <div role="alert" className="mt-4 border-2 border-chili p-2">
-                      <p className="font-semibold text-chili">Customer chala gaya?</p>
+                      <p className="font-semibold text-chili">{t('staleQ')}</p>
                       <div className="mt-1 flex gap-2">
                         <button type="button" onClick={() => keepOrder(order.id)} className="min-h-12 flex-1 border-2 border-ink font-semibold">
-                          Keep
+                          {t('keep')}
                         </button>
                         <button type="button" onClick={() => discardOrder(order.id)} className="min-h-12 flex-1 bg-chili font-semibold text-white">
-                          Discard
+                          {t('discard')}
                         </button>
                       </div>
                     </div>
@@ -370,7 +372,7 @@ export function Slip({
                       onClick={() => openBill(order.id)}
                       className="mt-4 min-h-12 w-full border-2 border-ink font-semibold text-ink"
                     >
-                      Bill dikhao
+                      {t('showBill')}
                     </button>
                   ) : editing ? (
                     <>
@@ -382,21 +384,21 @@ export function Slip({
                         }}
                         className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
                       >
-                        Done
+                        {t('editDone')}
                       </button>
                       {askDiscard ? (
                         <div className="mt-2 flex items-center gap-2">
                           <span className="font-semibold text-chili">Pakka discard?</span>
                           <button type="button" onClick={() => discardOrder(order.id)} className="min-h-12 flex-1 bg-chili font-semibold text-white">
-                            Haan
+                            {t('yes')}
                           </button>
                           <button type="button" onClick={() => setAskDiscard(false)} className="min-h-12 flex-1 border-2 border-ink font-semibold">
-                            Nahi
+                            {t('no')}
                           </button>
                         </div>
                       ) : (
                         <button type="button" onClick={() => setAskDiscard(true)} className="mt-1 min-h-12 w-full font-semibold text-chili">
-                          Discard slip
+                          {t('discardSlip')}
                         </button>
                       )}
                     </>
@@ -408,11 +410,11 @@ export function Slip({
                         disabled={confirming}
                         className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
                       >
-                        Confirm
+                        {t('confirm')}
                       </button>
                       {/* Small text button: Discard is rare, Confirm is the main action */}
                       <button type="button" onClick={() => setEditing(true)} className="mt-1 min-h-12 w-full font-semibold text-steel-dark">
-                        Edit
+                        {t('edit')}
                       </button>
                     </>
                   )}

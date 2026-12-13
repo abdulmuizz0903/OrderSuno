@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { getHisaab, getOrderHistory, type DaySummary, type OrderRecord } from '../api/auth'
 import { formatRupees } from '../lib/format'
+import { useT } from '../lib/i18n'
 import { useCounterStore } from '../state/store'
 import type { Order, Unit } from '../types/contract'
 import { Sheet } from './Sheet'
@@ -57,22 +58,23 @@ function fromServer(day: DaySummary) {
   }
 }
 
-const STATUS_LABEL: Record<Order['status'], string> = {
-  live: 'chal raha',
-  confirmed: 'bill bana',
-  paid: 'paid',
-  discarded: 'cancel',
-}
+const STATUS_LABEL = {
+  live: 'stLive',
+  confirmed: 'stConfirmed',
+  paid: 'stPaid',
+  discarded: 'stDiscarded',
+} as const satisfies Record<Order['status'], string>
 
 const time = (iso: string) => iso.slice(11, 16)
 
 // Every order today from the database, newest first: when, how much, what
 // happened to it and who did it. Survives restarts and counter resets.
 function Records({ records }: { records: OrderRecord[] }) {
+  const t = useT()
   if (records.length === 0) return null
   return (
     <>
-      <p className="h-9 pt-3 font-semibold text-steel-dark">Aaj ke orders</p>
+      <p className="h-9 pt-3 font-semibold text-steel-dark">{t('todayOrders')}</p>
       {records.map((r) => {
         const last = r.events.at(-1)
         const items = r.order.lines.map((l) => `${l.quantity} ${l.name}`).join(', ')
@@ -84,7 +86,7 @@ function Records({ records }: { records: OrderRecord[] }) {
             <span className={`shrink-0 text-right ${r.order.status === 'discarded' ? 'text-steel-dark line-through' : 'font-semibold'}`}>
               {formatRupees(r.order.total)}{' '}
               <span className="text-label font-normal text-steel-dark">
-                {STATUS_LABEL[r.order.status]}
+                {t(STATUS_LABEL[r.order.status])}
                 {last?.by ? ` · ${last.by}` : ''}
               </span>
             </span>
@@ -98,6 +100,7 @@ function Records({ records }: { records: OrderRecord[] }) {
 export function HisaabSheet() {
   const open = useCounterStore((s) => s.hisaabOpen)
   const setOpen = useCounterStore((s) => s.setHisaabOpen)
+  const t = useT()
   const orders = useCounterStore((s) => s.orders)
   const live = useCounterStore((s) => s.source === 'live')
   const local = useMemo(() => summarise(Object.values(orders)), [orders])
@@ -120,27 +123,27 @@ export function HisaabSheet() {
   const date = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
 
   return (
-    <Sheet open={open} onClose={() => setOpen(false)} label="Aaj ka hisaab">
+    <Sheet open={open} onClose={() => setOpen(false)} label={t('hisaabTitle')}>
       <div className="khata pt-9 pr-4 pb-6 pl-14 md:pr-6 md:pl-16 shadow-[4px_6px_0_var(--color-ink)]">
         {/* Heading written in the khata by hand, like the owner's own book */}
-        <p className="font-hand h-9 text-title leading-9 text-carbon">Aaj ka hisaab, {date}</p>
+        <p className="font-hand h-9 text-title leading-9 text-carbon">{t('hisaabTitle')}, {date}</p>
 
         {/* The day's total, big: the one number an owner looks for */}
         <div className="flex h-18 items-end justify-between pb-1">
-          <span>Kul bikri</span>
+          <span>{t('totalSales')}</span>
           <span className="text-total font-bold leading-none font-stretch-condensed">{formatRupees(sales)}</span>
         </div>
-        <Row label="Orders" value={String(count)} />
+        <Row label={t('orders')} value={String(count)} />
 
         {top.length > 0 ? (
           <>
-            <p className="h-9 pt-3 font-semibold text-steel-dark">Sabse zyada bika</p>
+            <p className="h-9 pt-3 font-semibold text-steel-dark">{t('topSold')}</p>
             {top.map((item) => (
               <Row key={`${item.name}|${item.unit}`} label={item.name} value={`${item.quantity} ${item.unit}`} strong />
             ))}
           </>
         ) : (
-          <p className="h-9 pt-3 text-steel-dark">Abhi tak koi bill paid nahi hua.</p>
+          <p className="h-9 pt-3 text-steel-dark">{t('noSales')}</p>
         )}
 
         {server && live && <Records records={server.records} />}
@@ -150,7 +153,7 @@ export function HisaabSheet() {
           onClick={() => setOpen(false)}
           className="mt-6 min-h-12 w-full border-2 border-ink font-semibold"
         >
-          Band karo
+          {t('close')}
         </button>
       </div>
     </Sheet>

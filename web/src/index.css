@@ -18,7 +18,7 @@
   --color-peacock: #12707A;
 
   /* Fonts */
-  --font-sans: "Anek Latin Variable", "Anek Devanagari Variable", "Anek Bangla Variable", system-ui, sans-serif;
+  --font-sans: "Anek Latin Variable", "Anek Devanagari Variable", "Anek Bangla Variable", "Anek Tamil Variable", "Anek Telugu Variable", "Anek Kannada Variable", "Anek Malayalam Variable", "Anek Gujarati Variable", "Anek Gurmukhi Variable", "Anek Odia Variable", "Noto Naskh Arabic", system-ui, sans-serif;
   --font-hand: "Kalam", cursive;
 
   /* Type scale */

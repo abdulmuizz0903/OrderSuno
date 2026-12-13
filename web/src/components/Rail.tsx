@@ -1,6 +1,7 @@
 import { AnimatePresence } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { hangFor } from '../lib/hang'
+import { useT } from '../lib/i18n'
 import { useIsPhone } from '../lib/useIsPhone'
 import type { RailSlip } from '../state/store'
 import { Slip } from './Slip'
@@ -46,6 +47,7 @@ const FADE = 96 // px of fade at an edge that has more slips beyond it
 // The steel ticket rail with its slips. Only this part scrolls sideways;
 // the rail strip always stretches under every slip.
 export function Rail({ slips }: { slips: RailSlip[] }) {
+  const t = useT()
   const scroller = useRef<HTMLDivElement>(null)
   const content = useRef<HTMLDivElement>(null)
   const [view, setView] = useState({ width: 0, moreLeft: false, moreRight: false, hidden: 0 })
@@ -145,7 +147,7 @@ export function Rail({ slips }: { slips: RailSlip[] }) {
             </AnimatePresence>
             {slips.length === 0 && (
               <p className="mt-10 max-w-[34ch] text-steel-dark">
-                Counter khaali hai. Jaise hi koi order bolega, slip yahan aayegi.
+                {t('railEmpty')}
               </p>
             )}
           </div>
@@ -154,7 +156,7 @@ export function Rail({ slips }: { slips: RailSlip[] }) {
 
       {view.hidden > 0 && (
         <p className="stamped pointer-events-none absolute top-5 right-3 text-title font-bold text-steel-dark md:right-8">
-          +{view.hidden} aur
+          {t('railMore', { n: view.hidden })}
         </p>
       )}
     </section>
