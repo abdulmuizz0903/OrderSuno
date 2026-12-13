@@ -11,34 +11,40 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from difflib import SequenceMatcher
 
 from pydantic import BaseModel
 
 from ..config import settings
 from ..models import Menu, OperatorLine, OrderLine, PerUnitModifier
+from .ids import first_free_line_id
 from .text import tokens
 
 log = logging.getLogger(__name__)
 
-SYSTEM_PROMPT = """You turn one customer's speech at a busy Indian food counter into their order, using only the menu below.
+# Byte-identical to scripts/data_pipeline/lib/reducer_format.py, so the fine-tuned
+# model sees at serving time exactly the prompt it was trained on.
+REDUCER_SYSTEM_PROMPT = """You turn one customer's speech at a busy Indian food counter into their order, using only the menu below.
 
-Customers speak Hinglish, Hindi, Bengali or English, often mixed, and the transcript may mix Roman and Devanagari or Bengali script. Transcripts come from speech recognition, so expect misspellings ("koffi" is coffee, "samose" is samosa).
+Customers speak Hindi, Bengali, Marathi, Tamil, Telugu, Kannada, Malayalam, Gujarati, Punjabi, Odia, Assamese, Urdu or English, usually mixed with English words. Transcripts come from speech recognition: Indic words in their own script, English words in lowercase Roman, quantities mostly as digits; sometimes the whole transcript is in Roman letters. Expect misspellings ("koffi" is coffee, "samose" is samosa).
 
-Number words: ek/one = 1, do/dui/two = 2, teen/tin/three = 3, char/chaar/four = 4, paanch/five = 5, chhe/chhoy = 6, saat = 7, aath/aat = 8, nau/noy = 9, das/dosh = 10, aadha/half = 0.5, dedh = 1.5, dhai = 2.5, pav/quarter = 0.25. "do" after an item usually means "give" ("chai do" is one chai). Weights are in the item's menu unit: "aadha kilo cheeni" is 0.5 of a kg item; "250 gram" of a kg item is 0.25.
+Number words in any language count: ek/ondru/okati/ondu/onnu/ekta = 1, do/dui/rendu/eradu/randu/be = 2, teen/tin/moonu/mudu = 3, aadha/half/ardha = 0.5, dedh/ondrara = 1.5, dhai = 2.5, pav/quarter = 0.25. A word like "do" or "kodu" after an item usually means "give" ("chai do" is one chai). Weights are in the item's menu unit: "aadha kilo cheeni" is 0.5 of a kg item; "250 gram" of a kg item is 0.25; "half kilo" of a gram item is 500.
 
 Rules:
 - Return the customer's FULL updated order, every line, not just the change.
 - Keep the "id" of every existing line you keep. Use null for a new line.
-- The latest quantity wins: "nahi nahi, teen chai kar do" sets chai to 3. Only "ek aur" / "one more" adds to a quantity.
-- "cancel", "rehne do", "nahi chahiye", "hatao", "mat do" remove the item they refer to. With no item named, they refer to the item mentioned last.
-- When some units of a line differ, use per_unit_modifiers: "teen chai, ek mein cheeni kam" is quantity 3 with per_unit_modifiers [{"count": 1, "modifiers": ["cheeni kam"]}]. "do coffee" then "ek coffee bina cheeni" is quantity 2 with one unit "bina cheeni".
-- If the operator just asked about an item ("Maggi spicy chalega?") and the customer answers yes or no, edit the item the question was about. "haan" adds what was asked; "haan, par kam spicy" adds "kam spicy" instead; "nahi" changes nothing.
+- The latest quantity wins: "nahi nahi, teen chai kar do" sets chai to 3. Only "ek aur" / "innoru" / "one more" adds to a quantity.
+- "cancel", "rehne do", "nahi chahiye", "venda", "vendam", "lagbe na" remove the item they refer to. With no item named, they refer to the item mentioned last. "sab cancel" / "ellam venda" removes every line.
+- When some units of a line differ, use per_unit_modifiers: "teen chai, ek mein cheeni kam" is quantity 3 with per_unit_modifiers [{"count": 1, "modifiers": ["cheeni kam"]}]. The count is always less than the quantity; a modifier for every unit goes in modifiers.
+- If the operator just asked about an item ("Maggi spicy chalega?", "dosa crispy venuma?") and the customer answers yes or no, edit the item the question was about. "haan" adds what was asked; "haan, par kam spicy" adds "kam spicy" instead; "nahi" changes nothing. Ignore operator lines from long ago or that the customer is not answering.
+- Words that repeat the operator's own question are the operator's voice leaking in, not the customer's order.
+- If the customer says nothing that changes the order (a question, small talk, talking to someone else), return the lines unchanged.
 - Modifiers are short lowercase phrases. Prefer the menu's own modifier names; "cheeni ke bina" is "bina cheeni".
-- Never invent items. Anything that is not clearly on the menu gets menu_item_id null, heard_as as heard, and confidence below 0.75. If it sounds like a menu item, put that item's name in suggestion.
-- confidence is how sure you are about the line, 0 to 1. Use at least 0.9 only when the item and quantity are both clear.
+- Never invent items. Anything that is not clearly on the menu gets menu_item_id null, heard_as as heard, and confidence 0.6 or lower. If it sounds like a menu item, put that item's exact menu name in suggestion; otherwise suggestion is null.
+- confidence is how sure you are about the line, 0 to 1. A menu item gets at least 0.75, and at least 0.9 only when the item and quantity are both clear.
 - heard_as is the customer's own word for the item.
-- language is one of: hinglish, hindi, bengali, english.
+- language is the customer's language: one of hindi, bengali, marathi, tamil, telugu, kannada, malayalam, gujarati, punjabi, odia, assamese, urdu, english. Use english when the transcript has no Indic script.
 
 MENU (JSON):
 """
@@ -87,22 +93,37 @@ async def reduce_llm(
     operator_lines: list[OperatorLine],
     menu: Menu,
     now: float,
+    next_line_id: int | None = None,
 ) -> tuple[list[OrderLine], str]:
     """Full updated lines plus the detected language. Raises on any failure;
-    the caller falls back to the rule reducer."""
-    global _thinking_supported
-    from google.genai import errors, types
+    the caller falls back to the rule reducer. New lines (id null from the
+    model) are numbered from `next_line_id`, the order's counter, so a
+    removed line's id is never handed out again.
 
+    The same system prompt, menu JSON and user message go to either backend:
+    Gemini, or a local OpenAI-compatible server (vLLM) running Gemma 4 E2B.
+    The fine-tuning data is built in exactly this format."""
     current = [{"id": l.id, "menu_item_id": l.menu_item_id, "heard_as": l.heard_as, "quantity": l.quantity,
                 "modifiers": l.modifiers, "per_unit_modifiers": [p.model_dump() for p in l.per_unit_modifiers]}
                for l in lines]
     recent_ops = [{"text": op.text, "seconds_ago": round(now - op.at, 1)} for op in operator_lines[-3:]]
     user = json.dumps({"current_order": current, "operator_recent": recent_ops, "customer_said": utterance},
                       ensure_ascii=False)
+    system = REDUCER_SYSTEM_PROMPT + _menu_json(menu)
+    if settings.reducer_backend == "local":
+        result = await _reduce_local(system, user)
+    else:
+        result = await _reduce_gemini(system, user)
+    return _to_lines(result, lines, menu, next_line_id), result.language
+
+
+async def _reduce_gemini(system: str, user: str) -> LlmOrder:
+    global _thinking_supported
+    from google.genai import errors, types
 
     def config(with_thinking: bool) -> types.GenerateContentConfig:
         return types.GenerateContentConfig(
-            system_instruction=SYSTEM_PROMPT + _menu_json(menu),
+            system_instruction=system,
             response_mime_type="application/json",
             response_schema=LlmOrder,  # Gemini constrains its output to this shape
             temperature=0,
@@ -130,7 +151,76 @@ async def reduce_llm(
             reason = response.candidates[0].finish_reason if response.candidates else "no candidates"
             raise RuntimeError(f"Reducer returned no order ({reason})")
         result = LlmOrder.model_validate_json(response.text)
-    return _to_lines(result, lines, menu), result.language
+    return result
+
+
+# ---------------------------------------------------------------- local server
+
+_local_client = None
+_local_client_key: tuple = ()
+_local_schema_supported = True
+
+
+def _get_local_client():
+    """One pooled HTTP client per base URL and key: a warm connection saves ~50 ms a turn."""
+    global _local_client, _local_client_key
+    import httpx
+
+    key = (settings.local_llm_base_url, settings.local_llm_api_key)
+    if _local_client is None or _local_client_key != key:
+        headers = {"Authorization": f"Bearer {settings.local_llm_api_key}"} if settings.local_llm_api_key else {}
+        _local_client = httpx.AsyncClient(base_url=settings.local_llm_base_url.rstrip("/") + "/",
+                                          headers=headers, timeout=settings.local_llm_timeout_s)
+        _local_client_key = key
+    return _local_client
+
+
+def _local_body(system: str, user: str, with_schema: bool) -> dict:
+    body = {
+        "model": settings.local_llm_model,
+        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        "temperature": 0,
+        # A full slip is ~60 tokens a line; 800 covers 12+ lines and caps a runaway answer.
+        "max_tokens": 800,
+        # Gemma 4 thinks by default; the fine-tune is trained without it, and the
+        # counter's latency budget has no room for it.
+        "chat_template_kwargs": {"enable_thinking": False},
+    }
+    if with_schema:
+        # vLLM (and llama.cpp, LM Studio, Ollama) constrain decoding to this schema,
+        # so even the untuned base model cannot return malformed JSON.
+        body["response_format"] = {"type": "json_schema", "json_schema": {
+            "name": "order", "schema": LlmOrder.model_json_schema(), "strict": True}}
+    else:
+        body["response_format"] = {"type": "json_object"}
+    return body
+
+
+def _parse_local(text: str) -> LlmOrder:
+    text = re.sub(r"<think>.*?</think>", "", text or "", flags=re.S).strip()
+    fence = re.search(r"```(?:json)?\s*(.*?)```", text, re.S)
+    if fence:
+        text = fence.group(1).strip()
+    start = text.find("{")
+    if start < 0:
+        raise RuntimeError(f"Local reducer returned no JSON: {text[:120]!r}")
+    return LlmOrder.model_validate(json.JSONDecoder().raw_decode(text[start:])[0])
+
+
+async def _reduce_local(system: str, user: str) -> LlmOrder:
+    global _local_schema_supported
+    client = _get_local_client()
+    response = await client.post("chat/completions", json=_local_body(system, user, _local_schema_supported))
+    if response.status_code == 400 and _local_schema_supported and "schema" in response.text.lower():
+        log.warning("Local server rejected json_schema output; falling back to json_object")
+        _local_schema_supported = False
+        response = await client.post("chat/completions", json=_local_body(system, user, False))
+    if response.status_code >= 400:
+        raise RuntimeError(f"Local reducer HTTP {response.status_code}: {response.text[:200]}")
+    choice = response.json()["choices"][0]
+    if choice.get("finish_reason") == "length":
+        raise RuntimeError("Local reducer ran out of tokens before finishing the order")
+    return _parse_local(choice["message"].get("content") or "")
 
 
 def _sounds_like(heard: str, item) -> bool:
@@ -142,11 +232,11 @@ def _sounds_like(heard: str, item) -> bool:
     return False
 
 
-def _to_lines(result: LlmOrder, previous: list[OrderLine], menu: Menu) -> list[OrderLine]:
+def _to_lines(result: LlmOrder, previous: list[OrderLine], menu: Menu,
+              next_line_id: int | None = None) -> list[OrderLine]:
     """Validate the model's lines against the menu and keep line ids stable."""
     known_ids = {l.id for l in previous}
-    nums = [int(l.id[1:]) for l in previous if l.id[1:].isdigit()]
-    next_id = max(nums, default=0) + 1
+    next_id = first_free_line_id(previous, next_line_id)
     out: list[OrderLine] = []
     used: set[str] = set()
     for raw in result.lines:

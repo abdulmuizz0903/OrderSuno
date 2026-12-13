@@ -1,9 +1,8 @@
 """Counter setup that must survive a restart: the shop's UPI details and the
-operator's voice. Both live in DATA_DIR next to the menu and the hisaab."""
+operator's voice. Both live in the database (see db.py)."""
 
 from __future__ import annotations
 
-import json
 import logging
 import re
 
@@ -11,6 +10,7 @@ import numpy as np
 from pydantic import BaseModel, field_validator
 
 from .config import settings
+from .db import db, local_now
 
 log = logging.getLogger(__name__)
 
@@ -41,17 +41,24 @@ class Shop(BaseModel):
 
 
 class SetupStore:
+    """The shop's UPI details (settings table) and the operator's voice print (operator table)."""
+
     def __init__(self) -> None:
-        self.shop_path = settings.data_dir / "shop.json"
-        self.voice_path = settings.data_dir / "operator_voice.npy"
-        self.shop = self._load_shop()
+        self._shop: Shop | None = None
+
+    @property
+    def shop(self) -> Shop:
+        if self._shop is None:
+            self._shop = self._load_shop()
+        return self._shop
 
     def _load_shop(self) -> Shop:
         try:
-            if self.shop_path.exists():
-                return Shop.model_validate_json(self.shop_path.read_text(encoding="utf-8"))
+            saved = db.get_setting("shop")
+            if saved:
+                return Shop.model_validate(saved)
         except Exception:
-            log.exception("Could not read %s; using the defaults", self.shop_path)
+            log.exception("Could not read the shop details; using the defaults")
         try:
             return Shop(upi_vpa=settings.upi_vpa, shop_name=settings.shop_name)
         except ValueError:
@@ -59,25 +66,29 @@ class SetupStore:
             return Shop(shop_name=settings.shop_name or "OrderSuno")
 
     def save_shop(self, shop: Shop) -> Shop:
-        self.shop = shop
-        self.shop_path.parent.mkdir(parents=True, exist_ok=True)
-        self.shop_path.write_text(json.dumps(shop.model_dump(), ensure_ascii=False, indent=2), encoding="utf-8")
+        db.set_setting("shop", shop.model_dump())
+        self._shop = shop
         return shop
 
     def load_voice(self) -> np.ndarray | None:
         try:
-            if self.voice_path.exists():
-                return np.load(self.voice_path)
+            row = db.one("SELECT embedding FROM operator WHERE id = 1")
+            if row:
+                return np.frombuffer(row["embedding"], dtype=np.float32).copy()
         except Exception:
             log.exception("Could not read the saved operator voice")
         return None
 
     def save_voice(self, embedding: np.ndarray | None) -> None:
-        if embedding is None:
-            self.voice_path.unlink(missing_ok=True)
-            return
-        self.voice_path.parent.mkdir(parents=True, exist_ok=True)
-        np.save(self.voice_path, embedding)
+        with db.tx() as conn:
+            if embedding is None:
+                conn.execute("DELETE FROM operator")
+            else:
+                conn.execute("INSERT OR REPLACE INTO operator (id, embedding, updated_at) VALUES (1, ?, ?)",
+                             (np.asarray(embedding, dtype=np.float32).tobytes(), local_now()))
+
+    def reload(self) -> None:
+        self._shop = None
 
 
 setup_store = SetupStore()

@@ -123,10 +123,40 @@ def test_pricing_modifier_surcharge_and_per_unit():
     assert order.total == 250
 
 
-def test_language():
-    assert detect_language("do chai aur ek samosa") == "hinglish"
-    assert detect_language("dui cha debe") == "bengali"
-    assert detect_language("two teas please") == "english"
+@pytest.mark.parametrize("text, language", [
+    ("do chai aur ek samosa", "english"),  # no Indic script: english, even in Roman Hindi
+    ("two teas please", "english"),
+    ("", "english"),
+    ("दो chai और एक samosa", "hindi"),
+    ("मला दोन chai हवा", "marathi"),
+    ("দুটো cha আর একটা singara", "bengali"),
+    ("দুটা চাহ দিয়ক, এটা ৰুটি", "assamese"),
+    ("இரண்டு coffee கொடுங்க", "tamil"),
+    ("రెండు chai ఇవ్వండి", "telugu"),
+    ("ಎರಡು coffee ಕೊಡಿ", "kannada"),
+    ("രണ്ട് chai തരൂ", "malayalam"),
+    ("બે chai આપો", "gujarati"),
+    ("ਦੋ chai ਦਿਓ", "punjabi"),
+    ("ଦୁଇଟା chai ଦିଅ", "odia"),
+    ("دو chai دیجیے", "urdu"),
+    ("ek चाय, two சமோசா", "tamil"),  # mixed: the script with the most letters wins
+])
+def test_language(text, language):
+    assert detect_language(text) == language
+
+
+def test_language_values_match_the_contract():
+    from app.reducer.rules import LANGUAGES
+    assert len(LANGUAGES) == 13 and "english" in LANGUAGES and "hinglish" not in LANGUAGES
+
+
+def test_rule_reducer_never_reuses_a_removed_id():
+    lines = reduce_rules([], "ek chai aur ek samosa", [], MENU, now=1.0)
+    assert [(l.id, l.menu_item_id) for l in lines] == [("l1", "chai"), ("l2", "samosa")]
+    lines = [l for l in lines if l.id != "l2"]  # the operator removed l2
+    # The order's counter says l2 was issued, so the next new line is l3.
+    lines = reduce_rules(lines, "ek coke", [], MENU, now=2.0, next_line_id=3)
+    assert [(l.id, l.menu_item_id) for l in lines] == [("l1", "chai"), ("l3", "coke")]
 
 
 def test_digits_and_plurals():

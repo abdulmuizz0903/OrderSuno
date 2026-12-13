@@ -53,6 +53,17 @@ class Settings:
     gemini_model: str = _env("GEMINI_MODEL", "gemini-3.5-flash-lite")
     llm_timeout_s: float = _env_float("LLM_TIMEOUT_S", 4.0)
 
+    # Which model reads orders in smart mode: "gemini" (cloud) or "local", any
+    # OpenAI-compatible server (vLLM on this Mac or a GPU box) running Gemma 4
+    # E2B, base or fine-tuned. The fine-tune is a LoRA served under its own
+    # model name, so switching is LOCAL_LLM_MODEL only. See docs/LOCAL_LLM.md.
+    reducer_backend: str = _env("REDUCER_BACKEND", "gemini").lower()
+    local_llm_base_url: str = _env("LOCAL_LLM_BASE_URL", "http://localhost:8001/v1")
+    local_llm_model: str = _env("LOCAL_LLM_MODEL", "gemma-4-e2b")
+    local_llm_api_key: str = _key("LOCAL_LLM_API_KEY")
+    # A local model on a laptop is slower than Gemini; give it its own budget.
+    local_llm_timeout_s: float = _env_float("LOCAL_LLM_TIMEOUT_S", 8.0)
+
     # Basic transcription: local Whisper through faster-whisper (CTranslate2).
     whisper_model: str = _env("WHISPER_MODEL", "small")
     whisper_device: str = _env("WHISPER_DEVICE", "cpu")
@@ -85,6 +96,11 @@ class Settings:
     # UPI details for the bill sheet (shown to the browser).
     # Starting values only; the operator can change them in Setup (saved in DATA_DIR).
     # No UPI ID = the bill shows a demo QR that can't move money.
+    # The first owner account, made on first start if there are no accounts yet.
+    # Optional: without them the app asks for an owner on the login screen.
+    owner_username: str = _env("OWNER_USERNAME", "")
+    owner_password: str = _key("OWNER_PASSWORD")
+
     upi_vpa: str = _env("UPI_VPA", "")
     shop_name: str = _env("SHOP_NAME", "OrderSuno")
 
@@ -115,7 +131,10 @@ def component_status() -> dict:
         "transcription": ("SARVAM_API_KEY", settings.sarvam_api_key,
                           f"Sarvam {settings.sarvam_asr_model}", f"Whisper {settings.whisper_model} (local)"),
         "reducer": ("GEMINI_API_KEY", settings.gemini_api_key,
-                    f"Gemini {settings.gemini_model}", "Rule-based (local)"),
+                    f"Gemini {settings.gemini_model}", "Rule-based (local)")
+        if not use_local_reducer() else
+        ("LOCAL_LLM_BASE_URL", settings.local_llm_base_url,
+         f"{settings.local_llm_model} (local server)", "Rule-based (local)"),
         "read_back": ("SARVAM_API_KEY", settings.sarvam_api_key,
                       f"Sarvam {settings.sarvam_tts_model}", "Browser voice"),
     }
@@ -151,8 +170,50 @@ def use_smart_asr() -> bool:
     return settings.smart_mode and bool(settings.sarvam_api_key)
 
 
+def use_local_reducer() -> bool:
+    """The reducer talks to a local OpenAI-compatible server instead of Gemini."""
+    return settings.reducer_backend == "local"
+
+
 def use_smart_reducer() -> bool:
+    if use_local_reducer():
+        return settings.smart_mode and bool(settings.local_llm_base_url)
     return settings.smart_mode and bool(settings.gemini_api_key)
+
+
+def reducer_timeout_s() -> float:
+    return settings.local_llm_timeout_s if use_local_reducer() else settings.llm_timeout_s
+
+
+def reducer_label() -> dict:
+    """What reads orders right now, in a few words for the top bar."""
+    if not use_smart_reducer():
+        return {"backend": "rules", "label": "Rules"}
+    if use_local_reducer():
+        model = settings.local_llm_model
+        return {"backend": "local", "label": "Gemma (local)" if "gemma" in model.lower() else f"{model} (local)"}
+    return {"backend": "gemini", "label": "Gemini"}
+
+
+# The operator's last Smart on/off choice, kept across restarts in the
+# database. It wins over SMART_MODE from the environment once the operator
+# has flipped the switch.
+def load_saved_mode() -> None:
+    from .db import db
+
+    try:
+        saved = db.get_setting("smart_mode")
+        if isinstance(saved, bool):
+            settings.smart_mode = saved
+    except Exception:  # a broken database must never stop the counter
+        import logging
+        logging.getLogger(__name__).exception("Could not read the saved mode; using SMART_MODE")
+
+
+def save_mode() -> None:
+    from .db import db
+
+    db.set_setting("smart_mode", settings.smart_mode)
 
 
 def use_smart_tts() -> bool:

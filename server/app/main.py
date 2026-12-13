@@ -11,21 +11,24 @@ import logging
 from contextlib import asynccontextmanager
 
 import numpy as np
-from fastapi import FastAPI, File, HTTPException, Query, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, File, HTTPException, Query, Request, Response, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from . import config
 from .asr.whisper_local import whisper
-from .config import component_status, missing_keys, settings, use_smart_tts
+from .auth import COOKIE, SESSION_DAYS, Credentials, NewUser, User, accounts, current_user, require_owner, token_from
+from .config import component_status, load_saved_mode, missing_keys, reducer_label, save_mode, settings, use_smart_tts
 from .counter import OrderError, counter
+from .db import orders_db
 from .hisaab import hisaab
 from .menu import menu_store
 from .models import Menu, PerUnitModifier
 from .pipeline.audio import dbfs, decode_any
 from .pipeline.models import ensure_files, models
 from .pipeline.session import AudioSession, run_clip
+from .reducer.rules import detect_language
 from .shop import Shop, setup_store
 from .tts import synthesize
 
@@ -45,6 +48,11 @@ async def lifespan(_: FastAPI):
         except Exception:
             log.exception("Warm-up failed; models will retry on first use")
 
+    try:
+        accounts.seed_owner_from_env()
+    except Exception:
+        log.exception("Could not make the owner account from OWNER_USERNAME / OWNER_PASSWORD")
+    load_saved_mode()
     saved_voice = setup_store.load_voice()
     if saved_voice is not None:
         counter.router.enroll_operator(saved_voice)
@@ -59,9 +67,113 @@ app = FastAPI(title="OrderSuno", version="1.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
+# Everything under /api needs a login, except these.
+PUBLIC = {"/api/health", "/api/auth/status", "/api/auth/login", "/api/auth/setup", "/api/auth/logout"}
+
+
+@app.middleware("http")
+async def require_login(request: Request, call_next):
+    path = request.url.path
+    if path.startswith("/api/") and path not in PUBLIC and request.method != "OPTIONS":
+        user = accounts.user_for_token(token_from(request))
+        if user is None:
+            return JSONResponse(status_code=401, content={"detail": "Log in first"})
+        request.state.user = user
+    return await call_next(request)
+
+
 @app.exception_handler(OrderError)
 async def order_error(_: Request, exc: OrderError):
     return JSONResponse(status_code=exc.status, content={"detail": exc.message})
+
+
+# ---------------------------------------------------------------- accounts
+
+
+def _start_session(request: Request, response: Response, user: User) -> dict:
+    token = accounts.start_session(user)
+    https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+    response.set_cookie(COOKIE, token, max_age=SESSION_DAYS * 86400, httponly=True, samesite="lax",
+                        secure=https, path="/")
+    return {"user": user}
+
+
+@app.get("/api/auth/status")
+async def auth_status(request: Request):
+    """Public. Who is logged in on this device (or null), and whether the shop has no accounts yet."""
+    return {"needs_setup": accounts.needs_setup(), "user": accounts.user_for_token(token_from(request))}
+
+
+@app.post("/api/auth/setup")
+async def auth_setup(body: NewUser, request: Request, response: Response):
+    """First start only: make the owner account and log in."""
+    user = accounts.create_first_owner(body.username, body.password)
+    return _start_session(request, response, user)
+
+
+@app.post("/api/auth/login")
+async def auth_login(body: Credentials, request: Request, response: Response):
+    user = await asyncio.to_thread(accounts.authenticate, body.username, body.password)
+    return _start_session(request, response, user)
+
+
+@app.post("/api/auth/logout")
+async def auth_logout(request: Request, response: Response):
+    token = token_from(request)
+    if token:
+        accounts.end_session(token)
+    response.delete_cookie(COOKIE, path="/")
+    return {"ok": True}
+
+
+class PasswordChange(BaseModel):
+    current_password: str
+    new_password: str
+
+
+@app.put("/api/auth/password")
+async def change_password(body: PasswordChange, request: Request, response: Response,
+                          user: User = Depends(current_user)):
+    """Change your own password. Every other device is logged out; this one stays in."""
+    if not await asyncio.to_thread(accounts.password_matches, user.id, body.current_password):
+        raise HTTPException(403, "Current password is wrong")  # not 401: that would log this device out
+    try:
+        accounts.set_password(user.id, body.new_password)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return _start_session(request, response, user)
+
+
+@app.get("/api/users", dependencies=[Depends(require_owner)])
+async def list_users() -> list[User]:
+    return accounts.list()
+
+
+@app.post("/api/users")
+async def create_user(body: NewUser, _: User = Depends(require_owner)) -> User:
+    return accounts.create(body.username, body.password, body.role)
+
+
+@app.delete("/api/users/{user_id}")
+async def delete_user(user_id: int, owner: User = Depends(require_owner)):
+    accounts.delete(user_id, owner)
+    return {"ok": True}
+
+
+class PasswordReset(BaseModel):
+    password: str
+
+
+@app.put("/api/users/{user_id}/password", dependencies=[Depends(require_owner)])
+async def reset_password(user_id: int, body: PasswordReset):
+    """The owner sets a new password for someone who forgot theirs."""
+    if not accounts.get(user_id):
+        raise HTTPException(404, "No such account")
+    try:
+        accounts.set_password(user_id, body.password)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {"ok": True}
 
 
 # ---------------------------------------------------------------- status and mode
@@ -80,6 +192,8 @@ def _settings_body() -> dict:
         # One line the UI can show as is, e.g. "Smart mode: GEMINI_API_KEY not set".
         "message": f"Smart mode: {', '.join(missing)} not set" if missing else None,
         "components": component_status(),
+        # What reads orders right now: {"backend": "local" | "gemini" | "rules", "label": "Gemma (local)"}.
+        "reducer": reducer_label(),
         "whisper_ready": whisper.ready,
         "shop": setup_store.shop.model_dump(),
     }
@@ -97,9 +211,14 @@ class SettingsPatch(BaseModel):
 @app.put("/api/settings")
 async def put_settings(body: SettingsPatch):
     settings.smart_mode = body.smart_mode
+    save_mode()
     body_out = _settings_body()
-    if body_out["message"]:
-        await counter.hub.error(f"{body_out['message']}. Using basic mode for those parts.")
+    # Only the order reader is worth an alarm: without it smart mode does nothing.
+    # A missing speech or voice key just keeps Whisper / the browser voice, and
+    # the Smart switch's tooltip and Setup already say so.
+    reader_key = body_out["components"]["reducer"]["missing_key"]
+    if settings.smart_mode and reader_key:
+        await counter.hub.error(f"Smart mode: {reader_key} not set, orders are read by the rules.")
     return body_out
 
 
@@ -111,7 +230,7 @@ async def get_menu() -> Menu:
     return menu_store.menu
 
 
-@app.put("/api/menu")
+@app.put("/api/menu", dependencies=[Depends(require_owner)])
 async def put_menu(menu: Menu) -> Menu:
     try:
         return menu_store.replace(menu)
@@ -122,7 +241,7 @@ async def put_menu(menu: Menu) -> Menu:
 # ---------------------------------------------------------------- operator voice
 
 
-@app.post("/api/operator/enroll")
+@app.post("/api/operator/enroll", dependencies=[Depends(require_owner)])
 async def enroll_operator(request: Request, file: UploadFile | None = File(None)):
     """10 s of the operator's voice: multipart `file` (any format) or a raw PCM16 body."""
     data = await file.read() if file else await request.body()
@@ -146,7 +265,7 @@ async def enroll_operator(request: Request, file: UploadFile | None = File(None)
     return {"enrolled": True, "seconds": round(seconds, 1)}
 
 
-@app.delete("/api/operator/enroll")
+@app.delete("/api/operator/enroll", dependencies=[Depends(require_owner)])
 async def forget_operator():
     counter.router.operator = None
     setup_store.save_voice(None)
@@ -166,7 +285,7 @@ async def get_shop() -> Shop:
     return setup_store.shop
 
 
-@app.put("/api/shop")
+@app.put("/api/shop", dependencies=[Depends(require_owner)])
 async def put_shop(shop: Shop) -> Shop:
     """The UPI ID the bill's QR pays and the name shown in the customer's UPI app."""
     return setup_store.save_shop(shop)
@@ -180,20 +299,28 @@ async def list_orders():
     return list(counter.orders.values())
 
 
+@app.get("/api/orders/history")
+async def order_history(date: str | None = Query(None, description="YYYY-MM-DD, default today"),
+                        status: str | None = Query(None, pattern="^(live|confirmed|paid|discarded)$"),
+                        limit: int = Query(200, ge=1, le=1000)):
+    """The saved record of a day's orders, newest first, each with who confirmed, billed or discarded it."""
+    return orders_db.history(date, status, limit)
+
+
 @app.post("/api/orders/{order_id}/confirm")
-async def confirm(order_id: str):
-    order, text = await counter.confirm(order_id)
+async def confirm(order_id: str, user: User = Depends(current_user)):
+    order, text = await counter.confirm(order_id, by=user.username)
     return {"order": order, "read_back": {"text": text, "language": order.language}}
 
 
 @app.post("/api/orders/{order_id}/paid")
-async def paid(order_id: str):
-    return {"order": await counter.paid(order_id)}
+async def paid(order_id: str, user: User = Depends(current_user)):
+    return {"order": await counter.paid(order_id, by=user.username)}
 
 
 @app.post("/api/orders/{order_id}/discard")
-async def discard(order_id: str):
-    return {"order": await counter.discard(order_id)}
+async def discard(order_id: str, user: User = Depends(current_user)):
+    return {"order": await counter.discard(order_id, by=user.username)}
 
 
 @app.post("/api/orders/{order_id}/keep")
@@ -227,7 +354,7 @@ async def merge(body: MergeBody):
     return {"orders": await counter.merge(body.from_order_id, body.into_order_id)}
 
 
-@app.post("/api/reset")
+@app.post("/api/reset", dependencies=[Depends(require_owner)])
 async def reset(clear_hisaab: bool = False):
     """Fresh counter for the next demo run (operator voice and menu are kept)."""
     await counter.reset()
@@ -246,7 +373,7 @@ async def get_hisaab(date: str | None = Query(None, description="YYYY-MM-DD, def
 
 class TtsBody(BaseModel):
     text: str
-    language: str = "hinglish"
+    language: str = "hindi"
 
 
 @app.post("/api/tts")
@@ -284,7 +411,7 @@ async def simulate_utterance(body: UtteranceBody):
     async with counter.lock_for(f"sim-{customer_id}"):
         await counter.hub.broadcast({"type": "transcript.partial", "customer_id": customer_id,
                                      "turn_id": counter.next_turn_id(), "text": body.text,
-                                     "language": "hinglish"})
+                                     "language": detect_language(body.text)})
         order, llm_ms, used = await counter.apply_utterance(customer_id, body.text)
     return {"order": order, "reducer": used, "llm_ms": llm_ms}
 
@@ -349,6 +476,10 @@ async def save_replay(body: ReplayBody):
 @app.websocket("/ws/counter")
 async def counter_socket(ws: WebSocket):
     await ws.accept()
+    if accounts.user_for_token(token_from(ws)) is None:
+        # 4401: the browser shows the login screen instead of retrying.
+        await ws.close(code=4401, reason="Log in first")
+        return
     for event in counter.snapshot():
         await ws.send_json(event)
     counter.hub.clients.add(ws)

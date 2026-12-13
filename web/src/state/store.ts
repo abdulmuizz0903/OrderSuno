@@ -59,7 +59,7 @@ interface CounterState {
 // reconnecting: was live, the connection dropped; slips stay, retrying.
 export type Source = 'connecting' | 'live' | 'offline' | 'reconnecting'
 
-export type SetupTab = 'voice' | 'menu' | 'upi' | 'smart'
+export type SetupTab = 'voice' | 'menu' | 'upi' | 'smart' | 'account'
 
 // GET /api/settings
 export interface ServerSettings {
@@ -67,6 +67,8 @@ export interface ServerSettings {
   missing_keys: string[]
   message: string | null // e.g. "Smart mode: GEMINI_API_KEY not set"
   components: Record<string, { active: string; smart: boolean; missing_key: string | null }>
+  // What reads orders right now, e.g. { backend: 'local', label: 'Gemma (local)' } or { backend: 'rules', label: 'Rules' }
+  reducer?: { backend: 'local' | 'gemini' | 'rules'; label: string }
 }
 
 export interface Shop {

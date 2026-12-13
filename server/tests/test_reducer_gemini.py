@@ -33,7 +33,7 @@ def test_schema_is_accepted_by_the_sdk():
 
 
 def test_request_shape_and_validation(monkeypatch):
-    parsed = llm.LlmOrder(language="hinglish", lines=[
+    parsed = llm.LlmOrder(language="hindi", lines=[
         llm.LlmLine(id="l1", menu_item_id="chai", heard_as="chai", quantity=3, modifiers=["Kadak"],
                     per_unit_modifiers=[{"count": 1, "modifiers": ["cheeni kam"]}], confidence=0.95, suggestion=None),
         llm.LlmLine(id=None, menu_item_id="momo", heard_as="momo", quantity=2, modifiers=[],
@@ -51,7 +51,7 @@ def test_request_shape_and_validation(monkeypatch):
     assert isinstance(call["config"], types.GenerateContentConfig)
     assert call["config"].response_schema is llm.LlmOrder
     assert '"seconds_ago": 2.0' in call["contents"] and "Chai kadak?" in call["contents"]
-    assert language == "hinglish"
+    assert language == "hindi"
     chai, momo, samosa = lines
     assert chai.id == "l1" and chai.quantity == 3 and chai.modifiers == ["kadak"]
     assert chai.per_unit_modifiers[0].count == 1
@@ -71,9 +71,29 @@ def test_suggestion_must_sound_like_what_was_heard(monkeypatch):
     def line(heard, suggestion):
         return llm.LlmLine(id=None, menu_item_id=None, heard_as=heard, quantity=2, modifiers=[],
                            per_unit_modifiers=[], confidence=0.5, suggestion=suggestion)
-    parsed = llm.LlmOrder(language="hinglish", lines=[line("silver", "Chai"), line("samoosa", "samosa"),
+    parsed = llm.LlmOrder(language="hindi", lines=[line("silver", "Chai"), line("samoosa", "samosa"),
                                                       line("पकोड़ा", "Samosa")])
     fake_client(monkeypatch, SimpleNamespace(parsed=parsed, text=None, candidates=[]))
     silver, samosa, pakoda = asyncio.run(llm.reduce_llm([], "x", [], DEFAULT_MENU, 0.0))[0]
     assert silver.suggestion is None and pakoda.suggestion is None
     assert samosa.suggestion == "Samosa"
+
+
+def test_new_lines_never_reuse_a_removed_id():
+    """l2 was issued and removed: the model's id-null line becomes l3, and a
+    stale "l2" from the model is not trusted either."""
+    def line(id_, item):
+        return llm.LlmLine(id=id_, menu_item_id=item, heard_as=item, quantity=1, modifiers=[],
+                           per_unit_modifiers=[], confidence=0.95, suggestion=None)
+    current = [OrderLine(id="l1", menu_item_id="chai", name="Chai", unit="cup", heard_as="chai", quantity=1)]
+    result = llm.LlmOrder(language="english", lines=[line("l1", "chai"), line(None, "coke"), line("l2", "samosa")])
+    lines = llm._to_lines(result, current, DEFAULT_MENU, next_line_id=3)
+    assert [(l.id, l.menu_item_id) for l in lines] == [("l1", "chai"), ("l3", "coke"), ("l4", "samosa")]
+
+
+def test_prompt_states_the_training_contract():
+    prompt = llm.REDUCER_SYSTEM_PROMPT
+    assert "hinglish" not in prompt
+    assert "hindi, bengali, marathi, tamil, telugu, kannada, malayalam, gujarati, punjabi, odia, assamese, urdu, english" in prompt
+    assert "confidence 0.6 or lower" in prompt and "at least 0.75" in prompt
+    assert "Use null for a new line." in prompt

@@ -7,10 +7,22 @@ from app.counter import counter
 from app.main import app
 
 
+OWNER = {"username": "owner", "password": "chai-garam-hai"}
+
+
+def log_in(c, creds=OWNER):
+    if c.get("/api/auth/status").json()["needs_setup"]:
+        r = c.post("/api/auth/setup", json=creds)
+    else:
+        r = c.post("/api/auth/login", json=creds)
+    assert r.status_code == 200, r.text
+    return c
+
+
 @pytest.fixture()
 def client():
     # No `with`: skip the startup warm-up (model downloads) in tests.
-    c = TestClient(app)
+    c = log_in(TestClient(app))
     c.post("/api/reset?clear_hisaab=true")
     yield c
 
@@ -94,6 +106,29 @@ def test_move_line_and_merge(client):
     assert target["total"] == 50 + 40 + 40
 
 
+def test_removed_line_id_is_never_reused(client):
+    order = say(client, "ek chai aur ek samosa")
+    assert [l["id"] for l in order["lines"]] == ["l1", "l2"]
+    client.patch("/api/orders/o1/lines/l2", json={"remove": True})
+    order = say(client, "ek coke", "C1")
+    assert [(l["id"], l["name"]) for l in order["lines"]] == [("l1", "Chai"), ("l3", "Coke")]
+
+
+def test_move_and_merge_never_reuse_ids(client):
+    say(client, "ek chai aur ek samosa")  # C1, o1: l1, l2
+    say(client, "ek maggi")  # C2, o2: l1
+    client.patch("/api/orders/o1/lines/l2", json={"remove": True})
+    # Moving into o1 after its l2 was removed: the moved line is l3.
+    orders = client.patch("/api/orders/o2/lines/l1", json={"move_to_customer": "C1"}).json()["orders"]
+    assert [(l["id"], l["name"]) for l in orders[1]["lines"]] == [("l1", "Chai"), ("l3", "Maggi")]
+    client.patch("/api/orders/o1/lines/l3", json={"remove": True})
+
+    say(client, "ek coke", "C2")  # o2 had l1 (moved away): the new line is l2
+    assert [l.id for l in counter.orders["o2"].lines] == ["l2"]
+    _, target = client.post("/api/orders/merge", json={"from_order_id": "o2", "into_order_id": "o1"}).json()["orders"]
+    assert [(l["id"], l["name"]) for l in target["lines"]] == [("l1", "Chai"), ("l4", "Coke")]
+
+
 def test_operator_question_answer_lands_on_slip(client):
     say(client, "ek maggi extra cheese")
     client.post("/api/simulate/operator", json={"text": "Maggi spicy chalega?"})
@@ -156,3 +191,168 @@ def test_enroll_saves_voice(client):
     assert setup_store.load_voice() is not None  # survives a restart
     assert client.delete("/api/operator/enroll").json() == {"enrolled": False}
     assert setup_store.load_voice() is None
+
+
+def test_smart_switch_reports_its_reducer_and_survives_a_restart(client, monkeypatch):
+    from app import config
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "reducer_backend", "local")
+    monkeypatch.setattr(settings, "local_llm_model", "gemma-4-e2b")
+    assert client.get("/api/settings").json()["reducer"] == {"backend": "rules", "label": "Rules"}
+    body = client.put("/api/settings", json={"smart_mode": True}).json()
+    assert body["reducer"] == {"backend": "local", "label": "Gemma (local)"}
+    from app.db import db
+    assert db.get_setting("smart_mode") is True
+
+    settings.smart_mode = False          # a restart reads SMART_MODE from the environment...
+    config.load_saved_mode()             # ...then the operator's saved choice wins
+    assert settings.smart_mode is True
+    client.put("/api/settings", json={"smart_mode": False})
+    config.load_saved_mode()
+    assert settings.smart_mode is False
+
+
+# ---------------------------------------------------------------- customer voices
+
+
+def _voice_for(customer_id):
+    import numpy as np
+    from app.pipeline.speakers import Voice
+    v = Voice(key=f"v-{customer_id}", centroid=np.ones(4, dtype=np.float32) / 2, seconds=2.0, customer_id=customer_id)
+    counter.router.voices.append(v)
+    return v
+
+
+@pytest.mark.parametrize("action", ["confirm", "discard"])
+def test_voice_is_deleted_once_order_is_settled(client, action):
+    say(client, "do chai")  # C1, o1
+    say(client, "ek samosa")  # C2, o2
+    _voice_for("C1"), _voice_for("C2")
+    assert client.post(f"/api/orders/o1/{action}").status_code == 200
+    assert [v.customer_id for v in counter.router.voices] == ["C2"]  # only C1's voice print is gone
+
+
+def test_merged_away_customer_loses_their_voice(client):
+    say(client, "do chai")
+    say(client, "ek samosa")
+    _voice_for("C1"), _voice_for("C2")
+    client.post("/api/orders/merge", json={"from_order_id": "o2", "into_order_id": "o1"})
+    assert [v.customer_id for v in counter.router.voices] == ["C1"]
+
+
+# ---------------------------------------------------------------- accounts
+
+
+def test_everything_needs_a_login():
+    c = TestClient(app)
+    assert c.get("/api/health").status_code == 200  # public
+    assert c.get("/api/orders").status_code == 401
+    assert c.get("/api/menu").status_code == 401
+    assert c.get("/api/auth/status").json()["user"] is None
+    from starlette.websockets import WebSocketDisconnect
+    with pytest.raises(WebSocketDisconnect) as closed, c.websocket_connect("/ws/counter") as ws:
+        ws.receive_json()
+    assert closed.value.code == 4401
+
+
+def test_setup_only_once_and_wrong_password(client):
+    assert client.post("/api/auth/setup", json={"username": "x2", "password": "another-pass"}).status_code == 409
+    c = TestClient(app)
+    assert c.post("/api/auth/login", json={"username": "owner", "password": "nope-nope"}).status_code == 401
+    assert c.get("/api/orders").status_code == 401
+
+
+def test_staff_runs_the_counter_but_cannot_change_setup(client):
+    r = client.post("/api/users", json={"username": "ramu", "password": "short", "role": "staff"})
+    assert r.status_code == 422  # password too short
+    ramu = client.post("/api/users", json={"username": "ramu", "password": "ramu-kaka-1", "role": "staff"}).json()
+    assert ramu["role"] == "staff" and "password" not in str(ramu)
+    assert client.post("/api/users", json={"username": "RAMU", "password": "ramu-kaka-1"}).status_code == 409
+
+    staff = log_in(TestClient(app), {"username": "ramu", "password": "ramu-kaka-1"})
+    assert staff.get("/api/auth/status").json()["user"]["username"] == "ramu"
+    assert staff.get("/api/menu").status_code == 200
+    assert staff.put("/api/menu", json=staff.get("/api/menu").json()).status_code == 403
+    assert staff.put("/api/shop", json={"upi_vpa": "", "shop_name": "X"}).status_code == 403
+    assert staff.get("/api/users").status_code == 403
+    assert staff.post("/api/reset").status_code == 403
+    say(staff, "do chai")
+    assert staff.post("/api/orders/o1/confirm").status_code == 200
+
+    # The owner resets ramu's password: ramu's device is logged out.
+    assert client.put(f"/api/users/{ramu['id']}/password", json={"password": "naya-password"}).status_code == 200
+    assert staff.get("/api/orders").status_code == 401
+    assert client.delete(f"/api/users/{ramu['id']}").status_code == 200
+    me = client.get("/api/auth/status").json()["user"]
+    assert client.delete(f"/api/users/{me['id']}").status_code == 409  # not yourself
+
+
+def test_change_own_password_and_logout(client):
+    bad = client.put("/api/auth/password", json={"current_password": "wrong", "new_password": "something-new"})
+    assert bad.status_code == 403
+    ok = client.put("/api/auth/password", json={"current_password": OWNER["password"], "new_password": "something-new"})
+    assert ok.status_code == 200 and client.get("/api/orders").status_code == 200  # this device stays in
+    client.put("/api/auth/password", json={"current_password": "something-new", "new_password": OWNER["password"]})
+    assert client.post("/api/auth/logout").status_code == 200
+    assert client.get("/api/orders").status_code == 401
+
+
+# ---------------------------------------------------------------- records
+
+
+def test_every_order_is_recorded_with_who_settled_it(client):
+    say(client, "do chai")      # o1: confirmed then paid
+    say(client, "ek samosa")    # o2: discarded
+    client.post("/api/orders/o1/confirm")
+    client.post("/api/orders/o1/paid")
+    client.post("/api/orders/o2/discard")
+    history = client.get("/api/orders/history").json()
+    by_id = {h["order"]["id"]: h for h in history}
+    assert by_id["o1"]["order"]["status"] == "paid" and by_id["o1"]["paid_at"]
+    assert [(e["status"], e["by"]) for e in by_id["o1"]["events"]] == [("confirmed", "owner"), ("paid", "owner")]
+    assert by_id["o2"]["order"]["status"] == "discarded" and by_id["o2"]["events"][0]["by"] == "owner"
+    assert len(client.get("/api/orders/history?status=paid").json()) == 1
+
+    # After a counter reset the ids start again at o1, but the records keep both.
+    client.post("/api/reset")
+    say(client, "teen chai")
+    client.post("/api/orders/o1/paid")
+    assert client.get("/api/hisaab").json()["order_count"] == 2
+
+
+def test_menu_and_shop_survive_a_restart(client):
+    from app.menu import menu_store
+    from app.shop import setup_store
+    menu = client.get("/api/menu").json()
+    menu["items"][0]["price"] = 25
+    client.put("/api/menu", json=menu)
+    client.put("/api/shop", json={"upi_vpa": "sharma@okaxis", "shop_name": "Sharma"})
+    menu_store.reload(), setup_store.reload()  # as a restart would
+    assert client.get("/api/menu").json()["items"][0]["price"] == 25
+    assert client.get("/api/shop").json()["upi_vpa"] == "sharma@okaxis"
+    menu["items"][0]["price"] = 20
+    client.put("/api/menu", json=menu)
+    client.put("/api/shop", json={"upi_vpa": "", "shop_name": "OrderSuno"})
+
+
+def test_old_data_files_are_imported_once(tmp_path, monkeypatch):
+    import json, sqlite3
+    from app.config import settings
+    from app.db import Database
+    monkeypatch.setattr(settings, "data_dir", tmp_path)
+    (tmp_path / "shop.json").write_text(json.dumps({"upi_vpa": "old@okaxis", "shop_name": "Old"}))
+    (tmp_path / "settings.json").write_text(json.dumps({"smart_mode": True}))
+    (tmp_path / "menu.json").write_text(json.dumps({"items": [{"id": "chai", "name": "Chai", "price": 12, "unit": "cup"}]}))
+    old = sqlite3.connect(tmp_path / "hisaab.db")
+    old.execute("CREATE TABLE paid (order_id TEXT PRIMARY KEY, day TEXT, paid_at TEXT, total REAL, edited INTEGER, body TEXT)")
+    body = {"id": "o1", "customer_id": "C1", "color": "marigold", "total": 24, "status": "paid", "lines": []}
+    old.execute("INSERT INTO paid VALUES ('o1', '2026-01-02', '2026-01-02T10:00:00', 24, 0, ?)", (json.dumps(body),))
+    old.commit(), old.close()
+
+    fresh = Database()
+    assert fresh.get_setting("shop")["upi_vpa"] == "old@okaxis"
+    assert fresh.get_setting("smart_mode") is True
+    assert fresh.one("SELECT price FROM menu_items")["price"] == 12
+    assert fresh.one("SELECT total, day FROM orders")["day"] == "2026-01-02"
+    fresh.close()

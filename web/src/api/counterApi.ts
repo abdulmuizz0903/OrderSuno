@@ -1,4 +1,5 @@
 import { useCounterStore, type ServerSettings, type Shop } from '../state/store'
+import { apiFetch } from './auth'
 import type { Unit } from '../types/contract'
 
 // Operator actions. Each one asks the server; the server answers with
@@ -21,7 +22,7 @@ async function act(
     return false
   }
   try {
-    const res = await fetch(request.path, {
+    const res = await apiFetch(request.path, {
       method: request.method,
       headers: request.body ? { 'content-type': 'application/json' } : undefined,
       body: request.body ? JSON.stringify(request.body) : undefined,
@@ -71,7 +72,7 @@ export const acceptSuggestion = (orderId: string, lineId: string) =>
 // Gemini; a part whose key is missing is named in `message` and stays on basic.
 
 async function settingsRequest(init?: RequestInit): Promise<ServerSettings> {
-  const res = await fetch('/api/settings', { ...init, headers: { 'content-type': 'application/json' } })
+  const res = await apiFetch('/api/settings', { ...init, headers: { 'content-type': 'application/json' } })
   if (!res.ok) throw new Error(`Settings: ${res.status}`)
   return res.json() as Promise<ServerSettings>
 }
@@ -84,7 +85,7 @@ export const setSmartMode = (smart_mode: boolean) =>
 // ---------- Counter setup: shop, operator voice, menu ----------
 
 async function json<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, init)
+  const res = await apiFetch(path, init)
   if (!res.ok) {
     // FastAPI errors are { detail: "…" }; validation errors put a list there.
     const body = await res.json().catch(() => ({}))

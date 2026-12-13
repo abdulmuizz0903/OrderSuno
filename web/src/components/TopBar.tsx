@@ -45,6 +45,15 @@ function KitchenBar() {
   )
 }
 
+function MicButton({ className = '' }: { className?: string }) {
+  const mic = useCounterStore((s) => s.mic)
+  return (
+    <PushButton onClick={startListening} disabled={mic === 'starting'} className={className}>
+      {mic === 'off' || mic === 'starting' ? 'Mic chalu karo' : 'Dobara try karo'}
+    </PushButton>
+  )
+}
+
 export function TopBar() {
   if (isKitchen) return <KitchenBar />
   return <CounterBar />
@@ -74,21 +83,23 @@ function CounterBar() {
             ? 'paused'
             : 'listening'
 
+  const micNeedsTap = status === 'micOff' || status === 'micDenied' || status === 'micFailed'
+
   return (
     // Tablet: three columns, the outer two share space equally, so the name sits
     // in the exact centre. Phone: just status on the left, done-count on the right.
+    <>
     <header className="flex items-center justify-between gap-3 px-4 py-3 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-4 md:px-6">
-      <div className="flex items-center gap-3">
+      <div className="flex min-w-0 items-center gap-3">
         <span aria-hidden="true" className={`size-3 shrink-0 rounded-full ${dotStyle[status]}`} />
         {/* role="status" makes screen readers announce the change */}
-        <p role="status" className={`font-medium ${status === 'micDenied' || status === 'micFailed' ? 'text-chili' : ''}`}>
+        <p role="status" className={`min-w-0 font-medium ${status === 'micDenied' || status === 'micFailed' ? 'text-chili' : ''}`}>
           {statusText[status]}
         </p>
-        {status === 'micOff' || status === 'micDenied' || status === 'micFailed' ? (
+        {micNeedsTap ? (
           // Browsers only allow audio after a tap, so the first start is a button.
-          <PushButton onClick={startListening} disabled={mic === 'starting'} className="shrink-0">
-            {status === 'micOff' ? 'Mic chalu karo' : 'Dobara try karo'}
-          </PushButton>
+          // Phone: it lives in the second row, where it has room.
+          <MicButton className="hidden shrink-0 md:block" />
         ) : (
           <Waveform active={status === 'listening'} />
         )}
@@ -108,22 +119,20 @@ function CounterBar() {
         >
           {doneCount} done
         </button>
-        <SmartToggle className="hidden md:flex" />
-        {/* Phone: Pause appears once the mic is on (before that, "Mic chalu karo"
-            needs the room, and there's nothing to pause). Tablet: always there. */}
-        <PauseButton className={mic === 'on' ? 'shrink-0' : 'hidden md:block'} />
+        <SmartToggle className="hidden shrink-0 xl:flex" />
+        {/* Phone: Pause sits in the second row. Tablet: always here. */}
+        <PauseButton className="hidden md:block" />
         <PushButton onClick={() => setHisaabOpen(true)} className="hidden md:block">
           Hisaab
         </PushButton>
-        {/* Operator voice, menu, UPI, smart mode. Tablet: a word. Phone: a gear, and
-            only once the mic is on (before that, "Mic chalu karo" needs the room). */}
+        {/* Operator voice, menu, UPI, smart mode, account. Tablet: a word. Phone: a gear. */}
         <PushButton onClick={() => openSetup('voice')} className="hidden shrink-0 md:block">
           Setup
         </PushButton>
         <PushButton
           onClick={() => openSetup('voice')}
           aria-label="Setup"
-          className={`w-12 shrink-0 px-0! md:hidden ${mic === 'on' ? 'flex items-center justify-center' : 'hidden'}`}
+          className="flex w-12 shrink-0 items-center justify-center px-0! md:hidden"
         >
           {/* A cog: eight teeth around a ring */}
           <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" className="shrink-0">
@@ -136,5 +145,12 @@ function CounterBar() {
         </PushButton>
       </div>
     </header>
+    {/* Phone and tablet: the header has no room, so the Smart switch gets its own slim row.
+        Phone: the mic button (or Pause, once listening) shares it, on the left under the thumb. */}
+    <div className="flex items-center justify-between gap-3 px-4 pb-2 md:justify-end md:px-6 xl:hidden">
+      <div className="md:hidden">{micNeedsTap ? <MicButton className="shrink-0" /> : <PauseButton className="shrink-0" />}</div>
+      <SmartToggle className="flex" showReader />
+    </div>
+    </>
   )
 }

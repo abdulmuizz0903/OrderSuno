@@ -17,6 +17,9 @@ services:
       # Starting bill details; the operator can change them in Setup → UPI.
       UPI_VPA: ${UPI_VPA:-}
       SHOP_NAME: ${SHOP_NAME:-OrderSuno}
+      # Optional first owner account; otherwise the login screen asks for one.
+      OWNER_USERNAME: ${OWNER_USERNAME:-}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:-}
     volumes:
       - ordersuno-data:/data
     restart: unless-stopped

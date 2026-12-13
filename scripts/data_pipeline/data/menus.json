@@ -1,0 +1,8058 @@
+{
+ "menus": [
+  {
+   "menu_id": "m01",
+   "shop_type": "chai tapri",
+   "region": "Mumbai, Maharashtra",
+   "primary_language": "marathi",
+   "items": [
+    {
+     "id": "cutting-chai",
+     "name": "Cutting chai",
+     "aliases": [
+      "cutting chai",
+      "cutting",
+      "half chai",
+      "chaha",
+      "कटिंग चहा",
+      "कटिंग चाय"
+     ],
+     "price": 15,
+     "unit": "cup",
+     "modifiers": [
+      "kam shakkar",
+      "bina shakkar",
+      "kadak",
+      "extra adrak"
+     ],
+     "modifier_prices": {
+      "extra adrak": 5
+     }
+    },
+    {
+     "id": "special-masala-chai",
+     "name": "Special masala chai",
+     "aliases": [
+      "masala chai",
+      "special chai",
+      "full chai",
+      "masala chaha",
+      "मसाला चहा",
+      "मसाला चाय"
+     ],
+     "price": 25,
+     "unit": "cup",
+     "modifiers": [
+      "kam shakkar",
+      "kadak",
+      "extra elaichi",
+      "kulhad"
+     ],
+     "modifier_prices": {
+      "kulhad": 5
+     }
+    },
+    {
+     "id": "black-tea",
+     "name": "Black tea",
+     "aliases": [
+      "black tea",
+      "kali chai",
+      "kora chaha",
+      "lemon tea",
+      "कोरा चहा",
+      "ब्लैक टी"
+     ],
+     "price": 15,
+     "unit": "cup",
+     "modifiers": [
+      "nimbu",
+      "kam shakkar",
+      "bina shakkar",
+      "extra pudina"
+     ],
+     "modifier_prices": {
+      "nimbu": 5
+     }
+    },
+    {
+     "id": "filter-coffee",
+     "name": "Tapri coffee",
+     "aliases": [
+      "coffee",
+      "kofi",
+      "hot coffee",
+      "garam coffee",
+      "कॉफी",
+      "गरम कॉफी"
+     ],
+     "price": 25,
+     "unit": "cup",
+     "modifiers": [
+      "strong",
+      "kam shakkar",
+      "bina shakkar"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "bun-maska",
+     "name": "Bun maska",
+     "aliases": [
+      "bun maska",
+      "ban maska",
+      "maska pav",
+      "bun butter",
+      "बन मस्का",
+      "मस्का पाव"
+     ],
+     "price": 30,
+     "unit": "piece",
+     "modifiers": [
+      "extra maska",
+      "jam",
+      "toasted"
+     ],
+     "modifier_prices": {
+      "extra maska": 10,
+      "jam": 10
+     }
+    },
+    {
+     "id": "bun-maska-jam",
+     "name": "Bun maska jam",
+     "aliases": [
+      "bun jam",
+      "maska jam",
+      "jam bun",
+      "bun maska jam",
+      "बन मस्का जॅम",
+      "बन जैम"
+     ],
+     "price": 40,
+     "unit": "piece",
+     "modifiers": [
+      "extra maska",
+      "extra jam",
+      "toasted"
+     ],
+     "modifier_prices": {
+      "extra maska": 10,
+      "extra jam": 10
+     }
+    },
+    {
+     "id": "khari-biscuit",
+     "name": "Khari biscuit",
+     "aliases": [
+      "khari",
+      "khari biscuit",
+      "khaari",
+      "puff biscuit",
+      "खारी",
+      "खारी बिस्कीट"
+     ],
+     "price": 10,
+     "unit": "piece",
+     "modifiers": [
+      "fresh",
+      "crispy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "parle-g-packet",
+     "name": "Parle-G biscuit",
+     "aliases": [
+      "parle g",
+      "parle",
+      "biscuit packet",
+      "parle ji",
+      "पार्ले जी",
+      "बिस्कीट"
+     ],
+     "price": 10,
+     "unit": "packet",
+     "modifiers": [],
+     "modifier_prices": {}
+    },
+    {
+     "id": "toast-rusk",
+     "name": "Toast rusk",
+     "aliases": [
+      "toast",
+      "rusk",
+      "tost",
+      "milk toast",
+      "टोस्ट",
+      "रस्क"
+     ],
+     "price": 10,
+     "unit": "piece",
+     "modifiers": [
+      "crispy",
+      "extra butter"
+     ],
+     "modifier_prices": {
+      "extra butter": 10
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m02",
+   "shop_type": "vada pav stall",
+   "region": "Pune, Maharashtra",
+   "primary_language": "marathi",
+   "items": [
+    {
+     "id": "vada-pav",
+     "name": "Vada pav",
+     "aliases": [
+      "vada pav",
+      "wada pav",
+      "vadapav",
+      "batawada pav",
+      "वडा पाव",
+      "वडापाव"
+     ],
+     "price": 20,
+     "unit": "piece",
+     "modifiers": [
+      "extra lasun chutney",
+      "tikhat",
+      "less spicy",
+      "extra mirchi",
+      "butter"
+     ],
+     "modifier_prices": {
+      "butter": 10
+     }
+    },
+    {
+     "id": "cheese-vada-pav",
+     "name": "Cheese vada pav",
+     "aliases": [
+      "cheese vada pav",
+      "cheese wada pav",
+      "chiz vada pav",
+      "cheese vadapav",
+      "चीज वडा पाव",
+      "चीझ वडापाव"
+     ],
+     "price": 35,
+     "unit": "piece",
+     "modifiers": [
+      "extra cheese",
+      "grilled",
+      "extra lasun chutney",
+      "tikhat"
+     ],
+     "modifier_prices": {
+      "extra cheese": 15,
+      "grilled": 10
+     }
+    },
+    {
+     "id": "batata-vada",
+     "name": "Batata vada",
+     "aliases": [
+      "batata vada",
+      "only vada",
+      "vada",
+      "single vada",
+      "बटाटा वडा",
+      "वडा"
+     ],
+     "price": 15,
+     "unit": "piece",
+     "modifiers": [
+      "garam",
+      "extra mirchi",
+      "green chutney"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "kanda-bhaji",
+     "name": "Kanda bhaji",
+     "aliases": [
+      "kanda bhaji",
+      "onion bhaji",
+      "kanda bhajiya",
+      "pyaz pakoda",
+      "कांदा भजी",
+      "कांदा भजिया"
+     ],
+     "price": 35,
+     "unit": "plate",
+     "modifiers": [
+      "crispy",
+      "extra mirchi",
+      "extra chutney",
+      "extra pav"
+     ],
+     "modifier_prices": {
+      "extra pav": 5
+     }
+    },
+    {
+     "id": "batata-bhaji",
+     "name": "Batata bhaji",
+     "aliases": [
+      "batata bhaji",
+      "aloo bhaji",
+      "potato bhaji",
+      "batata bhajiya",
+      "बटाटा भजी",
+      "आलू भजिया"
+     ],
+     "price": 35,
+     "unit": "plate",
+     "modifiers": [
+      "crispy",
+      "extra mirchi",
+      "extra chutney"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "samosa-pav",
+     "name": "Samosa pav",
+     "aliases": [
+      "samosa pav",
+      "samosapav",
+      "samose pav",
+      "samosa with pav",
+      "समोसा पाव",
+      "समोसापाव"
+     ],
+     "price": 25,
+     "unit": "piece",
+     "modifiers": [
+      "extra lasun chutney",
+      "meetha chutney",
+      "tikhat",
+      "butter"
+     ],
+     "modifier_prices": {
+      "butter": 10
+     }
+    },
+    {
+     "id": "punjabi-samosa",
+     "name": "Punjabi samosa",
+     "aliases": [
+      "samosa",
+      "single samosa",
+      "punjabi samosa",
+      "samose",
+      "समोसा",
+      "पंजाबी समोसा"
+     ],
+     "price": 20,
+     "unit": "piece",
+     "modifiers": [
+      "garam",
+      "extra chutney",
+      "extra mirchi"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "mirchi-bhaji",
+     "name": "Mirchi bhaji",
+     "aliases": [
+      "mirchi bhaji",
+      "mirchi vada",
+      "chilli bhaji",
+      "mirchi pakoda",
+      "मिरची भजी",
+      "मिर्ची पकौड़ा"
+     ],
+     "price": 30,
+     "unit": "plate",
+     "modifiers": [
+      "extra chutney",
+      "less spicy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "kokum-sharbat",
+     "name": "Kokum sharbat",
+     "aliases": [
+      "kokum",
+      "kokam sharbat",
+      "kokum juice",
+      "kokam",
+      "कोकम सरबत",
+      "कोकम शरबत"
+     ],
+     "price": 20,
+     "unit": "cup",
+     "modifiers": [
+      "less ice",
+      "no ice",
+      "extra jeera"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m03",
+   "shop_type": "paratha dhaba",
+   "region": "Delhi, Delhi",
+   "primary_language": "hindi",
+   "items": [
+    {
+     "id": "aloo-paratha",
+     "name": "Aloo paratha",
+     "aliases": [
+      "aloo paratha",
+      "alu parantha",
+      "aloo parantha",
+      "potato paratha",
+      "आलू पराठा",
+      "आलू परांठा"
+     ],
+     "price": 50,
+     "unit": "piece",
+     "modifiers": [
+      "makkhan",
+      "extra butter",
+      "dahi",
+      "less oil",
+      "karara"
+     ],
+     "modifier_prices": {
+      "makkhan": 15,
+      "extra butter": 15,
+      "dahi": 20
+     }
+    },
+    {
+     "id": "aloo-pyaz-paratha",
+     "name": "Aloo pyaz paratha",
+     "aliases": [
+      "aloo pyaz paratha",
+      "alu pyaj parantha",
+      "aloo onion paratha",
+      "pyaz aloo paratha",
+      "आलू प्याज पराठा",
+      "आलू प्याज़ परांठा"
+     ],
+     "price": 60,
+     "unit": "piece",
+     "modifiers": [
+      "makkhan",
+      "extra butter",
+      "dahi",
+      "karara",
+      "extra achar"
+     ],
+     "modifier_prices": {
+      "makkhan": 15,
+      "extra butter": 15,
+      "dahi": 20
+     }
+    },
+    {
+     "id": "paneer-paratha",
+     "name": "Paneer paratha",
+     "aliases": [
+      "paneer paratha",
+      "panir parantha",
+      "paneer parantha",
+      "cottage cheese paratha",
+      "पनीर पराठा",
+      "पनीर परांठा"
+     ],
+     "price": 80,
+     "unit": "piece",
+     "modifiers": [
+      "makkhan",
+      "dahi",
+      "extra stuffing",
+      "karara"
+     ],
+     "modifier_prices": {
+      "makkhan": 15,
+      "dahi": 20,
+      "extra stuffing": 20
+     }
+    },
+    {
+     "id": "gobi-paratha",
+     "name": "Gobi paratha",
+     "aliases": [
+      "gobi paratha",
+      "gobhi parantha",
+      "gobhi paratha",
+      "cauliflower paratha",
+      "गोभी पराठा",
+      "गोभी परांठा"
+     ],
+     "price": 60,
+     "unit": "piece",
+     "modifiers": [
+      "makkhan",
+      "dahi",
+      "less spicy",
+      "karara"
+     ],
+     "modifier_prices": {
+      "makkhan": 15,
+      "dahi": 20
+     }
+    },
+    {
+     "id": "mix-paratha",
+     "name": "Mix veg paratha",
+     "aliases": [
+      "mix paratha",
+      "mix veg parantha",
+      "mixed paratha",
+      "veg paratha",
+      "मिक्स पराठा",
+      "मिक्स वेज पराठा"
+     ],
+     "price": 70,
+     "unit": "piece",
+     "modifiers": [
+      "makkhan",
+      "dahi",
+      "karara",
+      "extra mirchi"
+     ],
+     "modifier_prices": {
+      "makkhan": 15,
+      "dahi": 20
+     }
+    },
+    {
+     "id": "plain-dahi",
+     "name": "Plain dahi",
+     "aliases": [
+      "dahi",
+      "curd",
+      "plain curd",
+      "katori dahi",
+      "दही",
+      "प्लेन दही"
+     ],
+     "price": 30,
+     "unit": "cup",
+     "modifiers": [
+      "boondi",
+      "bhuna jeera",
+      "cheeni",
+      "namak"
+     ],
+     "modifier_prices": {
+      "boondi": 10
+     }
+    },
+    {
+     "id": "boondi-raita",
+     "name": "Boondi raita",
+     "aliases": [
+      "boondi raita",
+      "raita",
+      "bundi raita",
+      "rayta",
+      "बूंदी रायता",
+      "रायता"
+     ],
+     "price": 40,
+     "unit": "cup",
+     "modifiers": [
+      "extra boondi",
+      "bhuna jeera",
+      "thanda"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "kulhad-chai",
+     "name": "Kulhad chai",
+     "aliases": [
+      "chai",
+      "kulhad chai",
+      "adrak chai",
+      "tea",
+      "कुल्हड़ चाय",
+      "चाय"
+     ],
+     "price": 20,
+     "unit": "cup",
+     "modifiers": [
+      "cheeni kam",
+      "bina cheeni",
+      "kadak",
+      "extra adrak"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "sweet-lassi",
+     "name": "Sweet lassi",
+     "aliases": [
+      "lassi",
+      "meethi lassi",
+      "sweet lassi",
+      "malai lassi",
+      "लस्सी",
+      "मीठी लस्सी"
+     ],
+     "price": 50,
+     "unit": "cup",
+     "modifiers": [
+      "extra malai",
+      "less ice",
+      "no ice",
+      "cheeni kam"
+     ],
+     "modifier_prices": {
+      "extra malai": 15
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m04",
+   "shop_type": "highway dhaba",
+   "region": "Amritsar, Punjab",
+   "primary_language": "punjabi",
+   "items": [
+    {
+     "id": "dal-makhani",
+     "name": "Dal makhani",
+     "aliases": [
+      "dal makhani",
+      "daal makhni",
+      "kali dal",
+      "makhani dal",
+      "ਦਾਲ ਮੱਖਣੀ",
+      "दाल मखनी"
+     ],
+     "price": 140,
+     "unit": "plate",
+     "modifiers": [
+      "extra makkhan",
+      "extra cream",
+      "less spicy",
+      "desi ghee tadka"
+     ],
+     "modifier_prices": {
+      "extra makkhan": 20,
+      "desi ghee tadka": 25
+     }
+    },
+    {
+     "id": "dal-tadka",
+     "name": "Dal tadka",
+     "aliases": [
+      "dal tadka",
+      "peeli dal",
+      "yellow dal",
+      "daal fry",
+      "ਦਾਲ ਤੜਕਾ",
+      "दाल तड़का"
+     ],
+     "price": 110,
+     "unit": "plate",
+     "modifiers": [
+      "desi ghee tadka",
+      "less spicy",
+      "extra mirchi",
+      "jeera tadka"
+     ],
+     "modifier_prices": {
+      "desi ghee tadka": 25
+     }
+    },
+    {
+     "id": "amritsari-kulcha",
+     "name": "Amritsari kulcha",
+     "aliases": [
+      "amritsari kulcha",
+      "aloo kulcha",
+      "kulcha",
+      "chole kulcha",
+      "ਅੰਮ੍ਰਿਤਸਰੀ ਕੁਲਚਾ",
+      "अमृतसरी कुलचा"
+     ],
+     "price": 90,
+     "unit": "plate",
+     "modifiers": [
+      "extra makkhan",
+      "extra chole",
+      "crisp",
+      "less spicy"
+     ],
+     "modifier_prices": {
+      "extra makkhan": 20,
+      "extra chole": 25
+     }
+    },
+    {
+     "id": "tandoori-roti",
+     "name": "Tandoori roti",
+     "aliases": [
+      "tandoori roti",
+      "roti",
+      "sada roti",
+      "plain roti",
+      "ਤੰਦੂਰੀ ਰੋਟੀ",
+      "तंदूरी रोटी"
+     ],
+     "price": 15,
+     "unit": "piece",
+     "modifiers": [
+      "butter",
+      "karari",
+      "desi ghee"
+     ],
+     "modifier_prices": {
+      "butter": 5,
+      "desi ghee": 10
+     }
+    },
+    {
+     "id": "butter-naan",
+     "name": "Butter naan",
+     "aliases": [
+      "butter naan",
+      "naan",
+      "makkhan naan",
+      "nan",
+      "ਬਟਰ ਨਾਨ",
+      "बटर नान"
+     ],
+     "price": 45,
+     "unit": "piece",
+     "modifiers": [
+      "extra butter",
+      "garlic",
+      "karara"
+     ],
+     "modifier_prices": {
+      "extra butter": 10,
+      "garlic": 15
+     }
+    },
+    {
+     "id": "shahi-paneer",
+     "name": "Shahi paneer",
+     "aliases": [
+      "shahi paneer",
+      "paneer",
+      "sahi panir",
+      "paneer gravy",
+      "ਸ਼ਾਹੀ ਪਨੀਰ",
+      "शाही पनीर"
+     ],
+     "price": 180,
+     "unit": "plate",
+     "modifiers": [
+      "extra cream",
+      "less sweet",
+      "spicy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "kadhai-paneer",
+     "name": "Kadhai paneer",
+     "aliases": [
+      "kadhai paneer",
+      "kadai paneer",
+      "karahi panir",
+      "kadhai panir",
+      "ਕੜਾਹੀ ਪਨੀਰ",
+      "कड़ाही पनीर"
+     ],
+     "price": 190,
+     "unit": "plate",
+     "modifiers": [
+      "extra spicy",
+      "less oil",
+      "extra butter"
+     ],
+     "modifier_prices": {
+      "extra butter": 20
+     }
+    },
+    {
+     "id": "patiala-lassi",
+     "name": "Patiala lassi",
+     "aliases": [
+      "lassi",
+      "patiala lassi",
+      "meethi lassi",
+      "peda lassi",
+      "ਲੱਸੀ",
+      "लस्सी"
+     ],
+     "price": 60,
+     "unit": "cup",
+     "modifiers": [
+      "namkeen",
+      "meethi",
+      "extra malai",
+      "less ice"
+     ],
+     "modifier_prices": {
+      "extra malai": 15
+     }
+    },
+    {
+     "id": "dhaba-chai",
+     "name": "Dhaba chai",
+     "aliases": [
+      "chai",
+      "cha",
+      "dhaba tea",
+      "garam chai",
+      "ਚਾਹ",
+      "चाय"
+     ],
+     "price": 20,
+     "unit": "cup",
+     "modifiers": [
+      "cheeni kam",
+      "bina cheeni",
+      "kadak",
+      "adrak"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m05",
+   "shop_type": "chaat stall",
+   "region": "Lucknow, Uttar Pradesh",
+   "primary_language": "hindi",
+   "items": [
+    {
+     "id": "aloo-tikki-chaat",
+     "name": "Aloo tikki chaat",
+     "aliases": [
+      "aloo tikki",
+      "tikki chaat",
+      "tikki",
+      "alu tikiya",
+      "आलू टिक्की",
+      "टिक्की चाट"
+     ],
+     "price": 50,
+     "unit": "plate",
+     "modifiers": [
+      "extra dahi",
+      "meetha jyada",
+      "teekha",
+      "bina pyaz",
+      "extra sev"
+     ],
+     "modifier_prices": {
+      "extra dahi": 10
+     }
+    },
+    {
+     "id": "basket-chaat",
+     "name": "Basket chaat",
+     "aliases": [
+      "basket chaat",
+      "tokri chaat",
+      "tokri",
+      "katori chaat",
+      "बास्केट चाट",
+      "टोकरी चाट"
+     ],
+     "price": 90,
+     "unit": "plate",
+     "modifiers": [
+      "extra dahi",
+      "teekha",
+      "bina pyaz",
+      "extra anar"
+     ],
+     "modifier_prices": {
+      "extra dahi": 10,
+      "extra anar": 15
+     }
+    },
+    {
+     "id": "pani-ke-batashe",
+     "name": "Pani ke batashe",
+     "aliases": [
+      "batashe",
+      "pani ke batashe",
+      "golgappe",
+      "pani puri",
+      "पानी के बताशे",
+      "गोलगप्पे"
+     ],
+     "price": 30,
+     "unit": "plate",
+     "modifiers": [
+      "teekha pani",
+      "meetha pani",
+      "hing pani",
+      "suji",
+      "atta",
+      "sukha papdi"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "dahi-batashe",
+     "name": "Dahi batashe",
+     "aliases": [
+      "dahi batashe",
+      "dahi puri",
+      "dahi golgappe",
+      "dahi batasha",
+      "दही बताशे",
+      "दही पुरी"
+     ],
+     "price": 50,
+     "unit": "plate",
+     "modifiers": [
+      "extra dahi",
+      "meetha jyada",
+      "teekha",
+      "bina pyaz"
+     ],
+     "modifier_prices": {
+      "extra dahi": 10
+     }
+    },
+    {
+     "id": "matar-chaat",
+     "name": "Matar chaat",
+     "aliases": [
+      "matar chaat",
+      "matra chaat",
+      "white matar",
+      "ragda chaat",
+      "मटर चाट",
+      "मटरा चाट"
+     ],
+     "price": 45,
+     "unit": "plate",
+     "modifiers": [
+      "extra nimbu",
+      "teekha",
+      "bina pyaz",
+      "extra papdi"
+     ],
+     "modifier_prices": {
+      "extra papdi": 10
+     }
+    },
+    {
+     "id": "papdi-chaat",
+     "name": "Papdi chaat",
+     "aliases": [
+      "papdi chaat",
+      "papri chaat",
+      "dahi papdi",
+      "papdi",
+      "पापड़ी चाट",
+      "दही पापड़ी"
+     ],
+     "price": 50,
+     "unit": "plate",
+     "modifiers": [
+      "extra dahi",
+      "meetha jyada",
+      "teekha",
+      "extra sev"
+     ],
+     "modifier_prices": {
+      "extra dahi": 10
+     }
+    },
+    {
+     "id": "dahi-bhalla",
+     "name": "Dahi bhalla",
+     "aliases": [
+      "dahi bhalla",
+      "dahi bada",
+      "dahi vada",
+      "bhalla",
+      "दही भल्ला",
+      "दही बड़ा"
+     ],
+     "price": 60,
+     "unit": "plate",
+     "modifiers": [
+      "extra dahi",
+      "meetha chutney",
+      "teekha",
+      "extra anar"
+     ],
+     "modifier_prices": {
+      "extra dahi": 10
+     }
+    },
+    {
+     "id": "palak-patta-chaat",
+     "name": "Palak patta chaat",
+     "aliases": [
+      "palak patta",
+      "palak chaat",
+      "palak patta chaat",
+      "spinach chaat",
+      "पालक पत्ता चाट",
+      "पालक चाट"
+     ],
+     "price": 70,
+     "unit": "plate",
+     "modifiers": [
+      "extra dahi",
+      "crispy",
+      "teekha",
+      "bina pyaz"
+     ],
+     "modifier_prices": {
+      "extra dahi": 10
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m06",
+   "shop_type": "kebab and biryani counter",
+   "region": "Hyderabad, Telangana",
+   "primary_language": "urdu",
+   "items": [
+    {
+     "id": "chicken-dum-biryani",
+     "name": "Chicken dum biryani",
+     "aliases": [
+      "chicken biryani",
+      "dum biryani",
+      "murgh biryani",
+      "single chicken biryani",
+      "چکن بریانی",
+      "चिकन बिरयानी"
+     ],
+     "price": 180,
+     "unit": "plate",
+     "modifiers": [
+      "double masala",
+      "extra mirchi ka salan",
+      "extra raita",
+      "leg piece",
+      "boiled egg"
+     ],
+     "modifier_prices": {
+      "double masala": 20,
+      "boiled egg": 15
+     }
+    },
+    {
+     "id": "mutton-dum-biryani",
+     "name": "Mutton dum biryani",
+     "aliases": [
+      "mutton biryani",
+      "gosht biryani",
+      "hyderabadi mutton biryani",
+      "bakra biryani",
+      "مٹن بریانی",
+      "मटन बिरयानी"
+     ],
+     "price": 260,
+     "unit": "plate",
+     "modifiers": [
+      "double masala",
+      "extra mirchi ka salan",
+      "extra raita",
+      "nalli piece"
+     ],
+     "modifier_prices": {
+      "double masala": 25
+     }
+    },
+    {
+     "id": "chicken-65",
+     "name": "Chicken 65",
+     "aliases": [
+      "chicken 65",
+      "chikan 65",
+      "c65",
+      "fry chicken",
+      "چکن 65",
+      "चिकन 65"
+     ],
+     "price": 160,
+     "unit": "plate",
+     "modifiers": [
+      "extra spicy",
+      "less spicy",
+      "extra lemon",
+      "boneless"
+     ],
+     "modifier_prices": {
+      "boneless": 30
+     }
+    },
+    {
+     "id": "patthar-ka-gosht",
+     "name": "Patthar ka gosht",
+     "aliases": [
+      "patthar ka gosht",
+      "pathar gosht",
+      "stone kebab",
+      "patthar kebab",
+      "پتھر کا گوشت",
+      "पत्थर का गोश्त"
+     ],
+     "price": 240,
+     "unit": "plate",
+     "modifiers": [
+      "extra green chutney",
+      "extra onion",
+      "spicy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "seekh-kebab",
+     "name": "Mutton seekh kebab",
+     "aliases": [
+      "seekh kebab",
+      "sheek kabab",
+      "mutton seekh",
+      "seekh",
+      "سیخ کباب",
+      "सीख कबाब"
+     ],
+     "price": 180,
+     "unit": "plate",
+     "modifiers": [
+      "extra chutney",
+      "butter",
+      "spicy",
+      "rumali roti"
+     ],
+     "modifier_prices": {
+      "butter": 15,
+      "rumali roti": 20
+     }
+    },
+    {
+     "id": "chicken-seekh-kebab",
+     "name": "Chicken seekh kebab",
+     "aliases": [
+      "chicken seekh",
+      "chicken kebab",
+      "murgh seekh",
+      "chicken kabab",
+      "چکن سیخ کباب",
+      "चिकन सीख कबाब"
+     ],
+     "price": 150,
+     "unit": "plate",
+     "modifiers": [
+      "extra chutney",
+      "butter",
+      "spicy"
+     ],
+     "modifier_prices": {
+      "butter": 15
+     }
+    },
+    {
+     "id": "rumali-roti",
+     "name": "Rumali roti",
+     "aliases": [
+      "rumali roti",
+      "roomali roti",
+      "rumali",
+      "thin roti",
+      "رومالی روٹی",
+      "रुमाली रोटी"
+     ],
+     "price": 20,
+     "unit": "piece",
+     "modifiers": [
+      "garam",
+      "butter"
+     ],
+     "modifier_prices": {
+      "butter": 10
+     }
+    },
+    {
+     "id": "double-ka-meetha",
+     "name": "Double ka meetha",
+     "aliases": [
+      "double ka meetha",
+      "shahi tukda",
+      "meetha",
+      "bread halwa",
+      "ڈبل کا میٹھا",
+      "डबल का मीठा"
+     ],
+     "price": 70,
+     "unit": "plate",
+     "modifiers": [
+      "extra khoya",
+      "garam",
+      "thanda"
+     ],
+     "modifier_prices": {
+      "extra khoya": 20
+     }
+    },
+    {
+     "id": "qubani-ka-meetha",
+     "name": "Qubani ka meetha",
+     "aliases": [
+      "qubani ka meetha",
+      "khubani meetha",
+      "apricot sweet",
+      "qubani",
+      "خوبانی کا میٹھا",
+      "खुबानी का मीठा"
+     ],
+     "price": 90,
+     "unit": "plate",
+     "modifiers": [
+      "extra malai",
+      "ice cream",
+      "thanda"
+     ],
+     "modifier_prices": {
+      "extra malai": 20,
+      "ice cream": 25
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m07",
+   "shop_type": "Irani cafe",
+   "region": "Hyderabad, Telangana",
+   "primary_language": "urdu",
+   "items": [
+    {
+     "id": "irani-chai",
+     "name": "Irani chai",
+     "aliases": [
+      "irani chai",
+      "dum chai",
+      "chai",
+      "irani tea",
+      "ایرانی چائے",
+      "ईरानी चाय"
+     ],
+     "price": 20,
+     "unit": "cup",
+     "modifiers": [
+      "kam shakkar",
+      "bina shakkar",
+      "pao cup",
+      "extra malai"
+     ],
+     "modifier_prices": {
+      "extra malai": 10
+     }
+    },
+    {
+     "id": "suleimani-chai",
+     "name": "Suleimani chai",
+     "aliases": [
+      "suleimani chai",
+      "sulaimani",
+      "black tea",
+      "nimbu chai",
+      "سلیمانی چائے",
+      "सुलेमानी चाय"
+     ],
+     "price": 20,
+     "unit": "cup",
+     "modifiers": [
+      "kam shakkar",
+      "extra nimbu",
+      "pudina"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "osmania-biscuit",
+     "name": "Osmania biscuit",
+     "aliases": [
+      "osmania",
+      "osmania biscuit",
+      "usmania biscuit",
+      "salt biscuit",
+      "عثمانیہ بسکٹ",
+      "उस्मानिया बिस्कुट"
+     ],
+     "price": 10,
+     "unit": "piece",
+     "modifiers": [
+      "garam",
+      "fresh"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "tie-biscuit",
+     "name": "Tie biscuit",
+     "aliases": [
+      "tie biscuit",
+      "tai biscuit",
+      "khara biscuit",
+      "puff biscuit",
+      "ٹائی بسکٹ",
+      "टाई बिस्कुट"
+     ],
+     "price": 10,
+     "unit": "piece",
+     "modifiers": [
+      "crispy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "bun-maska",
+     "name": "Irani bun maska",
+     "aliases": [
+      "bun maska",
+      "maska bun",
+      "bun butter",
+      "irani bun",
+      "بن مسکہ",
+      "बन मस्का"
+     ],
+     "price": 35,
+     "unit": "piece",
+     "modifiers": [
+      "extra maska",
+      "jam",
+      "malai"
+     ],
+     "modifier_prices": {
+      "extra maska": 10,
+      "jam": 10,
+      "malai": 15
+     }
+    },
+    {
+     "id": "lukhmi",
+     "name": "Keema lukhmi",
+     "aliases": [
+      "lukhmi",
+      "luqmi",
+      "keema lukhmi",
+      "hyderabadi lukhmi",
+      "لقمی",
+      "लुकमी"
+     ],
+     "price": 30,
+     "unit": "piece",
+     "modifiers": [
+      "garam",
+      "extra chutney"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "keema-samosa",
+     "name": "Keema samosa",
+     "aliases": [
+      "keema samosa",
+      "qeema samosa",
+      "mutton samosa",
+      "patti samosa",
+      "قیمہ سموسہ",
+      "कीमा समोसा"
+     ],
+     "price": 25,
+     "unit": "piece",
+     "modifiers": [
+      "garam",
+      "extra sauce"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "onion-samosa",
+     "name": "Onion samosa",
+     "aliases": [
+      "onion samosa",
+      "pyaz samosa",
+      "irani samosa",
+      "chota samosa",
+      "پیاز سموسہ",
+      "प्याज समोसा"
+     ],
+     "price": 15,
+     "unit": "piece",
+     "modifiers": [
+      "garam",
+      "crispy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "keema-roti",
+     "name": "Keema roti",
+     "aliases": [
+      "keema roti",
+      "qeema roti",
+      "kheema paratha",
+      "keema",
+      "قیمہ روٹی",
+      "कीमा रोटी"
+     ],
+     "price": 120,
+     "unit": "plate",
+     "modifiers": [
+      "extra roti",
+      "extra lemon",
+      "spicy"
+     ],
+     "modifier_prices": {
+      "extra roti": 15
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m08",
+   "shop_type": "tiffin centre",
+   "region": "Chennai, Tamil Nadu",
+   "primary_language": "tamil",
+   "items": [
+    {
+     "id": "idli",
+     "name": "Idli",
+     "aliases": [
+      "idli",
+      "idly",
+      "two idli",
+      "soft idli",
+      "இட்லி",
+      "இட்லி செட்"
+     ],
+     "price": 30,
+     "unit": "plate",
+     "modifiers": [
+      "extra chutney",
+      "extra sambar",
+      "podi",
+      "ghee"
+     ],
+     "modifier_prices": {
+      "podi": 15,
+      "ghee": 15
+     }
+    },
+    {
+     "id": "idli-vada",
+     "name": "Idli vada",
+     "aliases": [
+      "idli vada",
+      "idly vadai",
+      "idli medu vada",
+      "idly vada",
+      "இட்லி வடை",
+      "இட்லி மெதுவடை"
+     ],
+     "price": 50,
+     "unit": "plate",
+     "modifiers": [
+      "extra chutney",
+      "extra sambar",
+      "ghee",
+      "crispy vada"
+     ],
+     "modifier_prices": {
+      "ghee": 15
+     }
+    },
+    {
+     "id": "sada-dosa",
+     "name": "Sada dosa",
+     "aliases": [
+      "sada dosa",
+      "plain dosa",
+      "dosai",
+      "kal dosai",
+      "சாதா தோசை",
+      "தோசை"
+     ],
+     "price": 45,
+     "unit": "plate",
+     "modifiers": [
+      "ghee",
+      "crispy",
+      "extra chutney",
+      "podi"
+     ],
+     "modifier_prices": {
+      "ghee": 15,
+      "podi": 15
+     }
+    },
+    {
+     "id": "masala-dosa",
+     "name": "Masala dosa",
+     "aliases": [
+      "masala dosa",
+      "masal dosai",
+      "masala dose",
+      "roast masala",
+      "மசாலா தோசை",
+      "மசால் தோசை"
+     ],
+     "price": 65,
+     "unit": "plate",
+     "modifiers": [
+      "ghee",
+      "crispy",
+      "extra chutney",
+      "extra sambar",
+      "less oil"
+     ],
+     "modifier_prices": {
+      "ghee": 15
+     }
+    },
+    {
+     "id": "medu-vada",
+     "name": "Medu vada",
+     "aliases": [
+      "vada",
+      "vadai",
+      "medu vada",
+      "ulundhu vadai",
+      "வடை",
+      "மெதுவடை"
+     ],
+     "price": 20,
+     "unit": "piece",
+     "modifiers": [
+      "hot",
+      "crispy",
+      "sambar dip",
+      "extra chutney"
+     ],
+     "modifier_prices": {
+      "sambar dip": 10
+     }
+    },
+    {
+     "id": "ven-pongal",
+     "name": "Ven pongal",
+     "aliases": [
+      "pongal",
+      "ven pongal",
+      "khara pongal",
+      "ghee pongal",
+      "பொங்கல்",
+      "வெண் பொங்கல்"
+     ],
+     "price": 55,
+     "unit": "plate",
+     "modifiers": [
+      "extra ghee",
+      "extra sambar",
+      "extra chutney",
+      "vada"
+     ],
+     "modifier_prices": {
+      "extra ghee": 15,
+      "vada": 20
+     }
+    },
+    {
+     "id": "poori-masala",
+     "name": "Poori masala",
+     "aliases": [
+      "poori",
+      "puri",
+      "poori kilangu",
+      "poori bhaji",
+      "பூரி",
+      "பூரி மசாலா"
+     ],
+     "price": 55,
+     "unit": "plate",
+     "modifiers": [
+      "extra masala",
+      "less oil",
+      "extra poori"
+     ],
+     "modifier_prices": {
+      "extra poori": 20
+     }
+    },
+    {
+     "id": "filter-coffee",
+     "name": "Filter coffee",
+     "aliases": [
+      "filter coffee",
+      "coffee",
+      "kaapi",
+      "degree coffee",
+      "பில்டர் காபி",
+      "காபி"
+     ],
+     "price": 25,
+     "unit": "cup",
+     "modifiers": [
+      "less sugar",
+      "no sugar",
+      "strong",
+      "hot"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "rava-kesari",
+     "name": "Rava kesari",
+     "aliases": [
+      "kesari",
+      "rava kesari",
+      "sweet kesari",
+      "kesari bath",
+      "கேசரி",
+      "ரவா கேசரி"
+     ],
+     "price": 35,
+     "unit": "plate",
+     "modifiers": [
+      "extra ghee",
+      "hot"
+     ],
+     "modifier_prices": {
+      "extra ghee": 10
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m09",
+   "shop_type": "meals mess",
+   "region": "Vijayawada, Andhra Pradesh",
+   "primary_language": "telugu",
+   "items": [
+    {
+     "id": "full-andhra-meals",
+     "name": "Full Andhra meals",
+     "aliases": [
+      "full meals",
+      "andhra meals",
+      "bhojanam",
+      "unlimited meals",
+      "భోజనం",
+      "ఫుల్ మీల్స్"
+     ],
+     "price": 120,
+     "unit": "plate",
+     "modifiers": [
+      "extra ghee",
+      "extra pappu",
+      "extra gongura",
+      "extra perugu",
+      "extra papad"
+     ],
+     "modifier_prices": {
+      "extra ghee": 15,
+      "extra perugu": 15
+     }
+    },
+    {
+     "id": "plate-meals",
+     "name": "Plate meals",
+     "aliases": [
+      "plate meals",
+      "mini meals",
+      "single meals",
+      "half meals",
+      "ప్లేట్ మీల్స్",
+      "మినీ భోజనం"
+     ],
+     "price": 80,
+     "unit": "plate",
+     "modifiers": [
+      "extra ghee",
+      "extra rasam",
+      "extra perugu"
+     ],
+     "modifier_prices": {
+      "extra ghee": 15,
+      "extra perugu": 15
+     }
+    },
+    {
+     "id": "curd-rice",
+     "name": "Curd rice",
+     "aliases": [
+      "curd rice",
+      "perugu annam",
+      "daddojanam",
+      "curd",
+      "పెరుగు అన్నం",
+      "కర్డ్ రైస్"
+     ],
+     "price": 50,
+     "unit": "plate",
+     "modifiers": [
+      "extra pickle",
+      "less salt",
+      "extra tadka"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "pulihora",
+     "name": "Tamarind pulihora",
+     "aliases": [
+      "pulihora",
+      "tamarind rice",
+      "chintapandu pulihora",
+      "puliyogare",
+      "పులిహోర",
+      "చింతపండు పులిహోర"
+     ],
+     "price": 55,
+     "unit": "plate",
+     "modifiers": [
+      "extra peanuts",
+      "spicy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "pesarattu",
+     "name": "Pesarattu",
+     "aliases": [
+      "pesarattu",
+      "pesara dosa",
+      "green gram dosa",
+      "plain pesarattu",
+      "పెసరట్టు",
+      "పెసర దోస"
+     ],
+     "price": 50,
+     "unit": "plate",
+     "modifiers": [
+      "ghee",
+      "extra ginger chutney",
+      "crispy",
+      "onion"
+     ],
+     "modifier_prices": {
+      "ghee": 15,
+      "onion": 10
+     }
+    },
+    {
+     "id": "upma-pesarattu",
+     "name": "Upma pesarattu",
+     "aliases": [
+      "upma pesarattu",
+      "mla pesarattu",
+      "pesarattu upma",
+      "special pesarattu",
+      "ఉప్మా పెసరట్టు",
+      "ఎంఎల్ఏ పెసరట్టు"
+     ],
+     "price": 70,
+     "unit": "plate",
+     "modifiers": [
+      "ghee",
+      "extra ginger chutney",
+      "crispy"
+     ],
+     "modifier_prices": {
+      "ghee": 15
+     }
+    },
+    {
+     "id": "gutti-vankaya-curry",
+     "name": "Gutti vankaya curry",
+     "aliases": [
+      "gutti vankaya",
+      "vankaya curry",
+      "brinjal curry",
+      "stuffed brinjal",
+      "గుత్తి వంకాయ",
+      "వంకాయ కూర"
+     ],
+     "price": 60,
+     "unit": "plate",
+     "modifiers": [
+      "extra gravy",
+      "spicy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "buttermilk",
+     "name": "Spiced buttermilk",
+     "aliases": [
+      "majjiga",
+      "buttermilk",
+      "masala majjiga",
+      "chaas",
+      "మజ్జిగ",
+      "మసాలా మజ్జిగ"
+     ],
+     "price": 20,
+     "unit": "cup",
+     "modifiers": [
+      "extra salt",
+      "less spicy",
+      "cold"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m10",
+   "shop_type": "darshini",
+   "region": "Bengaluru, Karnataka",
+   "primary_language": "kannada",
+   "items": [
+    {
+     "id": "masala-dose",
+     "name": "Masala dose",
+     "aliases": [
+      "masala dose",
+      "masala dosa",
+      "masale dose",
+      "dosa",
+      "ಮಸಾಲೆ ದೋಸೆ",
+      "मसाला डोसा"
+     ],
+     "price": 65,
+     "unit": "plate",
+     "modifiers": [
+      "extra butter",
+      "ghee",
+      "crispy",
+      "red chutney",
+      "extra chutney"
+     ],
+     "modifier_prices": {
+      "extra butter": 15,
+      "ghee": 15
+     }
+    },
+    {
+     "id": "set-dose",
+     "name": "Set dose",
+     "aliases": [
+      "set dose",
+      "set dosa",
+      "sponge dosa",
+      "sagu dose",
+      "ಸೆಟ್ ದೋಸೆ",
+      "सेट डोसा"
+     ],
+     "price": 60,
+     "unit": "plate",
+     "modifiers": [
+      "extra sagu",
+      "ghee",
+      "extra chutney"
+     ],
+     "modifier_prices": {
+      "ghee": 15
+     }
+    },
+    {
+     "id": "idli-vade",
+     "name": "Idli vade",
+     "aliases": [
+      "idli vade",
+      "idli vada",
+      "idly vade",
+      "single idli vada",
+      "ಇಡ್ಲಿ ವಡೆ",
+      "इडली वड़ा"
+     ],
+     "price": 50,
+     "unit": "plate",
+     "modifiers": [
+      "sambar dip",
+      "extra chutney",
+      "ghee"
+     ],
+     "modifier_prices": {
+      "ghee": 15
+     }
+    },
+    {
+     "id": "uddina-vade",
+     "name": "Uddina vade",
+     "aliases": [
+      "vade",
+      "uddina vade",
+      "medu vada",
+      "single vada",
+      "ಉದ್ದಿನ ವಡೆ",
+      "मेदु वड़ा"
+     ],
+     "price": 25,
+     "unit": "piece",
+     "modifiers": [
+      "crispy",
+      "sambar dip",
+      "extra chutney"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "khara-bath",
+     "name": "Khara bath",
+     "aliases": [
+      "khara bath",
+      "uppittu",
+      "upma",
+      "kara bath",
+      "ಖಾರಾ ಬಾತ್",
+      "उपमा"
+     ],
+     "price": 40,
+     "unit": "plate",
+     "modifiers": [
+      "extra chutney",
+      "ghee"
+     ],
+     "modifier_prices": {
+      "ghee": 10
+     }
+    },
+    {
+     "id": "chow-chow-bath",
+     "name": "Chow chow bath",
+     "aliases": [
+      "chow chow bath",
+      "khara kesari",
+      "chowchow bath",
+      "bath combo",
+      "ಚೌ ಚೌ ಬಾತ್",
+      "चाउ चाउ बाथ"
+     ],
+     "price": 75,
+     "unit": "plate",
+     "modifiers": [
+      "extra ghee",
+      "extra chutney"
+     ],
+     "modifier_prices": {
+      "extra ghee": 15
+     }
+    },
+    {
+     "id": "bisi-bele-bath",
+     "name": "Bisi bele bath",
+     "aliases": [
+      "bisi bele bath",
+      "bisibelebath",
+      "bbb",
+      "sambar rice",
+      "ಬಿಸಿ ಬೇಳೆ ಬಾತ್",
+      "बिसी बेले बाथ"
+     ],
+     "price": 60,
+     "unit": "plate",
+     "modifiers": [
+      "extra boondi",
+      "ghee",
+      "extra raita"
+     ],
+     "modifier_prices": {
+      "ghee": 15,
+      "extra boondi": 10
+     }
+    },
+    {
+     "id": "filter-coffee",
+     "name": "Filter coffee",
+     "aliases": [
+      "coffee",
+      "filter coffee",
+      "kaapi",
+      "by-two coffee",
+      "ಫಿಲ್ಟರ್ ಕಾಫಿ",
+      "फिल्टर कॉफी"
+     ],
+     "price": 20,
+     "unit": "cup",
+     "modifiers": [
+      "less sugar",
+      "no sugar",
+      "strong",
+      "by two"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "badam-milk",
+     "name": "Badam milk",
+     "aliases": [
+      "badam milk",
+      "badam haalu",
+      "hot badam milk",
+      "badam",
+      "ಬಾದಾಮ್ ಹಾಲು",
+      "बादाम दूध"
+     ],
+     "price": 30,
+     "unit": "cup",
+     "modifiers": [
+      "hot",
+      "cold",
+      "less sugar"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m11",
+   "shop_type": "thattukada",
+   "region": "Kochi, Kerala",
+   "primary_language": "malayalam",
+   "items": [
+    {
+     "id": "malabar-porotta",
+     "name": "Malabar porotta",
+     "aliases": [
+      "porotta",
+      "parotta",
+      "kerala parotta",
+      "barotta",
+      "പൊറോട്ട",
+      "മലബാർ പൊറോട്ട"
+     ],
+     "price": 15,
+     "unit": "piece",
+     "modifiers": [
+      "hot",
+      "crispy",
+      "extra gravy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "kothu-porotta",
+     "name": "Kothu porotta",
+     "aliases": [
+      "kothu porotta",
+      "kothu parotta",
+      "egg kothu",
+      "chicken kothu",
+      "കൊത്തു പൊറോട്ട",
+      "കൊത്തുപൊറോട്ട"
+     ],
+     "price": 130,
+     "unit": "plate",
+     "modifiers": [
+      "extra spicy",
+      "egg",
+      "chicken",
+      "beef"
+     ],
+     "modifier_prices": {
+      "chicken": 40,
+      "beef": 40
+     }
+    },
+    {
+     "id": "beef-fry",
+     "name": "Beef fry",
+     "aliases": [
+      "beef fry",
+      "bdf",
+      "beef ulathiyathu",
+      "erachi fry",
+      "ബീഫ് ഫ്രൈ",
+      "ബീഫ് ഉലർത്തിയത്"
+     ],
+     "price": 160,
+     "unit": "plate",
+     "modifiers": [
+      "extra spicy",
+      "dry",
+      "extra curry leaves",
+      "extra pepper"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "beef-roast",
+     "name": "Beef roast",
+     "aliases": [
+      "beef roast",
+      "nadan beef roast",
+      "beef curry",
+      "roast",
+      "ബീഫ് റോസ്റ്റ്",
+      "നാടൻ ബീഫ് റോസ്റ്റ്"
+     ],
+     "price": 150,
+     "unit": "plate",
+     "modifiers": [
+      "extra gravy",
+      "extra spicy",
+      "less oil"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "thattu-dosa",
+     "name": "Thattu dosa",
+     "aliases": [
+      "thattu dosa",
+      "dosa",
+      "chuttu dosa",
+      "set dosa",
+      "തട്ടു ദോശ",
+      "ദോശ"
+     ],
+     "price": 12,
+     "unit": "piece",
+     "modifiers": [
+      "extra chammanthi",
+      "egg",
+      "ghee",
+      "hot"
+     ],
+     "modifier_prices": {
+      "egg": 20,
+      "ghee": 15
+     }
+    },
+    {
+     "id": "egg-omelette",
+     "name": "Double omelette",
+     "aliases": [
+      "omelette",
+      "omlet",
+      "double omelette",
+      "mutta omelette",
+      "ഓംലെറ്റ്",
+      "മുട്ട ഓംലെറ്റ്"
+     ],
+     "price": 40,
+     "unit": "plate",
+     "modifiers": [
+      "extra pepper",
+      "extra onion",
+      "spicy",
+      "cheese"
+     ],
+     "modifier_prices": {
+      "cheese": 20
+     }
+    },
+    {
+     "id": "bulls-eye",
+     "name": "Bull's eye",
+     "aliases": [
+      "bulls eye",
+      "bullseye",
+      "half fry",
+      "mutta half fry",
+      "ബുൾസ് ഐ",
+      "ഹാഫ് ഫ്രൈ"
+     ],
+     "price": 20,
+     "unit": "piece",
+     "modifiers": [
+      "extra pepper",
+      "well done",
+      "double"
+     ],
+     "modifier_prices": {
+      "double": 15
+     }
+    },
+    {
+     "id": "pazham-pori",
+     "name": "Pazham pori",
+     "aliases": [
+      "pazham pori",
+      "ethakka appam",
+      "banana fry",
+      "pazhampori",
+      "പഴം പൊരി",
+      "ഏത്തയ്ക്ക അപ്പം"
+     ],
+     "price": 20,
+     "unit": "piece",
+     "modifiers": [
+      "hot",
+      "crispy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "sulaimani-tea",
+     "name": "Sulaimani tea",
+     "aliases": [
+      "sulaimani",
+      "kattan chaya",
+      "black tea",
+      "chaya",
+      "സുലൈമാനി",
+      "കട്ടൻ ചായ"
+     ],
+     "price": 15,
+     "unit": "cup",
+     "modifiers": [
+      "less sugar",
+      "no sugar",
+      "extra lemon",
+      "mint"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m12",
+   "shop_type": "farsan shop",
+   "region": "Ahmedabad, Gujarat",
+   "primary_language": "gujarati",
+   "items": [
+    {
+     "id": "fafda",
+     "name": "Fafda",
+     "aliases": [
+      "fafda",
+      "phaafda",
+      "besan fafda",
+      "garam fafda",
+      "ફાફડા",
+      "फाफड़ा"
+     ],
+     "price": 120,
+     "unit": "gram",
+     "modifiers": [
+      "extra papaya sambharo",
+      "extra kadhi",
+      "fried mirchi"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "vanela-ganthiya",
+     "name": "Vanela ganthiya",
+     "aliases": [
+      "ganthiya",
+      "vanela ganthiya",
+      "gathiya",
+      "soft ganthiya",
+      "વણેલા ગાંઠિયા",
+      "गांठिया"
+     ],
+     "price": 110,
+     "unit": "gram",
+     "modifiers": [
+      "extra papaya sambharo",
+      "fried mirchi",
+      "garam"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "papdi-ganthiya",
+     "name": "Papdi ganthiya",
+     "aliases": [
+      "papdi",
+      "papdi ganthiya",
+      "besan papdi",
+      "champakali",
+      "પાપડી ગાંઠિયા",
+      "पापड़ी गांठिया"
+     ],
+     "price": 115,
+     "unit": "gram",
+     "modifiers": [
+      "extra sambharo",
+      "fried mirchi"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "nylon-khaman",
+     "name": "Nylon khaman",
+     "aliases": [
+      "khaman",
+      "nylon khaman",
+      "dhokla",
+      "khaman dhokla",
+      "ખમણ",
+      "खमण ढोकला"
+     ],
+     "price": 90,
+     "unit": "gram",
+     "modifiers": [
+      "extra green chutney",
+      "extra sev",
+      "extra mirchi"
+     ],
+     "modifier_prices": {
+      "extra sev": 10
+     }
+    },
+    {
+     "id": "vatidal-khaman",
+     "name": "Vatidal khaman",
+     "aliases": [
+      "vatidal khaman",
+      "sada khaman",
+      "chana dal khaman",
+      "sev khamani",
+      "વાટીદાળ ખમણ",
+      "वाटीदाल खमण"
+     ],
+     "price": 95,
+     "unit": "gram",
+     "modifiers": [
+      "extra chutney",
+      "extra sev",
+      "spicy"
+     ],
+     "modifier_prices": {
+      "extra sev": 10
+     }
+    },
+    {
+     "id": "khandvi",
+     "name": "Khandvi",
+     "aliases": [
+      "khandvi",
+      "patudi",
+      "surali vadi",
+      "gujarati khandvi",
+      "ખાંડવી",
+      "खांडवी"
+     ],
+     "price": 110,
+     "unit": "gram",
+     "modifiers": [
+      "extra coconut",
+      "extra chutney"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "deshi-ghee-jalebi",
+     "name": "Desi ghee jalebi",
+     "aliases": [
+      "jalebi",
+      "ghee jalebi",
+      "garam jalebi",
+      "jilebi",
+      "જલેબી",
+      "जलेबी"
+     ],
+     "price": 150,
+     "unit": "gram",
+     "modifiers": [
+      "garam",
+      "crispy",
+      "less sweet"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "methi-gota",
+     "name": "Methi gota",
+     "aliases": [
+      "methi gota",
+      "gota",
+      "bhajiya",
+      "methi pakoda",
+      "મેથીના ગોટા",
+      "मेथी गोटा"
+     ],
+     "price": 90,
+     "unit": "gram",
+     "modifiers": [
+      "extra kadhi",
+      "fried mirchi",
+      "garam"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "patra",
+     "name": "Patra",
+     "aliases": [
+      "patra",
+      "aluvadi",
+      "patra roll",
+      "colocasia rolls",
+      "પાત્રા",
+      "पात्रा"
+     ],
+     "price": 100,
+     "unit": "gram",
+     "modifiers": [
+      "extra chutney",
+      "extra coconut",
+      "fried"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m13",
+   "shop_type": "kachori shop",
+   "region": "Jaipur, Rajasthan",
+   "primary_language": "hindi",
+   "items": [
+    {
+     "id": "pyaz-kachori",
+     "name": "Pyaz kachori",
+     "aliases": [
+      "pyaz kachori",
+      "pyaaz kachori",
+      "onion kachori",
+      "jaipuri kachori",
+      "प्याज कचौरी",
+      "प्याज़ कचौड़ी"
+     ],
+     "price": 45,
+     "unit": "piece",
+     "modifiers": [
+      "extra meethi chutney",
+      "extra hari chutney",
+      "kadhi",
+      "dahi"
+     ],
+     "modifier_prices": {
+      "kadhi": 10,
+      "dahi": 15
+     }
+    },
+    {
+     "id": "dal-kachori",
+     "name": "Dal kachori",
+     "aliases": [
+      "dal kachori",
+      "daal kachori",
+      "khasta kachori",
+      "sada kachori",
+      "दाल कचौरी",
+      "खस्ता कचौड़ी"
+     ],
+     "price": 30,
+     "unit": "piece",
+     "modifiers": [
+      "kadhi",
+      "extra chutney",
+      "dahi",
+      "garam"
+     ],
+     "modifier_prices": {
+      "kadhi": 10,
+      "dahi": 15
+     }
+    },
+    {
+     "id": "mawa-kachori",
+     "name": "Mawa kachori",
+     "aliases": [
+      "mawa kachori",
+      "meethi kachori",
+      "khoya kachori",
+      "sweet kachori",
+      "मावा कचौरी",
+      "मीठी कचौड़ी"
+     ],
+     "price": 60,
+     "unit": "piece",
+     "modifiers": [
+      "extra chashni",
+      "bina chashni",
+      "garam"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "mirchi-bada",
+     "name": "Mirchi bada",
+     "aliases": [
+      "mirchi bada",
+      "mirchi vada",
+      "jodhpuri mirchi bada",
+      "chilli vada",
+      "मिर्ची बड़ा",
+      "मिर्ची वड़ा"
+     ],
+     "price": 35,
+     "unit": "piece",
+     "modifiers": [
+      "extra chutney",
+      "kadhi",
+      "cut piece"
+     ],
+     "modifier_prices": {
+      "kadhi": 10
+     }
+    },
+    {
+     "id": "samosa",
+     "name": "Aloo samosa",
+     "aliases": [
+      "samosa",
+      "aloo samosa",
+      "samose",
+      "garam samosa",
+      "समोसा",
+      "आलू समोसा"
+     ],
+     "price": 25,
+     "unit": "piece",
+     "modifiers": [
+      "kadhi",
+      "extra meethi chutney",
+      "dahi"
+     ],
+     "modifier_prices": {
+      "kadhi": 10,
+      "dahi": 15
+     }
+    },
+    {
+     "id": "kadhi-kachori",
+     "name": "Kadhi kachori",
+     "aliases": [
+      "kadhi kachori",
+      "kari kachori",
+      "kachori kadhi",
+      "jaipur kadhi kachori",
+      "कढ़ी कचौरी",
+      "कचौरी कढ़ी"
+     ],
+     "price": 45,
+     "unit": "plate",
+     "modifiers": [
+      "extra kadhi",
+      "extra pyaz",
+      "teekha",
+      "extra sev"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "kulhad-lassi",
+     "name": "Kulhad lassi",
+     "aliases": [
+      "lassi",
+      "kulhad lassi",
+      "meethi lassi",
+      "malai lassi",
+      "कुल्हड़ लस्सी",
+      "लस्सी"
+     ],
+     "price": 60,
+     "unit": "cup",
+     "modifiers": [
+      "extra malai",
+      "less sugar",
+      "no ice"
+     ],
+     "modifier_prices": {
+      "extra malai": 15
+     }
+    },
+    {
+     "id": "kesar-jalebi",
+     "name": "Kesar jalebi",
+     "aliases": [
+      "jalebi",
+      "kesar jalebi",
+      "garam jalebi",
+      "ghee jalebi",
+      "केसर जलेबी",
+      "जलेबी"
+     ],
+     "price": 60,
+     "unit": "plate",
+     "modifiers": [
+      "rabri",
+      "garam",
+      "crispy"
+     ],
+     "modifier_prices": {
+      "rabri": 40
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m14",
+   "shop_type": "roll counter",
+   "region": "Kolkata, West Bengal",
+   "primary_language": "bengali",
+   "items": [
+    {
+     "id": "egg-roll",
+     "name": "Egg roll",
+     "aliases": [
+      "egg roll",
+      "dim roll",
+      "single egg roll",
+      "kathi egg roll",
+      "এগ রোল",
+      "एग रोल"
+     ],
+     "price": 50,
+     "unit": "piece",
+     "modifiers": [
+      "double egg",
+      "no onion",
+      "extra sauce",
+      "less spicy",
+      "extra lemon"
+     ],
+     "modifier_prices": {
+      "double egg": 15
+     }
+    },
+    {
+     "id": "double-egg-roll",
+     "name": "Double egg roll",
+     "aliases": [
+      "double egg roll",
+      "double dim roll",
+      "2 egg roll",
+      "dabal egg roll",
+      "ডাবল এগ রোল",
+      "डबल एग रोल"
+     ],
+     "price": 65,
+     "unit": "piece",
+     "modifiers": [
+      "no onion",
+      "extra sauce",
+      "extra green chilli",
+      "cheese"
+     ],
+     "modifier_prices": {
+      "cheese": 20
+     }
+    },
+    {
+     "id": "chicken-roll",
+     "name": "Chicken roll",
+     "aliases": [
+      "chicken roll",
+      "chiken roll",
+      "kathi chicken roll",
+      "murgir roll",
+      "চিকেন রোল",
+      "चिकन रोल"
+     ],
+     "price": 80,
+     "unit": "piece",
+     "modifiers": [
+      "extra chicken",
+      "no onion",
+      "extra mayo",
+      "spicy"
+     ],
+     "modifier_prices": {
+      "extra chicken": 30,
+      "extra mayo": 10
+     }
+    },
+    {
+     "id": "egg-chicken-roll",
+     "name": "Egg chicken roll",
+     "aliases": [
+      "egg chicken roll",
+      "dim chicken roll",
+      "chicken egg roll",
+      "double egg chicken roll",
+      "এগ চিকেন রোল",
+      "एग चिकन रोल"
+     ],
+     "price": 95,
+     "unit": "piece",
+     "modifiers": [
+      "double egg",
+      "extra chicken",
+      "no onion",
+      "cheese",
+      "spicy"
+     ],
+     "modifier_prices": {
+      "double egg": 15,
+      "extra chicken": 30,
+      "cheese": 20
+     }
+    },
+    {
+     "id": "paneer-roll",
+     "name": "Paneer roll",
+     "aliases": [
+      "paneer roll",
+      "panir roll",
+      "veg paneer roll",
+      "chilli paneer roll",
+      "পনির রোল",
+      "पनीर रोल"
+     ],
+     "price": 75,
+     "unit": "piece",
+     "modifiers": [
+      "cheese",
+      "no onion",
+      "extra mayo",
+      "less spicy"
+     ],
+     "modifier_prices": {
+      "cheese": 20,
+      "extra mayo": 10
+     }
+    },
+    {
+     "id": "mutton-roll",
+     "name": "Mutton roll",
+     "aliases": [
+      "mutton roll",
+      "maton roll",
+      "kasha mutton roll",
+      "mangsho roll",
+      "মাটন রোল",
+      "मटन रोल"
+     ],
+     "price": 120,
+     "unit": "piece",
+     "modifiers": [
+      "egg",
+      "no onion",
+      "extra lemon",
+      "spicy"
+     ],
+     "modifier_prices": {
+      "egg": 15
+     }
+    },
+    {
+     "id": "veg-chowmein",
+     "name": "Veg chowmein",
+     "aliases": [
+      "chowmein",
+      "veg chow",
+      "chaumin",
+      "noodles",
+      "চাওমিন",
+      "चाउमीन"
+     ],
+     "price": 60,
+     "unit": "plate",
+     "modifiers": [
+      "extra sauce",
+      "less oil",
+      "spicy",
+      "egg"
+     ],
+     "modifier_prices": {
+      "egg": 15
+     }
+    },
+    {
+     "id": "chicken-mughlai-paratha",
+     "name": "Mughlai paratha",
+     "aliases": [
+      "mughlai paratha",
+      "moglai",
+      "mughlai",
+      "dim mughlai",
+      "মোগলাই পরোটা",
+      "मुगलई पराठा"
+     ],
+     "price": 110,
+     "unit": "plate",
+     "modifiers": [
+      "extra aloo dum",
+      "chicken",
+      "spicy"
+     ],
+     "modifier_prices": {
+      "chicken": 35
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m15",
+   "shop_type": "sweet shop",
+   "region": "Kolkata, West Bengal",
+   "primary_language": "bengali",
+   "items": [
+    {
+     "id": "roshogolla",
+     "name": "Roshogolla",
+     "aliases": [
+      "roshogolla",
+      "rasgulla",
+      "sada roshogolla",
+      "sponge rasgulla",
+      "রসগোল্লা",
+      "रसगुल्ला"
+     ],
+     "price": 320,
+     "unit": "kg",
+     "modifiers": [
+      "garam",
+      "extra syrup",
+      "less syrup"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "nolen-gur-roshogolla",
+     "name": "Nolen gur roshogolla",
+     "aliases": [
+      "gur roshogolla",
+      "nolen gur rasgulla",
+      "jaggery rasgulla",
+      "gurer roshogolla",
+      "নলেন গুড়ের রসগোল্লা",
+      "गुड़ रसगुल्ला"
+     ],
+     "price": 380,
+     "unit": "kg",
+     "modifiers": [
+      "garam",
+      "extra syrup"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "mishti-doi",
+     "name": "Mishti doi",
+     "aliases": [
+      "mishti doi",
+      "misti doi",
+      "sweet curd",
+      "lal doi",
+      "মিষ্টি দই",
+      "मिष्टी दोई"
+     ],
+     "price": 280,
+     "unit": "kg",
+     "modifiers": [
+      "matka pack",
+      "chilled"
+     ],
+     "modifier_prices": {
+      "matka pack": 20
+     }
+    },
+    {
+     "id": "jolbhora-sandesh",
+     "name": "Jolbhora sandesh",
+     "aliases": [
+      "jolbhora",
+      "sandesh",
+      "shondesh",
+      "jolbhora shondesh",
+      "জলভরা সন্দেশ",
+      "संदेश"
+     ],
+     "price": 560,
+     "unit": "kg",
+     "modifiers": [
+      "nolen gur",
+      "gift box"
+     ],
+     "modifier_prices": {
+      "gift box": 30
+     }
+    },
+    {
+     "id": "kacha-golla",
+     "name": "Kacha golla",
+     "aliases": [
+      "kacha golla",
+      "kancha golla",
+      "pranhara",
+      "soft sandesh",
+      "কাঁচাগোল্লা",
+      "कांचा गोल्ला"
+     ],
+     "price": 520,
+     "unit": "kg",
+     "modifiers": [
+      "fresh",
+      "gift box"
+     ],
+     "modifier_prices": {
+      "gift box": 30
+     }
+    },
+    {
+     "id": "langcha",
+     "name": "Langcha",
+     "aliases": [
+      "langcha",
+      "lyangcha",
+      "shaktigarh langcha",
+      "long gulab jamun",
+      "ল্যাংচা",
+      "लैंगचा"
+     ],
+     "price": 360,
+     "unit": "kg",
+     "modifiers": [
+      "garam",
+      "extra syrup"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "pantua",
+     "name": "Pantua",
+     "aliases": [
+      "pantua",
+      "kala jamun",
+      "gulab jamun",
+      "bengali pantua",
+      "পান্তুয়া",
+      "पंतुआ"
+     ],
+     "price": 340,
+     "unit": "kg",
+     "modifiers": [
+      "garam",
+      "less syrup"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "chomchom",
+     "name": "Malai chomchom",
+     "aliases": [
+      "chomchom",
+      "chamcham",
+      "malai chamcham",
+      "chumchum",
+      "চমচম",
+      "चमचम"
+     ],
+     "price": 440,
+     "unit": "kg",
+     "modifiers": [
+      "extra mawa",
+      "gift box"
+     ],
+     "modifier_prices": {
+      "gift box": 30
+     }
+    },
+    {
+     "id": "mihidana",
+     "name": "Mihidana",
+     "aliases": [
+      "mihidana",
+      "bardhaman mihidana",
+      "fine boondi",
+      "mehedana",
+      "মিহিদানা",
+      "मिहिदाना"
+     ],
+     "price": 400,
+     "unit": "kg",
+     "modifiers": [
+      "fresh",
+      "gift box"
+     ],
+     "modifier_prices": {
+      "gift box": 30
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m16",
+   "shop_type": "street food stall (gupchup, dahibara aloo dum)",
+   "region": "Bhubaneswar, Odisha",
+   "primary_language": "odia",
+   "items": [
+    {
+     "id": "gupchup",
+     "name": "Gupchup",
+     "aliases": [
+      "gupchup",
+      "gup chup",
+      "pani puri",
+      "phuchka",
+      "ଗୁପଚୁପ",
+      "ଗୁପଚୁପ୍"
+     ],
+     "price": 20,
+     "unit": "plate",
+     "modifiers": [
+      "extra raga",
+      "khatta pani",
+      "meetha pani",
+      "sukha puri",
+      "bina pyaz"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "dahi-gupchup",
+     "name": "Dahi gupchup",
+     "aliases": [
+      "dahi gupchup",
+      "dahi puri",
+      "dahi phuchka",
+      "sweet gupchup",
+      "ଦହି ଗୁପଚୁପ",
+      "ଦହି ଗୁପଚୁପ୍"
+     ],
+     "price": 40,
+     "unit": "plate",
+     "modifiers": [
+      "extra dahi",
+      "extra sev",
+      "meetha",
+      "bina pyaz"
+     ],
+     "modifier_prices": {
+      "extra dahi": 10
+     }
+    },
+    {
+     "id": "dahibara-aloo-dum",
+     "name": "Dahibara aloo dum",
+     "aliases": [
+      "dahibara",
+      "dahibara aloo dum",
+      "dahi bara",
+      "cuttack dahibara",
+      "ଦହିବରା ଆଳୁଦମ",
+      "ଦହିବରା"
+     ],
+     "price": 50,
+     "unit": "plate",
+     "modifiers": [
+      "extra aloo dum",
+      "extra ghuguni",
+      "extra dahi pani",
+      "extra sev",
+      "bina pyaz"
+     ],
+     "modifier_prices": {
+      "extra aloo dum": 10
+     }
+    },
+    {
+     "id": "half-dahibara",
+     "name": "Half dahibara aloo dum",
+     "aliases": [
+      "half dahibara",
+      "small dahibara",
+      "chota dahibara",
+      "half plate dahibara",
+      "ହାଫ୍ ଦହିବରା",
+      "ଅଧା ଦହିବରା"
+     ],
+     "price": 30,
+     "unit": "plate",
+     "modifiers": [
+      "extra dahi pani",
+      "extra sev",
+      "spicy",
+      "bina pyaz"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "bara-ghuguni",
+     "name": "Bara ghuguni",
+     "aliases": [
+      "bara ghuguni",
+      "bara",
+      "vada ghuguni",
+      "odia bara",
+      "ବରା ଘୁଗୁନି",
+      "ବରା"
+     ],
+     "price": 30,
+     "unit": "plate",
+     "modifiers": [
+      "extra ghuguni",
+      "extra chutney",
+      "garam"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "aloo-chop",
+     "name": "Aloo chop",
+     "aliases": [
+      "aloo chop",
+      "alu chop",
+      "potato chop",
+      "chop",
+      "ଆଳୁ ଚପ୍",
+      "ଆଳୁଚପ"
+     ],
+     "price": 15,
+     "unit": "piece",
+     "modifiers": [
+      "ghuguni",
+      "extra mirchi",
+      "garam"
+     ],
+     "modifier_prices": {
+      "ghuguni": 10
+     }
+    },
+    {
+     "id": "papdi-chaat",
+     "name": "Papdi chaat",
+     "aliases": [
+      "papdi chaat",
+      "chaat",
+      "dahi papdi",
+      "gupchup chaat",
+      "ପାପଡ଼ି ଚାଟ୍",
+      "ଚାଟ୍"
+     ],
+     "price": 45,
+     "unit": "plate",
+     "modifiers": [
+      "extra dahi",
+      "extra sev",
+      "spicy",
+      "bina pyaz"
+     ],
+     "modifier_prices": {
+      "extra dahi": 10
+     }
+    },
+    {
+     "id": "ghuguni-mudhi",
+     "name": "Ghuguni mudhi",
+     "aliases": [
+      "ghuguni mudhi",
+      "mudhi ghuguni",
+      "muri ghuguni",
+      "jhal mudhi",
+      "ଘୁଗୁନି ମୁଢ଼ି",
+      "ମୁଢ଼ି ଘୁଗୁନି"
+     ],
+     "price": 30,
+     "unit": "plate",
+     "modifiers": [
+      "extra sev",
+      "extra mustard oil",
+      "extra mirchi",
+      "bina pyaz"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m17",
+   "shop_type": "tea stall",
+   "region": "Guwahati, Assam",
+   "primary_language": "assamese",
+   "items": [
+    {
+     "id": "ronga-sah",
+     "name": "Ronga sah",
+     "aliases": [
+      "ronga sah",
+      "lal cha",
+      "black tea",
+      "lal sah",
+      "ৰঙা চাহ",
+      "लाल चाय"
+     ],
+     "price": 10,
+     "unit": "cup",
+     "modifiers": [
+      "kam seni",
+      "bina seni",
+      "nemu",
+      "ada"
+     ],
+     "modifier_prices": {
+      "nemu": 5
+     }
+    },
+    {
+     "id": "gakhir-sah",
+     "name": "Gakhir sah",
+     "aliases": [
+      "gakhir sah",
+      "dudh cha",
+      "milk tea",
+      "sah",
+      "গাখীৰ চাহ",
+      "दूध चाय"
+     ],
+     "price": 15,
+     "unit": "cup",
+     "modifiers": [
+      "kam seni",
+      "bina seni",
+      "kada",
+      "ada"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "malai-sah",
+     "name": "Malai sah",
+     "aliases": [
+      "malai sah",
+      "malai chai",
+      "special tea",
+      "thick milk tea",
+      "মালাই চাহ",
+      "मलाई चाय"
+     ],
+     "price": 25,
+     "unit": "cup",
+     "modifiers": [
+      "kam seni",
+      "extra malai"
+     ],
+     "modifier_prices": {
+      "extra malai": 10
+     }
+    },
+    {
+     "id": "singara",
+     "name": "Singara",
+     "aliases": [
+      "singara",
+      "singora",
+      "samosa",
+      "aloo singara",
+      "চিঙৰা",
+      "समोसा"
+     ],
+     "price": 15,
+     "unit": "piece",
+     "modifiers": [
+      "ghuguni",
+      "extra chutney",
+      "garam"
+     ],
+     "modifier_prices": {
+      "ghuguni": 10
+     }
+    },
+    {
+     "id": "luchi-ghuguni",
+     "name": "Luchi ghuguni",
+     "aliases": [
+      "luchi ghuguni",
+      "puri sabji",
+      "luchi",
+      "luchi tarkari",
+      "লুচি ঘুগুনি",
+      "पूरी सब्जी"
+     ],
+     "price": 40,
+     "unit": "plate",
+     "modifiers": [
+      "extra luchi",
+      "extra ghuguni",
+      "extra onion"
+     ],
+     "modifier_prices": {
+      "extra luchi": 10
+     }
+    },
+    {
+     "id": "roti-ghuguni",
+     "name": "Roti ghuguni",
+     "aliases": [
+      "roti ghuguni",
+      "ruti ghuguni",
+      "roti sabji",
+      "ruti tarkari",
+      "ৰুটি ঘুগুনি",
+      "रोटी घुगुनी"
+     ],
+     "price": 35,
+     "unit": "plate",
+     "modifiers": [
+      "extra roti",
+      "extra ghuguni",
+      "extra mirchi"
+     ],
+     "modifier_prices": {
+      "extra roti": 10
+     }
+    },
+    {
+     "id": "pitha",
+     "name": "Til pitha",
+     "aliases": [
+      "til pitha",
+      "pitha",
+      "assamese pitha",
+      "rice cake",
+      "তিল পিঠা",
+      "तिल पीठा"
+     ],
+     "price": 20,
+     "unit": "piece",
+     "modifiers": [
+      "fresh"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "boiled-egg",
+     "name": "Boiled egg",
+     "aliases": [
+      "boiled egg",
+      "dim",
+      "koni",
+      "sidhho dim",
+      "সিজোৱা কণী",
+      "उबला अंडा"
+     ],
+     "price": 15,
+     "unit": "piece",
+     "modifiers": [
+      "black salt",
+      "pepper",
+      "cut piece"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "cream-roll",
+     "name": "Cream roll",
+     "aliases": [
+      "cream roll",
+      "krim roll",
+      "bakery roll",
+      "sweet roll",
+      "ক্ৰীম ৰোল",
+      "क्रीम रोल"
+     ],
+     "price": 15,
+     "unit": "piece",
+     "modifiers": [
+      "fresh"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m18",
+   "shop_type": "kirana store (sold by weight)",
+   "region": "Indore, Madhya Pradesh",
+   "primary_language": "hindi",
+   "items": [
+    {
+     "id": "chini",
+     "name": "Chini (Sugar)",
+     "aliases": [
+      "chini",
+      "cheeni",
+      "shakkar",
+      "sugar",
+      "चीनी",
+      "शक्कर"
+     ],
+     "price": 46,
+     "unit": "kg",
+     "modifiers": [
+      "mota dana",
+      "barik dana",
+      "loose pack"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "toor-dal",
+     "name": "Toor dal",
+     "aliases": [
+      "toor dal",
+      "tuvar dal",
+      "arhar dal",
+      "arhar",
+      "तूर दाल",
+      "अरहर दाल"
+     ],
+     "price": 155,
+     "unit": "kg",
+     "modifiers": [
+      "unpolished",
+      "desi",
+      "oily"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "moong-dal",
+     "name": "Moong dal",
+     "aliases": [
+      "moong dal",
+      "mung dal",
+      "dhuli moong",
+      "peeli moong",
+      "मूंग दाल",
+      "धुली मूंग"
+     ],
+     "price": 125,
+     "unit": "kg",
+     "modifiers": [
+      "dhuli",
+      "chilka"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "indori-poha",
+     "name": "Indori poha",
+     "aliases": [
+      "poha",
+      "indori poha",
+      "chivda",
+      "mota poha",
+      "पोहा",
+      "इंदौरी पोहा"
+     ],
+     "price": 56,
+     "unit": "kg",
+     "modifiers": [
+      "mota",
+      "patla"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "sharbati-atta",
+     "name": "Sharbati gehu atta",
+     "aliases": [
+      "atta",
+      "gehu atta",
+      "sharbati atta",
+      "chakki atta",
+      "आटा",
+      "शरबती आटा"
+     ],
+     "price": 42,
+     "unit": "kg",
+     "modifiers": [
+      "fresh chakki",
+      "mota pisa"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "besan",
+     "name": "Chana besan",
+     "aliases": [
+      "besan",
+      "gram flour",
+      "chana besan",
+      "mota besan",
+      "बेसन",
+      "चना बेसन"
+     ],
+     "price": 95,
+     "unit": "kg",
+     "modifiers": [
+      "barik",
+      "mota"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "ratlami-sev",
+     "name": "Ratlami sev",
+     "aliases": [
+      "ratlami sev",
+      "sev",
+      "laung sev",
+      "indori sev",
+      "रतलामी सेव",
+      "सेव"
+     ],
+     "price": 260,
+     "unit": "kg",
+     "modifiers": [
+      "teekha",
+      "kam teekha",
+      "fresh"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "ujjaini-sev",
+     "name": "Ujjaini sev",
+     "aliases": [
+      "ujjaini sev",
+      "sada sev",
+      "plain sev",
+      "moti sev",
+      "उज्जैनी सेव",
+      "सादा सेव"
+     ],
+     "price": 250,
+     "unit": "kg",
+     "modifiers": [
+      "barik",
+      "moti",
+      "fresh"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "sabudana",
+     "name": "Sabudana",
+     "aliases": [
+      "sabudana",
+      "sago",
+      "mota sabudana",
+      "khichdi sabudana",
+      "साबूदाना",
+      "मोटा साबूदाना"
+     ],
+     "price": 88,
+     "unit": "kg",
+     "modifiers": [
+      "mota",
+      "barik"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "jeeravan-masala",
+     "name": "Jeeravan masala",
+     "aliases": [
+      "jeeravan",
+      "jiravan",
+      "poha masala",
+      "indori masala",
+      "जीरावन",
+      "जीरावन मसाला"
+     ],
+     "price": 45,
+     "unit": "gram",
+     "modifiers": [
+      "teekha",
+      "mild"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m19",
+   "shop_type": "kirana store (sold by weight)",
+   "region": "Coimbatore, Tamil Nadu",
+   "primary_language": "tamil",
+   "items": [
+    {
+     "id": "ponni-rice",
+     "name": "Ponni boiled rice",
+     "aliases": [
+      "ponni rice",
+      "ponni arisi",
+      "puzhungal arisi",
+      "boiled rice",
+      "பொன்னி அரிசி",
+      "புழுங்கல் அரிசி"
+     ],
+     "price": 62,
+     "unit": "kg",
+     "modifiers": [
+      "old rice",
+      "new rice"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "idli-rice",
+     "name": "Idli rice",
+     "aliases": [
+      "idli rice",
+      "idly arisi",
+      "idli arisi",
+      "kuruvai arisi",
+      "இட்லி அரிசி",
+      "அரிசி"
+     ],
+     "price": 52,
+     "unit": "kg",
+     "modifiers": [
+      "fresh stock"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "toor-dal",
+     "name": "Thuvaram paruppu",
+     "aliases": [
+      "thuvaram paruppu",
+      "toor dal",
+      "sambar paruppu",
+      "paruppu",
+      "துவரம் பருப்பு",
+      "பருப்பு"
+     ],
+     "price": 160,
+     "unit": "kg",
+     "modifiers": [
+      "unpolished",
+      "first quality"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "urad-dal",
+     "name": "Ulundhu paruppu",
+     "aliases": [
+      "ulundhu",
+      "urad dal",
+      "ulutham paruppu",
+      "urad",
+      "உளுத்தம் பருப்பு",
+      "உளுந்து"
+     ],
+     "price": 145,
+     "unit": "kg",
+     "modifiers": [
+      "whole",
+      "split"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "nattu-sakkarai",
+     "name": "Nattu sakkarai",
+     "aliases": [
+      "nattu sakkarai",
+      "jaggery powder",
+      "brown sugar",
+      "karumbu sakkarai",
+      "நாட்டு சர்க்கரை",
+      "சர்க்கரை"
+     ],
+     "price": 85,
+     "unit": "kg",
+     "modifiers": [
+      "organic",
+      "chemical free"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "white-sugar",
+     "name": "White sugar",
+     "aliases": [
+      "sakkarai",
+      "sugar",
+      "jeeni",
+      "vellai sakkarai",
+      "சீனி",
+      "வெள்ளை சர்க்கரை"
+     ],
+     "price": 46,
+     "unit": "kg",
+     "modifiers": [
+      "fine",
+      "coarse"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "tamarind",
+     "name": "Puli (Tamarind)",
+     "aliases": [
+      "puli",
+      "tamarind",
+      "pazhaya puli",
+      "seedless puli",
+      "புளி",
+      "பழைய புளி"
+     ],
+     "price": 160,
+     "unit": "kg",
+     "modifiers": [
+      "seedless",
+      "old stock"
+     ],
+     "modifier_prices": {
+      "seedless": 20
+     }
+    },
+    {
+     "id": "filter-coffee-powder",
+     "name": "Filter coffee powder",
+     "aliases": [
+      "coffee powder",
+      "kaapi thool",
+      "filter coffee",
+      "chicory blend",
+      "காபி தூள்",
+      "பில்டர் காபி தூள்"
+     ],
+     "price": 140,
+     "unit": "gram",
+     "modifiers": [
+      "80-20 blend",
+      "pure coffee",
+      "strong roast"
+     ],
+     "modifier_prices": {
+      "pure coffee": 30
+     }
+    },
+    {
+     "id": "dry-red-chilli",
+     "name": "Guntur red chilli",
+     "aliases": [
+      "milagai",
+      "varamilagai",
+      "red chilli",
+      "dry chilli",
+      "வரமிளகாய்",
+      "மிளகாய்"
+     ],
+     "price": 240,
+     "unit": "kg",
+     "modifiers": [
+      "long",
+      "round gundu"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m20",
+   "shop_type": "juice and lassi bar",
+   "region": "Chandigarh, Chandigarh",
+   "primary_language": "punjabi",
+   "items": [
+    {
+     "id": "sweet-lassi",
+     "name": "Sweet lassi",
+     "aliases": [
+      "sweet lassi",
+      "meethi lassi",
+      "lassi",
+      "punjabi lassi",
+      "ਮਿੱਠੀ ਲੱਸੀ",
+      "मीठी लस्सी"
+     ],
+     "price": 50,
+     "unit": "cup",
+     "modifiers": [
+      "extra malai",
+      "less ice",
+      "no ice",
+      "cheeni kam"
+     ],
+     "modifier_prices": {
+      "extra malai": 15
+     }
+    },
+    {
+     "id": "mango-lassi",
+     "name": "Mango lassi",
+     "aliases": [
+      "mango lassi",
+      "aam lassi",
+      "amb lassi",
+      "mango curd shake",
+      "ਮੈਂਗੋ ਲੱਸੀ",
+      "मैंगो लस्सी"
+     ],
+     "price": 70,
+     "unit": "cup",
+     "modifiers": [
+      "extra malai",
+      "less ice",
+      "dry fruits"
+     ],
+     "modifier_prices": {
+      "extra malai": 15,
+      "dry fruits": 20
+     }
+    },
+    {
+     "id": "salted-lassi",
+     "name": "Namkeen lassi",
+     "aliases": [
+      "namkeen lassi",
+      "salted lassi",
+      "jeera lassi",
+      "chaas",
+      "ਨਮਕੀਨ ਲੱਸੀ",
+      "नमकीन लस्सी"
+     ],
+     "price": 45,
+     "unit": "cup",
+     "modifiers": [
+      "extra jeera",
+      "pudina",
+      "no ice"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "mosambi-juice",
+     "name": "Mosambi juice",
+     "aliases": [
+      "mosambi",
+      "mosambi juice",
+      "mausambi",
+      "sweet lime juice",
+      "ਮੌਸੰਮੀ ਜੂਸ",
+      "मौसंबी जूस"
+     ],
+     "price": 60,
+     "unit": "cup",
+     "modifiers": [
+      "no ice",
+      "kala namak",
+      "no sugar",
+      "chilled"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "mix-fruit-juice",
+     "name": "Mix fruit juice",
+     "aliases": [
+      "mix juice",
+      "mix fruit",
+      "mixed fruit juice",
+      "fruit juice",
+      "ਮਿਕਸ ਜੂਸ",
+      "मिक्स जूस"
+     ],
+     "price": 70,
+     "unit": "cup",
+     "modifiers": [
+      "no ice",
+      "kala namak",
+      "no sugar"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "anar-juice",
+     "name": "Anar juice",
+     "aliases": [
+      "anar juice",
+      "pomegranate juice",
+      "anaar",
+      "fresh anar",
+      "ਅਨਾਰ ਜੂਸ",
+      "अनार जूस"
+     ],
+     "price": 100,
+     "unit": "cup",
+     "modifiers": [
+      "no ice",
+      "kala namak",
+      "pure"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "mango-shake",
+     "name": "Mango shake",
+     "aliases": [
+      "mango shake",
+      "aam shake",
+      "milk mango shake",
+      "mango",
+      "ਮੈਂਗੋ ਸ਼ੇਕ",
+      "मैंगो शेक"
+     ],
+     "price": 70,
+     "unit": "cup",
+     "modifiers": [
+      "ice cream",
+      "dry fruits",
+      "less sugar",
+      "no ice"
+     ],
+     "modifier_prices": {
+      "ice cream": 20,
+      "dry fruits": 20
+     }
+    },
+    {
+     "id": "banana-shake",
+     "name": "Banana shake",
+     "aliases": [
+      "banana shake",
+      "kela shake",
+      "kele ka shake",
+      "gym shake",
+      "ਬਨਾਨਾ ਸ਼ੇਕ",
+      "बनाना शेक"
+     ],
+     "price": 50,
+     "unit": "cup",
+     "modifiers": [
+      "dry fruits",
+      "peanut butter",
+      "no sugar",
+      "ice cream"
+     ],
+     "modifier_prices": {
+      "dry fruits": 20,
+      "peanut butter": 20,
+      "ice cream": 20
+     }
+    },
+    {
+     "id": "ganne-ka-ras",
+     "name": "Ganne ka ras",
+     "aliases": [
+      "ganne ka ras",
+      "ganna juice",
+      "sugarcane juice",
+      "rohu",
+      "ਗੰਨੇ ਦਾ ਰਸ",
+      "गन्ने का रस"
+     ],
+     "price": 30,
+     "unit": "cup",
+     "modifiers": [
+      "extra nimbu",
+      "adrak",
+      "pudina",
+      "no ice"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m21",
+   "shop_type": "college canteen",
+   "region": "Pune, Maharashtra",
+   "primary_language": "marathi",
+   "items": [
+    {
+     "id": "plain-maggi",
+     "name": "Plain Maggi",
+     "aliases": [
+      "maggi",
+      "plain maggi",
+      "masala maggi",
+      "maggie",
+      "मॅगी",
+      "मैगी"
+     ],
+     "price": 35,
+     "unit": "plate",
+     "modifiers": [
+      "soupy",
+      "dry",
+      "extra masala",
+      "spicy",
+      "butter"
+     ],
+     "modifier_prices": {
+      "butter": 10
+     }
+    },
+    {
+     "id": "cheese-maggi",
+     "name": "Cheese Maggi",
+     "aliases": [
+      "cheese maggi",
+      "chiz maggi",
+      "cheesy maggi",
+      "cheese maggie",
+      "चीझ मॅगी",
+      "चीज मैगी"
+     ],
+     "price": 55,
+     "unit": "plate",
+     "modifiers": [
+      "extra cheese",
+      "soupy",
+      "spicy",
+      "veg"
+     ],
+     "modifier_prices": {
+      "extra cheese": 15,
+      "veg": 10
+     }
+    },
+    {
+     "id": "misal-pav",
+     "name": "Misal pav",
+     "aliases": [
+      "misal pav",
+      "misal",
+      "puneri misal",
+      "usal pav",
+      "मिसळ पाव",
+      "मिसल पाव"
+     ],
+     "price": 65,
+     "unit": "plate",
+     "modifiers": [
+      "extra pav",
+      "extra tarri",
+      "extra farsan",
+      "dahi",
+      "less spicy"
+     ],
+     "modifier_prices": {
+      "extra pav": 10,
+      "dahi": 15
+     }
+    },
+    {
+     "id": "kanda-poha",
+     "name": "Kanda poha",
+     "aliases": [
+      "poha",
+      "kanda pohe",
+      "pohe",
+      "kanda poha",
+      "कांदा पोहे",
+      "पोहा"
+     ],
+     "price": 30,
+     "unit": "plate",
+     "modifiers": [
+      "extra sev",
+      "tarri",
+      "extra nimbu",
+      "bina kanda"
+     ],
+     "modifier_prices": {
+      "tarri": 10
+     }
+    },
+    {
+     "id": "veg-sandwich",
+     "name": "Veg sandwich",
+     "aliases": [
+      "veg sandwich",
+      "sandwich",
+      "plain sandwich",
+      "bread sandwich",
+      "व्हेज सँडविच",
+      "वेज सैंडविच"
+     ],
+     "price": 40,
+     "unit": "piece",
+     "modifiers": [
+      "cheese",
+      "grilled",
+      "extra chutney",
+      "less spicy"
+     ],
+     "modifier_prices": {
+      "cheese": 15,
+      "grilled": 10
+     }
+    },
+    {
+     "id": "veg-cheese-grill-sandwich",
+     "name": "Veg cheese grill sandwich",
+     "aliases": [
+      "cheese grill",
+      "grill sandwich",
+      "veg cheese grill",
+      "grilled sandwich",
+      "चीझ ग्रिल सँडविच",
+      "ग्रिल सैंडविच"
+     ],
+     "price": 65,
+     "unit": "piece",
+     "modifiers": [
+      "extra cheese",
+      "mayo",
+      "spicy"
+     ],
+     "modifier_prices": {
+      "extra cheese": 15,
+      "mayo": 10
+     }
+    },
+    {
+     "id": "cold-coffee",
+     "name": "Cold coffee",
+     "aliases": [
+      "cold coffee",
+      "iced coffee",
+      "thanda coffee",
+      "coffee shake",
+      "कोल्ड कॉफी",
+      "ठंडी कॉफी"
+     ],
+     "price": 45,
+     "unit": "cup",
+     "modifiers": [
+      "crush",
+      "ice cream",
+      "less sugar",
+      "strong"
+     ],
+     "modifier_prices": {
+      "ice cream": 15
+     }
+    },
+    {
+     "id": "canteen-chai",
+     "name": "Canteen chai",
+     "aliases": [
+      "chai",
+      "chaha",
+      "tea",
+      "cutting chai",
+      "चहा",
+      "चाय"
+     ],
+     "price": 15,
+     "unit": "cup",
+     "modifiers": [
+      "kam shakkar",
+      "bina shakkar",
+      "kadak"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "sabudana-khichdi",
+     "name": "Sabudana khichdi",
+     "aliases": [
+      "sabudana khichdi",
+      "khichdi",
+      "upvas khichdi",
+      "sabudana",
+      "साबुदाणा खिचडी",
+      "साबूदाना खिचड़ी"
+     ],
+     "price": 45,
+     "unit": "plate",
+     "modifiers": [
+      "dahi",
+      "extra peanuts",
+      "spicy"
+     ],
+     "modifier_prices": {
+      "dahi": 10
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m22",
+   "shop_type": "bakery",
+   "region": "Bengaluru, Karnataka",
+   "primary_language": "kannada",
+   "items": [
+    {
+     "id": "veg-puff",
+     "name": "Veg puff",
+     "aliases": [
+      "veg puff",
+      "puff",
+      "puffs",
+      "bakery puff",
+      "ವೆಜ್ ಪಫ್",
+      "वेज पफ"
+     ],
+     "price": 25,
+     "unit": "piece",
+     "modifiers": [
+      "hot",
+      "extra sauce"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "egg-puff",
+     "name": "Egg puff",
+     "aliases": [
+      "egg puff",
+      "motte puff",
+      "egg puffs",
+      "anda puff",
+      "ಎಗ್ ಪಫ್",
+      "एग पफ"
+     ],
+     "price": 30,
+     "unit": "piece",
+     "modifiers": [
+      "hot",
+      "extra sauce"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "paneer-puff",
+     "name": "Paneer puff",
+     "aliases": [
+      "paneer puff",
+      "panir puff",
+      "paneer puffs",
+      "special puff",
+      "ಪನೀರ್ ಪಫ್",
+      "पनीर पफ"
+     ],
+     "price": 35,
+     "unit": "piece",
+     "modifiers": [
+      "hot",
+      "extra sauce"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "dil-pasand",
+     "name": "Dil pasand",
+     "aliases": [
+      "dil pasand",
+      "dilpasand",
+      "dil kush",
+      "coconut bun",
+      "ದಿಲ್ ಪಸಂದ್",
+      "दिल पसंद"
+     ],
+     "price": 25,
+     "unit": "piece",
+     "modifiers": [
+      "fresh",
+      "half piece"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "honey-cake",
+     "name": "Honey cake",
+     "aliases": [
+      "honey cake",
+      "iyengar honey cake",
+      "jam cake",
+      "cake piece",
+      "ಹನಿ ಕೇಕ್",
+      "हनी केक"
+     ],
+     "price": 25,
+     "unit": "piece",
+     "modifiers": [
+      "fresh",
+      "eggless"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "rava-cake",
+     "name": "Rava cake",
+     "aliases": [
+      "rava cake",
+      "suji cake",
+      "iyengar rava cake",
+      "plain cake",
+      "ರವಾ ಕೇಕ್",
+      "रवा केक"
+     ],
+     "price": 25,
+     "unit": "piece",
+     "modifiers": [
+      "fresh"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "khara-biscuit",
+     "name": "Khara biscuit",
+     "aliases": [
+      "khara biscuit",
+      "kara biscuit",
+      "masala biscuit",
+      "spicy biscuit",
+      "ಖಾರಾ ಬಿಸ್ಕೆಟ್",
+      "खारा बिस्कुट"
+     ],
+     "price": 80,
+     "unit": "packet",
+     "modifiers": [
+      "fresh",
+      "spicy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "congress-bun",
+     "name": "Congress bun",
+     "aliases": [
+      "congress bun",
+      "nippat bun",
+      "masala bun",
+      "peanut bun",
+      "ಕಾಂಗ್ರೆಸ್ ಬನ್",
+      "कांग्रेस बन"
+     ],
+     "price": 30,
+     "unit": "piece",
+     "modifiers": [
+      "extra butter",
+      "spicy"
+     ],
+     "modifier_prices": {
+      "extra butter": 10
+     }
+    },
+    {
+     "id": "bread-toast",
+     "name": "Sweet bread loaf",
+     "aliases": [
+      "bread",
+      "sweet bread",
+      "milk bread",
+      "bakery bread",
+      "ಬ್ರೆಡ್",
+      "ब्रेड"
+     ],
+     "price": 45,
+     "unit": "packet",
+     "modifiers": [
+      "sliced",
+      "fresh"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m23",
+   "shop_type": "momo and fast food stall",
+   "region": "Siliguri, West Bengal",
+   "primary_language": "bengali",
+   "items": [
+    {
+     "id": "veg-steamed-momo",
+     "name": "Veg steamed momo",
+     "aliases": [
+      "veg momo",
+      "steamed momo",
+      "momo",
+      "bhapa momo",
+      "ভেজ মোমো",
+      "वेज मोमो"
+     ],
+     "price": 50,
+     "unit": "plate",
+     "modifiers": [
+      "extra soup",
+      "extra red chutney",
+      "less spicy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "veg-fried-momo",
+     "name": "Veg fried momo",
+     "aliases": [
+      "fried momo",
+      "veg fried momo",
+      "crispy momo",
+      "bhaja momo",
+      "ফ্রাইড মোমো",
+      "फ्राइड मोमो"
+     ],
+     "price": 65,
+     "unit": "plate",
+     "modifiers": [
+      "extra chutney",
+      "mayo",
+      "spicy"
+     ],
+     "modifier_prices": {
+      "mayo": 10
+     }
+    },
+    {
+     "id": "chicken-steamed-momo",
+     "name": "Chicken steamed momo",
+     "aliases": [
+      "chicken momo",
+      "chiken momo",
+      "steamed chicken momo",
+      "nonveg momo",
+      "চিকেন মোমো",
+      "चिकन मोमो"
+     ],
+     "price": 70,
+     "unit": "plate",
+     "modifiers": [
+      "extra soup",
+      "extra red chutney",
+      "spicy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "chicken-fried-momo",
+     "name": "Chicken fried momo",
+     "aliases": [
+      "chicken fried momo",
+      "fried chicken momo",
+      "crispy chicken momo",
+      "chiken fry momo",
+      "চিকেন ফ্রাইড মোমো",
+      "चिकन फ्राइड मोमो"
+     ],
+     "price": 85,
+     "unit": "plate",
+     "modifiers": [
+      "extra chutney",
+      "mayo",
+      "pan tossed"
+     ],
+     "modifier_prices": {
+      "mayo": 10,
+      "pan tossed": 15
+     }
+    },
+    {
+     "id": "veg-thukpa",
+     "name": "Veg thukpa",
+     "aliases": [
+      "veg thukpa",
+      "thukpa",
+      "noodle soup",
+      "tibetan soup",
+      "ভেজ থুকপা",
+      "वेज थुकपा"
+     ],
+     "price": 70,
+     "unit": "plate",
+     "modifiers": [
+      "extra spicy",
+      "extra soup",
+      "less oil"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "chicken-thukpa",
+     "name": "Chicken thukpa",
+     "aliases": [
+      "chicken thukpa",
+      "chiken thukpa",
+      "egg chicken thukpa",
+      "nonveg thukpa",
+      "চিকেন থুকপা",
+      "चिकन थुकपा"
+     ],
+     "price": 100,
+     "unit": "plate",
+     "modifiers": [
+      "boiled egg",
+      "extra spicy",
+      "extra soup"
+     ],
+     "modifier_prices": {
+      "boiled egg": 15
+     }
+    },
+    {
+     "id": "veg-chowmein",
+     "name": "Veg chowmein",
+     "aliases": [
+      "chowmein",
+      "veg chowmein",
+      "hakka noodles",
+      "chaumin",
+      "ভেজ চাওমিন",
+      "वेज चाउमीन"
+     ],
+     "price": 60,
+     "unit": "plate",
+     "modifiers": [
+      "extra sauce",
+      "spicy",
+      "egg"
+     ],
+     "modifier_prices": {
+      "egg": 15
+     }
+    },
+    {
+     "id": "chilli-chicken",
+     "name": "Chilli chicken",
+     "aliases": [
+      "chilli chicken",
+      "chili chicken",
+      "dry chilli chicken",
+      "gravy chilli chicken",
+      "চিলি চিকেন",
+      "चिली चिकन"
+     ],
+     "price": 130,
+     "unit": "plate",
+     "modifiers": [
+      "dry",
+      "gravy",
+      "extra spicy",
+      "boneless"
+     ],
+     "modifier_prices": {
+      "boneless": 20
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m24",
+   "shop_type": "breakfast and poha stall",
+   "region": "Bhopal, Madhya Pradesh",
+   "primary_language": "hindi",
+   "items": [
+    {
+     "id": "bhopali-poha",
+     "name": "Bhopali poha",
+     "aliases": [
+      "poha",
+      "bhopali poha",
+      "plate poha",
+      "garam poha",
+      "पोहा",
+      "भोपाली पोहा"
+     ],
+     "price": 25,
+     "unit": "plate",
+     "modifiers": [
+      "extra sev",
+      "extra pyaz",
+      "jeeravan",
+      "extra nimbu",
+      "bina pyaz"
+     ],
+     "modifier_prices": {
+      "extra sev": 5
+     }
+    },
+    {
+     "id": "poha-jalebi-combo",
+     "name": "Poha jalebi",
+     "aliases": [
+      "poha jalebi",
+      "poha with jalebi",
+      "breakfast combo",
+      "pohe jalebi",
+      "पोहा जलेबी",
+      "पोहा और जलेबी"
+     ],
+     "price": 45,
+     "unit": "plate",
+     "modifiers": [
+      "extra sev",
+      "extra jalebi",
+      "jeeravan",
+      "bina pyaz"
+     ],
+     "modifier_prices": {
+      "extra jalebi": 20
+     }
+    },
+    {
+     "id": "garam-jalebi",
+     "name": "Garam jalebi",
+     "aliases": [
+      "jalebi",
+      "garam jalebi",
+      "jilebi",
+      "crispy jalebi",
+      "जलेबी",
+      "गरम जलेबी"
+     ],
+     "price": 30,
+     "unit": "plate",
+     "modifiers": [
+      "crispy",
+      "rabri",
+      "less syrup"
+     ],
+     "modifier_prices": {
+      "rabri": 30
+     }
+    },
+    {
+     "id": "aloo-samosa",
+     "name": "Aloo samosa",
+     "aliases": [
+      "samosa",
+      "aloo samosa",
+      "samose",
+      "garam samosa",
+      "समोसा",
+      "आलू समोसा"
+     ],
+     "price": 15,
+     "unit": "piece",
+     "modifiers": [
+      "extra chutney",
+      "chole",
+      "dahi",
+      "extra mirchi"
+     ],
+     "modifier_prices": {
+      "chole": 15,
+      "dahi": 10
+     }
+    },
+    {
+     "id": "dal-kachori",
+     "name": "Dal kachori",
+     "aliases": [
+      "kachori",
+      "dal kachori",
+      "khasta kachori",
+      "kachauri",
+      "कचौरी",
+      "दाल कचौरी"
+     ],
+     "price": 15,
+     "unit": "piece",
+     "modifiers": [
+      "extra chutney",
+      "chole",
+      "dahi"
+     ],
+     "modifier_prices": {
+      "chole": 15,
+      "dahi": 10
+     }
+    },
+    {
+     "id": "bedmi-poori-sabzi",
+     "name": "Poori aloo sabzi",
+     "aliases": [
+      "poori sabzi",
+      "puri aloo",
+      "aloo poori",
+      "bedmi poori",
+      "पूरी सब्जी",
+      "आलू पूरी"
+     ],
+     "price": 40,
+     "unit": "plate",
+     "modifiers": [
+      "extra poori",
+      "extra sabzi",
+      "extra achar"
+     ],
+     "modifier_prices": {
+      "extra poori": 10
+     }
+    },
+    {
+     "id": "bhajiya",
+     "name": "Aloo pyaz bhajiya",
+     "aliases": [
+      "bhajiya",
+      "pakoda",
+      "pyaz bhajiya",
+      "mix pakoda",
+      "भजिया",
+      "पकौड़ा"
+     ],
+     "price": 30,
+     "unit": "plate",
+     "modifiers": [
+      "extra chutney",
+      "extra mirchi",
+      "crispy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "sulaimani-chai",
+     "name": "Bhopali namak chai",
+     "aliases": [
+      "namak chai",
+      "bhopali chai",
+      "sulemani chai",
+      "chai",
+      "नमक चाय",
+      "भोपाली चाय"
+     ],
+     "price": 15,
+     "unit": "cup",
+     "modifiers": [
+      "meethi",
+      "namkeen",
+      "extra malai",
+      "kadak"
+     ],
+     "modifier_prices": {
+      "extra malai": 10
+     }
+    },
+    {
+     "id": "adrak-chai",
+     "name": "Adrak chai",
+     "aliases": [
+      "adrak chai",
+      "masala chai",
+      "regular chai",
+      "ginger tea",
+      "अदरक चाय",
+      "चाय"
+     ],
+     "price": 15,
+     "unit": "cup",
+     "modifiers": [
+      "cheeni kam",
+      "bina cheeni",
+      "kadak"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m25",
+   "shop_type": "biryani and shawarma counter",
+   "region": "Kozhikode, Kerala",
+   "primary_language": "malayalam",
+   "items": [
+    {
+     "id": "kozhikode-chicken-biryani",
+     "name": "Kozhikode chicken biryani",
+     "aliases": [
+      "chicken biryani",
+      "malabar biryani",
+      "kozhikode biryani",
+      "dum biryani",
+      "ചിക്കൻ ബിരിയാണി",
+      "കോഴിക്കോട് ബിരിയാണി"
+     ],
+     "price": 170,
+     "unit": "plate",
+     "modifiers": [
+      "half",
+      "extra raita",
+      "extra pickle",
+      "boiled egg",
+      "leg piece"
+     ],
+     "modifier_prices": {
+      "boiled egg": 15
+     }
+    },
+    {
+     "id": "kozhikode-mutton-biryani",
+     "name": "Kozhikode mutton biryani",
+     "aliases": [
+      "mutton biryani",
+      "malabar mutton biryani",
+      "attirachi biryani",
+      "mutton dum",
+      "മട്ടൺ ബിരിയാണി",
+      "മലബാർ മട്ടൺ ബിരിയാണി"
+     ],
+     "price": 260,
+     "unit": "plate",
+     "modifiers": [
+      "extra raita",
+      "extra pickle",
+      "boiled egg"
+     ],
+     "modifier_prices": {
+      "boiled egg": 15
+     }
+    },
+    {
+     "id": "beef-biryani",
+     "name": "Kozhikode beef biryani",
+     "aliases": [
+      "beef biryani",
+      "erachi biryani",
+      "malabar beef biryani",
+      "beef dum",
+      "ബീഫ് ബിരിയാണി",
+      "ഇറച്ചി ബിരിയാണി"
+     ],
+     "price": 180,
+     "unit": "plate",
+     "modifiers": [
+      "extra raita",
+      "extra pickle",
+      "boiled egg"
+     ],
+     "modifier_prices": {
+      "boiled egg": 15
+     }
+    },
+    {
+     "id": "chicken-shawarma-roll",
+     "name": "Chicken shawarma roll",
+     "aliases": [
+      "shawarma",
+      "shawarma roll",
+      "kubboos shawarma",
+      "normal shawarma",
+      "ഷവർമ",
+      "ഷവർമ റോൾ"
+     ],
+     "price": 100,
+     "unit": "piece",
+     "modifiers": [
+      "rumali",
+      "extra mayo",
+      "cheese",
+      "spicy",
+      "no cabbage"
+     ],
+     "modifier_prices": {
+      "rumali": 15,
+      "extra mayo": 10,
+      "cheese": 20
+     }
+    },
+    {
+     "id": "full-meat-shawarma",
+     "name": "Full meat shawarma",
+     "aliases": [
+      "full meat shawarma",
+      "full meat",
+      "special shawarma",
+      "only meat shawarma",
+      "ഫുൾ മീറ്റ് ഷവർമ",
+      "സ്പെഷ്യൽ ഷവർമ"
+     ],
+     "price": 140,
+     "unit": "piece",
+     "modifiers": [
+      "rumali",
+      "extra mayo",
+      "cheese",
+      "spicy"
+     ],
+     "modifier_prices": {
+      "rumali": 15,
+      "extra mayo": 10,
+      "cheese": 20
+     }
+    },
+    {
+     "id": "plate-shawarma",
+     "name": "Plate shawarma",
+     "aliases": [
+      "plate shawarma",
+      "shawarma plate",
+      "open shawarma",
+      "kubboos plate",
+      "പ്ലേറ്റ് ഷവർമ",
+      "ഷവർമ പ്ലേറ്റ്"
+     ],
+     "price": 160,
+     "unit": "plate",
+     "modifiers": [
+      "extra kubboos",
+      "extra mayo",
+      "spicy",
+      "full meat"
+     ],
+     "modifier_prices": {
+      "extra kubboos": 15,
+      "extra mayo": 10,
+      "full meat": 40
+     }
+    },
+    {
+     "id": "al-faham-chicken",
+     "name": "Al-faham chicken",
+     "aliases": [
+      "alfaham",
+      "al faham",
+      "quarter alfaham",
+      "grilled chicken",
+      "അൽഫാം",
+      "അൽഫാം ചിക്കൻ"
+     ],
+     "price": 150,
+     "unit": "plate",
+     "modifiers": [
+      "peri peri",
+      "pepper",
+      "extra kubboos",
+      "extra mayo"
+     ],
+     "modifier_prices": {
+      "peri peri": 20,
+      "extra kubboos": 15,
+      "extra mayo": 10
+     }
+    },
+    {
+     "id": "fresh-lime-juice",
+     "name": "Fresh lime juice",
+     "aliases": [
+      "lime",
+      "lime juice",
+      "naranga vellam",
+      "fresh lime",
+      "നാരങ്ങാവെള്ളം",
+      "ലൈം ജ്യൂസ്"
+     ],
+     "price": 25,
+     "unit": "cup",
+     "modifiers": [
+      "sweet",
+      "salt",
+      "mint",
+      "soda",
+      "no ice"
+     ],
+     "modifier_prices": {
+      "mint": 5,
+      "soda": 10
+     }
+    },
+    {
+     "id": "sulaimani",
+     "name": "Kozhikode sulaimani",
+     "aliases": [
+      "sulaimani",
+      "malabar sulaimani",
+      "black tea",
+      "kattan",
+      "സുലൈമാനി",
+      "മലബാർ സുലൈമാനി"
+     ],
+     "price": 15,
+     "unit": "cup",
+     "modifiers": [
+      "less sugar",
+      "no sugar",
+      "extra lemon",
+      "mint"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m26",
+   "shop_type": "biryani counter",
+   "region": "Visakhapatnam, Andhra Pradesh",
+   "primary_language": "telugu",
+   "items": [
+    {
+     "id": "chicken-dum-biryani",
+     "name": "Chicken Dum Biryani",
+     "aliases": [
+      "chicken biryani",
+      "dum biryani",
+      "vizag chicken biryani",
+      "చికెన్ దమ్ బిర్యానీ",
+      "చికెన్ బిర్యానీ"
+     ],
+     "price": 180.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra raita",
+      "extra salan",
+      "parcel",
+      "double masala"
+     ],
+     "modifier_prices": {
+      "extra raita": 10.0,
+      "extra salan": 10.0,
+      "parcel": 5.0,
+      "double masala": 20.0
+     }
+    },
+    {
+     "id": "special-chicken-biryani",
+     "name": "Special Chicken Biryani",
+     "aliases": [
+      "spl chicken biryani",
+      "boneless chicken biryani",
+      "special biryani",
+      "స్పెషల్ చికెన్ బిర్యానీ",
+      "స్పెషల్ బిర్యానీ"
+     ],
+     "price": 230.0,
+     "unit": "plate",
+     "modifiers": [
+      "parcel",
+      "extra piece",
+      "less spicy"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0,
+      "extra piece": 50.0
+     }
+    },
+    {
+     "id": "mutton-dum-biryani",
+     "name": "Mutton Dum Biryani",
+     "aliases": [
+      "mutton biryani",
+      "gosht biryani",
+      "mutton rice",
+      "మటన్ దమ్ బిర్యానీ",
+      "మటన్ బిర్యానీ"
+     ],
+     "price": 280.0,
+     "unit": "plate",
+     "modifiers": [
+      "parcel",
+      "extra gravy",
+      "double masala"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0,
+      "extra gravy": 15.0,
+      "double masala": 20.0
+     }
+    },
+    {
+     "id": "prawns-biryani",
+     "name": "Prawns Biryani",
+     "aliases": [
+      "royyala biryani",
+      "prawn biryani",
+      "shrimp biryani",
+      "రొయ్యల బిర్యానీ",
+      "ప్రాన్స్ బిర్యానీ"
+     ],
+     "price": 260.0,
+     "unit": "plate",
+     "modifiers": [
+      "parcel",
+      "extra spicy",
+      "less spicy"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "chicken-fry-piece-biryani",
+     "name": "Chicken Fry Piece Biryani",
+     "aliases": [
+      "fry piece biryani",
+      "chicken fry biryani",
+      "vizag fry biryani",
+      "ఫ్రై పీస్ బిర్యానీ",
+      "చికెన్ ఫ్రై పీస్ బిర్యానీ"
+     ],
+     "price": 200.0,
+     "unit": "plate",
+     "modifiers": [
+      "parcel",
+      "crispy piece",
+      "extra onion"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "chicken-65",
+     "name": "Chicken 65",
+     "aliases": [
+      "chilli 65",
+      "chicken sixty five",
+      "dry chicken 65",
+      "చికెన్ 65",
+      "చికెన్ సిక్స్టీ ఫైవ్"
+     ],
+     "price": 160.0,
+     "unit": "plate",
+     "modifiers": [
+      "parcel",
+      "dry",
+      "extra lemon"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "chicken-lollipop",
+     "name": "Chicken Lollipop",
+     "aliases": [
+      "lollipop",
+      "chicken lollypop",
+      "drums of heaven",
+      "చికెన్ లాలీపాప్",
+      "లాలీపాప్"
+     ],
+     "price": 180.0,
+     "unit": "plate",
+     "modifiers": [
+      "parcel",
+      "sauce separate",
+      "crispy"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "egg-biryani",
+     "name": "Egg Biryani",
+     "aliases": [
+      "guddu biryani",
+      "anda biryani",
+      "egg rice",
+      "గుడ్డు బిర్యానీ",
+      "ఎగ్ బిర్యానీ"
+     ],
+     "price": 140.0,
+     "unit": "plate",
+     "modifiers": [
+      "parcel",
+      "extra egg",
+      "single masala"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0,
+      "extra egg": 15.0
+     }
+    },
+    {
+     "id": "veg-biryani",
+     "name": "Veg Biryani",
+     "aliases": [
+      "vegetable biryani",
+      "veg dum biryani",
+      "shakahari biryani",
+      "వెజ్ బిర్యానీ",
+      "వెజిటబుల్ బిర్యానీ"
+     ],
+     "price": 130.0,
+     "unit": "plate",
+     "modifiers": [
+      "parcel",
+      "extra raita",
+      "spicy"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0,
+      "extra raita": 10.0
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m27",
+   "shop_type": "college canteen",
+   "region": "Warangal, Telangana",
+   "primary_language": "telugu",
+   "items": [
+    {
+     "id": "veg-fried-rice",
+     "name": "Veg Fried Rice",
+     "aliases": [
+      "fried rice",
+      "veg rice",
+      "vegetable fried rice",
+      "ఫ్రైడ్ రైస్",
+      "వెజ్ ఫ్రైడ్ రైస్",
+      "veg fry rice"
+     ],
+     "price": 60.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra spicy",
+      "parcel",
+      "double masala",
+      "without onion"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "egg-fried-rice",
+     "name": "Egg Fried Rice",
+     "aliases": [
+      "egg rice",
+      "guddu fried rice",
+      "anda rice",
+      "ఎగ్ ఫ్రైడ్ రైస్",
+      "ఎగ్ రైస్",
+      "egg fry rice"
+     ],
+     "price": 70.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra egg",
+      "extra spicy",
+      "parcel",
+      "double egg"
+     ],
+     "modifier_prices": {
+      "extra egg": 15.0,
+      "double egg": 15.0,
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "veg-noodles",
+     "name": "Veg Noodles",
+     "aliases": [
+      "noodles",
+      "veg chowmein",
+      "veg nuz",
+      "వెజ్ నూడుల్స్",
+      "నూడుల్స్",
+      "veg fast food"
+     ],
+     "price": 60.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra spicy",
+      "parcel",
+      "less oil"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "egg-noodles",
+     "name": "Egg Noodles",
+     "aliases": [
+      "egg chowmein",
+      "anda noodles",
+      "guddu noodles",
+      "ఎగ్ నూడుల్స్",
+      "గుడ్డు నూడుల్స్",
+      "egg nuz"
+     ],
+     "price": 70.0,
+     "unit": "plate",
+     "modifiers": [
+      "double egg",
+      "parcel",
+      "extra spicy"
+     ],
+     "modifier_prices": {
+      "double egg": 15.0,
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "aloo-samosa",
+     "name": "Aloo Samosa",
+     "aliases": [
+      "samosa",
+      "alu samosa",
+      "samusa",
+      "సమోసా",
+      "ఆలూ సమోసా",
+      "hot samosa"
+     ],
+     "price": 15.0,
+     "unit": "piece",
+     "modifiers": [
+      "parcel",
+      "extra chutney"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "mirchi-bajji",
+     "name": "Mirchi Bajji",
+     "aliases": [
+      "mirchi bajji plate",
+      "chilli bajji",
+      "mirapakaya bajji",
+      "మిర్చి బజ్జి",
+      "మిరపకాయ బజ్జి",
+      "bajji"
+     ],
+     "price": 30.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra onion",
+      "parcel",
+      "cut mirchi style"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "poori-curry",
+     "name": "Poori Curry",
+     "aliases": [
+      "poori",
+      "puri",
+      "puri baji",
+      "పూరి",
+      "పూరి కర్రీ",
+      "poori masala"
+     ],
+     "price": 40.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra poori",
+      "parcel",
+      "extra saagu"
+     ],
+     "modifier_prices": {
+      "extra poori": 15.0,
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "filter-coffee",
+     "name": "Filter Coffee",
+     "aliases": [
+      "coffee",
+      "kafi",
+      "filter kafi",
+      "కాఫీ",
+      "ఫిల్టర్ కాఫీ",
+      "hot coffee"
+     ],
+     "price": 15.0,
+     "unit": "cup",
+     "modifiers": [
+      "less sugar",
+      "strong",
+      "no sugar"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "single-tea",
+     "name": "Single Tea",
+     "aliases": [
+      "tea",
+      "chai",
+      "chaa",
+      "టీ",
+      "చాయ్",
+      "one tea"
+     ],
+     "price": 10.0,
+     "unit": "cup",
+     "modifiers": [
+      "strong",
+      "ginger",
+      "kam cheeni",
+      "less sugar"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m28",
+   "shop_type": "fish fry stall",
+   "region": "Rajkot, Gujarat",
+   "primary_language": "gujarati",
+   "items": [
+    {
+     "id": "pomfret-fry",
+     "name": "Pomfret Fry",
+     "aliases": [
+      "pomfret",
+      "paplet fry",
+      "paplet",
+      "પોમફ્રેટ ફ્રાય",
+      "પાપલેટ ફ્રાય",
+      "તળેલી પાપલેટ"
+     ],
+     "price": 250.0,
+     "unit": "piece",
+     "modifiers": [
+      "extra crispy",
+      "tikhu",
+      "parcel",
+      "green chutney vadhare"
+     ],
+     "modifier_prices": {
+      "green chutney vadhare": 10.0
+     }
+    },
+    {
+     "id": "tawa-pomfret",
+     "name": "Tawa Pomfret",
+     "aliases": [
+      "tawa paplet",
+      "tawa fry paplet",
+      "masala pomfret",
+      "તવા પોમફ્રેટ",
+      "તવા પાપલેટ"
+     ],
+     "price": 270.0,
+     "unit": "piece",
+     "modifiers": [
+      "extra butter",
+      "tikhu",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra butter": 20.0
+     }
+    },
+    {
+     "id": "surmai-fry",
+     "name": "Surmai Fry",
+     "aliases": [
+      "surmai",
+      "surmayi fry",
+      "king fish fry",
+      "સુરમાઈ ફ્રાય",
+      "સુરમાઇ"
+     ],
+     "price": 180.0,
+     "unit": "piece",
+     "modifiers": [
+      "lemon extra",
+      "crispy",
+      "less spicy",
+      "parcel"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "surmai-tawa-masala",
+     "name": "Surmai Tawa Masala",
+     "aliases": [
+      "surmai tawa fry",
+      "tawa surmai",
+      "surmai masala",
+      "સુરમાઈ તવા મસાલા",
+      "તવા સુરમાઇ"
+     ],
+     "price": 200.0,
+     "unit": "piece",
+     "modifiers": [
+      "extra spicy",
+      "parcel",
+      "butter extra"
+     ],
+     "modifier_prices": {
+      "butter extra": 20.0
+     }
+    },
+    {
+     "id": "bombil-fry",
+     "name": "Bombil Fry",
+     "aliases": [
+      "bombay duck fry",
+      "bombil",
+      "crispy bombil",
+      "બોમ્બિલ ફ્રાય",
+      "બોમ્બીલ"
+     ],
+     "price": 120.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra crispy",
+      "parcel",
+      "chatpata"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "prawns-koliwada",
+     "name": "Prawns Koliwada",
+     "aliases": [
+      "kolmi fry",
+      "prawns fry",
+      "jhinga fry",
+      "ઝીંગા ફ્રાય",
+      "કોલમી ફ્રાય",
+      "પ્રોન્સ કોલીવાડા"
+     ],
+     "price": 160.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra spicy",
+      "parcel",
+      "limbu vadhare"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "tawa-prawns",
+     "name": "Tawa Prawns",
+     "aliases": [
+      "tawa jhinga",
+      "masala prawns",
+      "kolmi tawa fry",
+      "તવા પ્રોન્સ",
+      "તવા ઝીંગા",
+      "તવા કોલમી"
+     ],
+     "price": 180.0,
+     "unit": "plate",
+     "modifiers": [
+      "butter fry",
+      "parcel",
+      "medium spicy"
+     ],
+     "modifier_prices": {
+      "butter fry": 20.0
+     }
+    },
+    {
+     "id": "rawas-fry",
+     "name": "Rawas Fry",
+     "aliases": [
+      "ravas fry",
+      "indian salmon fry",
+      "rawas",
+      "રાવસ ફ્રાય",
+      "રાવાસ ફ્રાય"
+     ],
+     "price": 200.0,
+     "unit": "piece",
+     "modifiers": [
+      "extra crispy",
+      "parcel",
+      "tikhu"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "fish-finger",
+     "name": "Fish Finger",
+     "aliases": [
+      "fish fingers",
+      "crispy fish finger",
+      "fish stick",
+      "ફિશ ફિંગર",
+      "ફીશ ફીંગર"
+     ],
+     "price": 130.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra mayo",
+      "parcel",
+      "spicy"
+     ],
+     "modifier_prices": {
+      "extra mayo": 15.0
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m29",
+   "shop_type": "chai stall",
+   "region": "Surat, Gujarat",
+   "primary_language": "gujarati",
+   "items": [
+    {
+     "id": "cutting-chai",
+     "name": "Cutting Chai",
+     "aliases": [
+      "cutting",
+      "half chai",
+      "kating cha",
+      "cutting cha",
+      "કટિંગ ચા",
+      "કટીંગ"
+     ],
+     "price": 10.0,
+     "unit": "cup",
+     "modifiers": [
+      "bina cheeni",
+      "kadak",
+      "mori cha",
+      "adrak vadi"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "masala-chai",
+     "name": "Masala Chai",
+     "aliases": [
+      "masala cha",
+      "special masala chai",
+      "sp chai",
+      "મસાલા ચા",
+      "સ્પેશિયલ મસાલા ચા"
+     ],
+     "price": 15.0,
+     "unit": "cup",
+     "modifiers": [
+      "kam cheeni",
+      "kadak",
+      "extra masala"
+     ],
+     "modifier_prices": {
+      "extra masala": 5.0
+     }
+    },
+    {
+     "id": "adrak-pudina-chai",
+     "name": "Adrak Pudina Chai",
+     "aliases": [
+      "pudina chai",
+      "adrak pudina cha",
+      "phudina cha",
+      "આદુ ફુદીના ચા",
+      "ફુદીના ચા"
+     ],
+     "price": 20.0,
+     "unit": "cup",
+     "modifiers": [
+      "kam cheeni",
+      "kadak"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "black-tea",
+     "name": "Kari Chai",
+     "aliases": [
+      "kali chai",
+      "black tea",
+      "black chai",
+      "kari cha",
+      "કાળી ચા",
+      "બ્લેક ટી"
+     ],
+     "price": 10.0,
+     "unit": "cup",
+     "modifiers": [
+      "lemon",
+      "bina cheeni"
+     ],
+     "modifier_prices": {
+      "lemon": 2.0
+     }
+    },
+    {
+     "id": "filter-coffee",
+     "name": "Coffee",
+     "aliases": [
+      "kofi",
+      "hot coffee",
+      "garam coffee",
+      "koffee",
+      "કોફી",
+      "ગરમ કોફી"
+     ],
+     "price": 20.0,
+     "unit": "cup",
+     "modifiers": [
+      "strong",
+      "kam cheeni",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "bun-maska",
+     "name": "Bun Maska",
+     "aliases": [
+      "ban maska",
+      "maska bun",
+      "bun butter",
+      "બન મસ્કા",
+      "મસ્કા બન"
+     ],
+     "price": 25.0,
+     "unit": "piece",
+     "modifiers": [
+      "extra butter",
+      "toast",
+      "jam maska"
+     ],
+     "modifier_prices": {
+      "extra butter": 10.0,
+      "jam maska": 5.0
+     }
+    },
+    {
+     "id": "maska-khari",
+     "name": "Butter Khari",
+     "aliases": [
+      "khari biscuit",
+      "khari",
+      "maska biscuit",
+      "ખારી",
+      "બટર ખારી"
+     ],
+     "price": 20.0,
+     "unit": "plate",
+     "modifiers": [
+      "garam kari ne"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "butter-toast",
+     "name": "Butter Toast",
+     "aliases": [
+      "toast",
+      "tost",
+      "sukha toast",
+      "બટર ટોસ્ટ",
+      "ટોસ્ટ"
+     ],
+     "price": 20.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra butter"
+     ],
+     "modifier_prices": {
+      "extra butter": 5.0
+     }
+    },
+    {
+     "id": "puri-shak",
+     "name": "Puri Shak",
+     "aliases": [
+      "puri bhaji",
+      "batata puri shak",
+      "puri sabji",
+      "પૂરી શાક",
+      "પુરી શાક"
+     ],
+     "price": 50.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra puri",
+      "spicy",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra puri": 15.0,
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "surti-locho",
+     "name": "Butter Locho",
+     "aliases": [
+      "locho",
+      "surti butter locho",
+      "garam locho",
+      "લોચો",
+      "સુરતી લોચો",
+      "બટર લોચો"
+     ],
+     "price": 40.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra butter",
+      "cheese",
+      "oil locho",
+      "extra sev"
+     ],
+     "modifier_prices": {
+      "cheese": 20.0,
+      "extra butter": 10.0
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m30",
+   "shop_type": "college canteen",
+   "region": "Cuttack, Odisha",
+   "primary_language": "odia",
+   "items": [
+    {
+     "id": "aloo-chop",
+     "name": "Aloo Chop",
+     "aliases": [
+      "aloo chop",
+      "alu chop",
+      "chop",
+      "potata chop",
+      "ଆଳୁ ଚପ୍",
+      "ଚପ୍"
+     ],
+     "price": 10.0,
+     "unit": "piece",
+     "modifiers": [
+      "extra ghuguni",
+      "sukha",
+      "tata tatka"
+     ],
+     "modifier_prices": {
+      "extra ghuguni": 5.0
+     }
+    },
+    {
+     "id": "bara-ghuguni",
+     "name": "Bara Ghuguni",
+     "aliases": [
+      "bara ghuguni",
+      "vada ghuguni",
+      "bada ghugni",
+      "ghuguni bara",
+      "ବରା ଘୁଗୁନି",
+      "ବଡ଼ା ଘୁଗୁନି"
+     ],
+     "price": 25.0,
+     "unit": "plate",
+     "modifiers": [
+      "piaja besi",
+      "kam ragaw",
+      "extra lanka"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "dahibara-aloo-dum",
+     "name": "Dahibara Aloo Dum",
+     "aliases": [
+      "dahibara aloo dum",
+      "dahi bara alu dum",
+      "dahibara aludum",
+      "full dahibara",
+      "ଦହିବରା ଆଳୁଦମ୍",
+      "ଦହି ବରା"
+     ],
+     "price": 40.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra dahi pani",
+      "besi ragaw",
+      "piaja bina",
+      "sev besi"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "half-dahibara-aloo-dum",
+     "name": "Half Dahibara Aloo Dum",
+     "aliases": [
+      "half dahibara aloo dum",
+      "half dahibara",
+      "half plate dahi bara",
+      "chhota dahibara",
+      "ହାଫ୍ ଦହିବରା",
+      "ହାଫ ଦହି ବରା"
+     ],
+     "price": 25.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra dahi pani",
+      "besi sev",
+      "kam lanka"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "gupchup",
+     "name": "Gupchup",
+     "aliases": [
+      "gupchup",
+      "gup chup",
+      "golgappa",
+      "panipuri",
+      "ଗୁପଚୁପ୍",
+      "ଗୁପଚୁପ"
+     ],
+     "price": 20.0,
+     "unit": "plate",
+     "modifiers": [
+      "khatta pani",
+      "teti pani",
+      "besi ragaw",
+      "sukha puri"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "dahi-gupchup",
+     "name": "Dahi Gupchup",
+     "aliases": [
+      "dahi gupchup",
+      "dahi gup chup",
+      "curd gupchup",
+      "dahi puchka",
+      "ଦହି ଗୁପଚୁପ୍",
+      "ଦହି ଗୁପଚୁପ"
+     ],
+     "price": 35.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra sev",
+      "mitha dahi",
+      "kam masala"
+     ],
+     "modifier_prices": {
+      "extra sev": 5.0
+     }
+    },
+    {
+     "id": "ghuguni-mudhi",
+     "name": "Ghuguni Mudhi",
+     "aliases": [
+      "ghuguni mudhi",
+      "mudhi ghuguni",
+      "ghugni muri",
+      "muri ghuguni",
+      "ଘୁଗୁନି ମୁଢ଼ି",
+      "ମୁଢ଼ି ଘୁଗୁନି"
+     ],
+     "price": 20.0,
+     "unit": "plate",
+     "modifiers": [
+      "besi mudhi",
+      "extra piaja",
+      "kacha lanka"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "papdi-chaat",
+     "name": "Papdi Chaat",
+     "aliases": [
+      "papdi chaat",
+      "papadi chat",
+      "papdi chat",
+      "chat papdi",
+      "ପାମ୍ପଡ଼ି ଚାଟ",
+      "ପାପଡ଼ି ଚାଟ୍"
+     ],
+     "price": 30.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra dahi",
+      "kam teekha",
+      "besi jhuri"
+     ],
+     "modifier_prices": {
+      "extra dahi": 5.0
+     }
+    },
+    {
+     "id": "masala-chai",
+     "name": "Masala Chai",
+     "aliases": [
+      "masala chai",
+      "chai",
+      "cha",
+      "garam cha",
+      "ମସଲା ଚା",
+      "ଚା"
+     ],
+     "price": 10.0,
+     "unit": "cup",
+     "modifiers": [
+      "kam cheeni",
+      "bina cheeni",
+      "kadak"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m31",
+   "shop_type": "highway dhaba",
+   "region": "Berhampur, Odisha",
+   "primary_language": "odia",
+   "items": [
+    {
+     "id": "tandoori-roti",
+     "name": "Tandoori Roti",
+     "aliases": [
+      "roti",
+      "tandoor roti",
+      "tandoori ruti",
+      "ruti",
+      "ତାନ୍ଦୁରି ରୁଟି",
+      "ରୁଟି"
+     ],
+     "price": 12.0,
+     "unit": "piece",
+     "modifiers": [
+      "butter lagao",
+      "bina butter",
+      "kadak",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "butter lagao": 5.0
+     }
+    },
+    {
+     "id": "butter-tandoori-roti",
+     "name": "Butter Tandoori Roti",
+     "aliases": [
+      "butter roti",
+      "butter ruti",
+      "makhana roti",
+      "ବଟର ରୁଟି",
+      "ବଟର ତାନ୍ଦୁରି ରୁଟି"
+     ],
+     "price": 18.0,
+     "unit": "piece",
+     "modifiers": [
+      "extra butter",
+      "kadak",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra butter": 5.0
+     }
+    },
+    {
+     "id": "dal-tadka",
+     "name": "Dal Tadka",
+     "aliases": [
+      "tadka dal",
+      "tarka",
+      "dal fry",
+      "ଡାଲି ତଡକା",
+      "ତଡକା ଡାଲି",
+      "ଦାଲ ତଡକା"
+     ],
+     "price": 90.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra tadka",
+      "kam teel",
+      "kam spicy",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra tadka": 15.0
+     }
+    },
+    {
+     "id": "dal-fry",
+     "name": "Dal Fry",
+     "aliases": [
+      "plain dal fry",
+      "yellow dal fry",
+      "dali fry",
+      "ଡାଲି ଫ୍ରାଏ",
+      "ଦାଲ ଫ୍ରାଏ"
+     ],
+     "price": 80.0,
+     "unit": "plate",
+     "modifiers": [
+      "desi ghee",
+      "kam mirchi",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "desi ghee": 15.0
+     }
+    },
+    {
+     "id": "odia-chicken-kassa",
+     "name": "Chicken Kassa",
+     "aliases": [
+      "kassa chicken",
+      "kasa chicken",
+      "kukuda kassa",
+      "chicken kasa",
+      "କୁକୁଡ଼ା କଷା",
+      "ଚିକେନ କଷା"
+     ],
+     "price": 160.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra gravy",
+      "spicy",
+      "kam jhala",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra gravy": 20.0
+     }
+    },
+    {
+     "id": "mutton-kassa",
+     "name": "Mutton Kassa",
+     "aliases": [
+      "mutton kasa",
+      "mansa kassa",
+      "khasi mansa",
+      "mutton tarkari",
+      "ମଟନ କଷା",
+      "ଖାସି ମାଂସ"
+     ],
+     "price": 240.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra jholo",
+      "kam teela",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra jholo": 30.0
+     }
+    },
+    {
+     "id": "egg-tadka",
+     "name": "Egg Tadka",
+     "aliases": [
+      "anda tadka",
+      "anda tarka",
+      "egg tarka",
+      "ଅଣ୍ଡା ତଡକା",
+      "ଏଗ ତଡକା"
+     ],
+     "price": 110.0,
+     "unit": "plate",
+     "modifiers": [
+      "double egg",
+      "spicy",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "double egg": 20.0
+     }
+    },
+    {
+     "id": "paneer-butter-masala",
+     "name": "Paneer Butter Masala",
+     "aliases": [
+      "paneer butter",
+      "butter paneer",
+      "pbm",
+      "ପନିର ବଟର ମସଲା",
+      "ପନୀର ବଟର"
+     ],
+     "price": 140.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra butter",
+      "meetha kam",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra butter": 10.0
+     }
+    },
+    {
+     "id": "jeera-rice",
+     "name": "Jeera Rice",
+     "aliases": [
+      "jira bhat",
+      "jira rice",
+      "jeera bhat",
+      "ଜିରା ଭାତ",
+      "ଜିରା ରାଇସ"
+     ],
+     "price": 90.0,
+     "unit": "plate",
+     "modifiers": [
+      "half plate",
+      "extra ghee",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra ghee": 15.0
+     }
+    },
+    {
+     "id": "plain-rice",
+     "name": "Plain Rice",
+     "aliases": [
+      "bhat",
+      "sada bhata",
+      "white rice",
+      "sada bhat",
+      "ସାଧା ଭାତ",
+      "ଭାତ"
+     ],
+     "price": 50.0,
+     "unit": "plate",
+     "modifiers": [
+      "half plate",
+      "garam",
+      "parcel"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m32",
+   "shop_type": "snacks and farsan shop",
+   "region": "Jorhat, Assam",
+   "primary_language": "assamese",
+   "items": [
+    {
+     "id": "singara-aloo",
+     "name": "Singara",
+     "aliases": [
+      "singada",
+      "shingara",
+      "aloo singara",
+      "samosa",
+      "singora",
+      "চিংৰা",
+      "চিঙৰা"
+     ],
+     "price": 10.0,
+     "unit": "piece",
+     "modifiers": [
+      "gorom gorom",
+      "parcel",
+      "mitha chutney",
+      "sauce loi"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "luchi-bhaji",
+     "name": "Luchi Bhaji",
+     "aliases": [
+      "lusi bhaji",
+      "luchi tarkari",
+      "puri bhaji",
+      "luchi aloo bhaji",
+      "লুচি ভাজি",
+      "লুচি"
+     ],
+     "price": 40.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra bhaji",
+      "parcel",
+      "besi jhal"
+     ],
+     "modifier_prices": {
+      "extra bhaji": 15.0
+     }
+    },
+    {
+     "id": "luchi-ghuguni",
+     "name": "Luchi Ghuguni",
+     "aliases": [
+      "lusi ghugni",
+      "ghuguni luchi",
+      "puri ghugni",
+      "ghugni plate",
+      "লুচি ঘুগনি",
+      "লুচি ঘুগুনি"
+     ],
+     "price": 40.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra ghuguni",
+      "piaj besike",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra ghuguni": 15.0
+     }
+    },
+    {
+     "id": "nimki-bhujia",
+     "name": "Nimki",
+     "aliases": [
+      "namkeen nimki",
+      "khasta nimki",
+      "nimtita",
+      "saloni",
+      "নিমকি",
+      "নিমকী"
+     ],
+     "price": 60.0,
+     "unit": "packet",
+     "modifiers": [
+      "parcel",
+      "adhaa kilo"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "til-pitha",
+     "name": "Til Pitha",
+     "aliases": [
+      "teel pitha",
+      "sesame pitha",
+      "til bhora pitha",
+      "pitha",
+      "তিল পিঠা",
+      "পিঠা"
+     ],
+     "price": 15.0,
+     "unit": "piece",
+     "modifiers": [
+      "parcel",
+      "pack kori diyo"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "ghila-pitha",
+     "name": "Ghila Pitha",
+     "aliases": [
+      "gila pitha",
+      "tel pitha",
+      "sweet ghila pitha",
+      "মিঠা ঘিলা পিঠা",
+      "ঘিলা পিঠা"
+     ],
+     "price": 12.0,
+     "unit": "piece",
+     "modifiers": [
+      "gorom",
+      "parcel"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "ronga-sah",
+     "name": "Ronga Sah",
+     "aliases": [
+      "lal sah",
+      "lal chai",
+      "red tea",
+      "black tea",
+      "rongasa",
+      "ৰঙা চাহ",
+      "লাল চাহ"
+     ],
+     "price": 8.0,
+     "unit": "cup",
+     "modifiers": [
+      "bina cini",
+      "cini kom",
+      "lebu di",
+      "adaa di"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "gakhir-sah",
+     "name": "Gakhir Sah",
+     "aliases": [
+      "dudh sah",
+      "dudh chai",
+      "milk tea",
+      "gakhir chai",
+      "গাখীৰ চাহ",
+      "দুধ চাহ"
+     ],
+     "price": 12.0,
+     "unit": "cup",
+     "modifiers": [
+      "cini kom",
+      "adaa besike",
+      "kadak",
+      "bina cini"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "kaju-gaja",
+     "name": "Khasta Gaja",
+     "aliases": [
+      "mitha gaja",
+      "gaja sweet",
+      "mithoi gaja",
+      "bengali gaja",
+      "গজা",
+      "খাস্তা গজা"
+     ],
+     "price": 15.0,
+     "unit": "piece",
+     "modifiers": [
+      "parcel"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m33",
+   "shop_type": "fish fry stall",
+   "region": "Silchar, Assam",
+   "primary_language": "assamese",
+   "items": [
+    {
+     "id": "rohu-fish-fry",
+     "name": "Rohu Fish Fry",
+     "aliases": [
+      "rohu fry",
+      "rou maas fry",
+      "rohu maas bhaja",
+      "rou fry",
+      "ৰৌ মাছ ভাজা",
+      "ৰৌ ফ্ৰাই"
+     ],
+     "price": 60.0,
+     "unit": "piece",
+     "modifiers": [
+      "kurkuriya",
+      "extra salad",
+      "parcel",
+      "kam jolokia"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "katla-fish-fry",
+     "name": "Katla Fish Fry",
+     "aliases": [
+      "katla fry",
+      "katol maas fry",
+      "katol fry",
+      "katla bhaja",
+      "কাতল মাছ ভাজা",
+      "কাতল ফ্ৰাই"
+     ],
+     "price": 80.0,
+     "unit": "piece",
+     "modifiers": [
+      "kurkuriya",
+      "extra salad",
+      "parcel",
+      "peti piece"
+     ],
+     "modifier_prices": {
+      "peti piece": 10.0
+     }
+    },
+    {
+     "id": "boroli-fish-fry",
+     "name": "Boroli Fish Fry",
+     "aliases": [
+      "boroli fry",
+      "barali maas fry",
+      "boroli bhaja",
+      "barali fry",
+      "বৰালী মাছ ভাজা",
+      "বৰালী ফ্ৰাই"
+     ],
+     "price": 100.0,
+     "unit": "piece",
+     "modifiers": [
+      "crispy",
+      "extra salad",
+      "parcel"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "fish-cutlet",
+     "name": "Fish Cutlet",
+     "aliases": [
+      "maas cutlet",
+      "mach cutlet",
+      "fish chop",
+      "maas chop",
+      "ফিছ কাটলেট",
+      "মাছৰ কাটলেট"
+     ],
+     "price": 40.0,
+     "unit": "piece",
+     "modifiers": [
+      "extra kasundi",
+      "parcel",
+      "kam jhal"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "fish-finger",
+     "name": "Fish Finger",
+     "aliases": [
+      "finger fish",
+      "fish fingers",
+      "maas finger",
+      "fish stick",
+      "ফিছ ফিঙ্গাৰ",
+      "মাছৰ ফিঙ্গাৰ"
+     ],
+     "price": 120.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra mayonnaise",
+      "parcel",
+      "extra kasundi"
+     ],
+     "modifier_prices": {
+      "extra mayonnaise": 10.0
+     }
+    },
+    {
+     "id": "fish-egg-pakora",
+     "name": "Fish Egg Pakora",
+     "aliases": [
+      "maasor dimona pakora",
+      "fish egg fry",
+      "macher dimer bora",
+      "dimor bora",
+      "মাছৰ কণীৰ পকোৰা",
+      "কণীৰ বৰা"
+     ],
+     "price": 50.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra onion",
+      "parcel",
+      "kurkuriya"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "fish-roll",
+     "name": "Fish Roll",
+     "aliases": [
+      "maas roll",
+      "fish kathi roll",
+      "crispy fish roll",
+      "ফিছ ৰোল",
+      "মাছৰ ৰোল"
+     ],
+     "price": 70.0,
+     "unit": "piece",
+     "modifiers": [
+      "bina sauce",
+      "extra kasundi",
+      "parcel",
+      "double egg"
+     ],
+     "modifier_prices": {
+      "double egg": 15.0
+     }
+    },
+    {
+     "id": "fish-kabab",
+     "name": "Fish Kabab",
+     "aliases": [
+      "fish kebab",
+      "maas kabab",
+      "mach kebab",
+      "fish tikka fry",
+      "ফিছ কাবাব",
+      "মাছৰ কাবাব"
+     ],
+     "price": 90.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra onion",
+      "parcel",
+      "spicy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "prawn-fry",
+     "name": "Prawn Fry",
+     "aliases": [
+      "chingri fry",
+      "misa maas fry",
+      "chingri bhaja",
+      "prawn cutlet",
+      "মিছা মাছ ভাজা",
+      "চিংৰী ফ্ৰাই"
+     ],
+     "price": 110.0,
+     "unit": "plate",
+     "modifiers": [
+      "parcel",
+      "extra lemon",
+      "crispy"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m34",
+   "shop_type": "dry fruits and spices store (sold by weight)",
+   "region": "Gurugram, Haryana",
+   "primary_language": "english",
+   "items": [
+    {
+     "id": "california-almonds",
+     "name": "California Almonds",
+     "aliases": [
+      "badam",
+      "california badam",
+      "almonds",
+      "american almonds",
+      "plain badam",
+      "almond nut"
+     ],
+     "price": 230.0,
+     "unit": "gram",
+     "modifiers": [
+      "roasted",
+      "salted",
+      "raw"
+     ],
+     "modifier_prices": {
+      "roasted": 20.0,
+      "salted": 20.0
+     }
+    },
+    {
+     "id": "mamra-almonds",
+     "name": "Mamra Almonds",
+     "aliases": [
+      "mamra badam",
+      "irani badam",
+      "mamra giri",
+      "afghani mamra",
+      "mamra",
+      "desi badam"
+     ],
+     "price": 750.0,
+     "unit": "gram",
+     "modifiers": [
+      "raw",
+      "premium quality"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "whole-cashews",
+     "name": "Whole Cashews W240",
+     "aliases": [
+      "kaju",
+      "whole kaju",
+      "plain kaju",
+      "cashew nuts",
+      "w240 kaju",
+      "w240 cashews"
+     ],
+     "price": 260.0,
+     "unit": "gram",
+     "modifiers": [
+      "roasted salted",
+      "roasted",
+      "raw"
+     ],
+     "modifier_prices": {
+      "roasted salted": 25.0,
+      "roasted": 20.0
+     }
+    },
+    {
+     "id": "split-cashews",
+     "name": "Split Cashews",
+     "aliases": [
+      "tukda kaju",
+      "kaju tukda",
+      "broken cashews",
+      "split kaju",
+      "curry kaju",
+      "cashew pieces"
+     ],
+     "price": 190.0,
+     "unit": "gram",
+     "modifiers": [
+      "raw",
+      "cleaned"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "green-cardamom",
+     "name": "Green Cardamom",
+     "aliases": [
+      "chhoti elaichi",
+      "hari elaichi",
+      "green elaichi",
+      "cardamom",
+      "chhoti ilaychi",
+      "elaichi"
+     ],
+     "price": 380.0,
+     "unit": "gram",
+     "modifiers": [
+      "bold size",
+      "regular size"
+     ],
+     "modifier_prices": {
+      "bold size": 40.0
+     }
+    },
+    {
+     "id": "black-cardamom",
+     "name": "Black Cardamom",
+     "aliases": [
+      "badi elaichi",
+      "kali elaichi",
+      "moti elaichi",
+      "black elaichi",
+      "brown cardamom",
+      "badi ilaychi"
+     ],
+     "price": 220.0,
+     "unit": "gram",
+     "modifiers": [
+      "whole",
+      "regular"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "kashmiri-walnut-kernels",
+     "name": "Kashmiri Walnut Kernels",
+     "aliases": [
+      "akhrot giri",
+      "walnuts",
+      "kashmiri akhrot",
+      "walnut giri",
+      "akhrot",
+      "walnut halves"
+     ],
+     "price": 320.0,
+     "unit": "gram",
+     "modifiers": [
+      "vacuum pack",
+      "regular pack"
+     ],
+     "modifier_prices": {
+      "vacuum pack": 15.0
+     }
+    },
+    {
+     "id": "salted-pistachios",
+     "name": "Salted Pistachios",
+     "aliases": [
+      "namkeen pista",
+      "pista",
+      "roasted pista",
+      "salted pista",
+      "pistachios",
+      "iranian pista"
+     ],
+     "price": 310.0,
+     "unit": "gram",
+     "modifiers": [
+      "extra salted",
+      "light salt"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "black-pepper",
+     "name": "Whole Black Pepper",
+     "aliases": [
+      "kali mirch",
+      "sabut kali mirch",
+      "black peppercorn",
+      "peppercorns",
+      "black pepper",
+      "gol mirch"
+     ],
+     "price": 180.0,
+     "unit": "gram",
+     "modifiers": [
+      "coarse ground",
+      "whole"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "cloves",
+     "name": "Whole Cloves",
+     "aliases": [
+      "laung",
+      "sabut laung",
+      "lavang",
+      "clove buds",
+      "indian cloves",
+      "long"
+     ],
+     "price": 260.0,
+     "unit": "gram",
+     "modifiers": [
+      "hand picked",
+      "regular"
+     ],
+     "modifier_prices": {
+      "hand picked": 20.0
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m35",
+   "shop_type": "pani puri cart",
+   "region": "Bengaluru, Karnataka",
+   "primary_language": "english",
+   "items": [
+    {
+     "id": "pani-puri",
+     "name": "Pani Puri",
+     "aliases": [
+      "panipuri",
+      "golgappa",
+      "gol gappa",
+      "puchka",
+      "paani poori",
+      "gol gappe"
+     ],
+     "price": 40.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra spicy",
+      "sweet pani only",
+      "no onion",
+      "parcel",
+      "sukha puri extra"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0,
+      "sukha puri extra": 5.0
+     }
+    },
+    {
+     "id": "masala-puri",
+     "name": "Masala Puri",
+     "aliases": [
+      "masal puri",
+      "bangalore masala puri",
+      "hot masala puri",
+      "masalpuri",
+      "spicy peas puri"
+     ],
+     "price": 45.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra spicy",
+      "less spicy",
+      "extra sev",
+      "no onion",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra sev": 5.0,
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "sev-puri",
+     "name": "Sev Puri",
+     "aliases": [
+      "sevpoori",
+      "sev batata puri",
+      "shev puri",
+      "sev potato puri",
+      "crispy sev puri"
+     ],
+     "price": 50.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra sweet chutney",
+      "extra spicy",
+      "extra sev",
+      "no onion",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra sev": 5.0,
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "dahi-puri",
+     "name": "Dahi Puri",
+     "aliases": [
+      "dahi batata puri",
+      "dahipuri",
+      "curd puri",
+      "dahi sev puri",
+      "sweet curd puri"
+     ],
+     "price": 60.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra dahi",
+      "extra sweet",
+      "no spicy",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra dahi": 10.0,
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "bhel-puri",
+     "name": "Bhel Puri",
+     "aliases": [
+      "bhelpuri",
+      "bhel",
+      "dry bhel",
+      "bombay bhel puri",
+      "spicy bhel"
+     ],
+     "price": 45.0,
+     "unit": "plate",
+     "modifiers": [
+      "dry mix",
+      "extra chutney",
+      "no onion",
+      "extra sev",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra sev": 5.0,
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "sukha-puri",
+     "name": "Sukha Puri",
+     "aliases": [
+      "sookha puri",
+      "dry masala puri",
+      "dry puri",
+      "masala papdi",
+      "plain sukha puri"
+     ],
+     "price": 30.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra sev",
+      "spicy dry mix",
+      "less spicy",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra sev": 5.0,
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "aloo-chaat",
+     "name": "Aloo Chaat",
+     "aliases": [
+      "alu chaat",
+      "potato chaat",
+      "fried aloo chaat",
+      "crispy aloo chaat"
+     ],
+     "price": 50.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra chutney",
+      "less spicy",
+      "no onion",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "dahi-papdi-chaat",
+     "name": "Dahi Papdi Chaat",
+     "aliases": [
+      "papdi chaat",
+      "dahi papdi",
+      "dahi chaat",
+      "papri chaat",
+      "curd papdi"
+     ],
+     "price": 60.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra curd",
+      "extra sweet",
+      "no chilly",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra curd": 10.0,
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "samosa-chaat",
+     "name": "Samosa Chaat",
+     "aliases": [
+      "samosa masala",
+      "crushed samosa chaat",
+      "chola samosa chaat",
+      "hot samosa chaat"
+     ],
+     "price": 55.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra spicy",
+      "extra curd",
+      "no onion",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra curd": 10.0,
+      "parcel": 5.0
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m36",
+   "shop_type": "egg and omelette cart",
+   "region": "Tiruchirappalli, Tamil Nadu",
+   "primary_language": "tamil",
+   "items": [
+    {
+     "id": "single-egg-omelette",
+     "name": "Single Egg Omelette",
+     "aliases": [
+      "single omelette",
+      "oru mutta omelette",
+      "oru mutta omlet",
+      "omlet",
+      "சிங்கிள் ஆம்லெட்",
+      "ஒரு முட்டை ஆம்லெட்"
+     ],
+     "price": 20.0,
+     "unit": "piece",
+     "modifiers": [
+      "extra milagu",
+      "parcel",
+      "venthayamaari",
+      "well done"
+     ],
+     "modifier_prices": {
+      "parcel": 2.0
+     }
+    },
+    {
+     "id": "double-egg-omelette",
+     "name": "Double Egg Omelette",
+     "aliases": [
+      "double omelette",
+      "rendu mutta omelette",
+      "double omlet",
+      "rendu mutta omlet",
+      "டபுள் ஆம்லெட்",
+      "இரண்டு முட்டை ஆம்லெட்"
+     ],
+     "price": 35.0,
+     "unit": "piece",
+     "modifiers": [
+      "extra milagu",
+      "parcel",
+      "kammi kaaram",
+      "venkayam athigam"
+     ],
+     "modifier_prices": {
+      "parcel": 2.0
+     }
+    },
+    {
+     "id": "egg-kalakki",
+     "name": "Egg Kalakki",
+     "aliases": [
+      "kalakki",
+      "mutta kalakki",
+      "salna kalakki",
+      "soft kalakki",
+      "முட்டை கலக்கி",
+      "கலக்கி"
+     ],
+     "price": 25.0,
+     "unit": "piece",
+     "modifiers": [
+      "extra salna",
+      "parcel",
+      "semi boiled"
+     ],
+     "modifier_prices": {
+      "parcel": 2.0
+     }
+    },
+    {
+     "id": "egg-poriyal",
+     "name": "Egg Podimas",
+     "aliases": [
+      "mutta podimas",
+      "egg bhurji",
+      "podimas",
+      "mutta poriyal",
+      "முட்டை பொடிமாஸ்",
+      "பொடிமாஸ்"
+     ],
+     "price": 30.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra onion",
+      "parcel",
+      "kammi kaaram"
+     ],
+     "modifier_prices": {
+      "parcel": 2.0
+     }
+    },
+    {
+     "id": "half-boil",
+     "name": "Half Boil Egg",
+     "aliases": [
+      "half boil",
+      "half boiled egg",
+      "bulls eye",
+      "oru half boil",
+      "ஹாப் பாயில்",
+      "முட்டை ஹாப் பாயில்"
+     ],
+     "price": 20.0,
+     "unit": "piece",
+     "modifiers": [
+      "pepper thookala",
+      "salt kammi",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "parcel": 2.0
+     }
+    },
+    {
+     "id": "full-boil",
+     "name": "Full Boil Egg",
+     "aliases": [
+      "boiled egg",
+      "avicha mutta",
+      "avitha mutta",
+      "full boil",
+      "அவிச்ச முட்டை",
+      "முழு பாயில்"
+     ],
+     "price": 15.0,
+     "unit": "piece",
+     "modifiers": [
+      "pepper podu",
+      "cut panni",
+      "parcel"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "egg-bread-toast",
+     "name": "Egg Bread Toast",
+     "aliases": [
+      "bread omelette",
+      "bread omlet",
+      "egg bread",
+      "mutta bread toast",
+      "பிரட் ஆம்லெட்",
+      "பிரெட் டோஸ்ட்"
+     ],
+     "price": 40.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra butter",
+      "kammi kaaram",
+      "parcel",
+      "cheese"
+     ],
+     "modifier_prices": {
+      "extra butter": 10.0,
+      "cheese": 15.0,
+      "parcel": 3.0
+     }
+    },
+    {
+     "id": "egg-kothu-parotta",
+     "name": "Egg Kothu Parotta",
+     "aliases": [
+      "mutta kothu parotta",
+      "mutta kothu",
+      "egg kothu",
+      "kothu parotta",
+      "முட்டை கொத்து பரோட்டா",
+      "கொத்து பரோட்டா"
+     ],
+     "price": 80.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra salna",
+      "nalla kaarama",
+      "parcel",
+      "less oil"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "egg-mass",
+     "name": "Egg Mass",
+     "aliases": [
+      "mutta mass",
+      "egg boiled fry",
+      "avicha mutta fry",
+      "mass fry",
+      "முட்டை மாஸ்",
+      "மாஸ்"
+     ],
+     "price": 35.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra spicy",
+      "parcel",
+      "crunchy"
+     ],
+     "modifier_prices": {
+      "parcel": 2.0
+     }
+    }
+   ]
+  },
+  {
+   "menu_id": "m37",
+   "shop_type": "snacks and farsan shop",
+   "region": "Mysuru, Karnataka",
+   "primary_language": "kannada",
+   "items": [
+    {
+     "id": "congress-kadlekai",
+     "name": "Congress Kadlekai",
+     "aliases": [
+      "congress peanut",
+      "congress peanuts",
+      "kadlekai congress",
+      "ಕಾಂಗ್ರೆಸ್ ಕಡಲೆಕಾಯಿ",
+      "ಕಾಂಗ್ರೆಸ್ ಕಡ್ಲೆಕಾಯಿ",
+      "masala peanut",
+      "congress beeja"
+     ],
+     "price": 40.0,
+     "unit": "packet",
+     "modifiers": [
+      "khara jaasthi",
+      "swalpa khara",
+      "parcel"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "masala-kadlekai",
+     "name": "Masala Kadlekai",
+     "aliases": [
+      "masala peanuts",
+      "fried masala peanut",
+      "kadlekai masala",
+      "ಮಸಾಲ ಕಡಲೆಕಾಯಿ",
+      "ಮಸಾಲಾ ಕಡ್ಲೆಕಾಯಿ",
+      "khara kadle"
+     ],
+     "price": 35.0,
+     "unit": "packet",
+     "modifiers": [
+      "parcel",
+      "extra crisp"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "kodubale",
+     "name": "Kodubale",
+     "aliases": [
+      "kodbale",
+      "ring murukku",
+      "khara kodubale",
+      "ಕೊಡುಬಳೆ",
+      "ಕೊಡಬಳೆ",
+      "crunchy kodbale"
+     ],
+     "price": 50.0,
+     "unit": "packet",
+     "modifiers": [
+      "parcel",
+      "fresh packet"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "chiroti-pheni",
+     "name": "Chiroti Pheni",
+     "aliases": [
+      "pheni",
+      "feni",
+      "peni",
+      "chiroti feni",
+      "ಫೇಣಿ",
+      "ಚಿರೋಟಿ ಫೇಣಿ",
+      "sakkare pheni"
+     ],
+     "price": 60.0,
+     "unit": "packet",
+     "modifiers": [
+      "with sugar powder",
+      "extra sugar powder"
+     ],
+     "modifier_prices": {
+      "extra sugar powder": 10.0
+     }
+    },
+    {
+     "id": "mysore-pak",
+     "name": "Mysore Pak",
+     "aliases": [
+      "mysuru pak",
+      "mysorpak",
+      "soft mysore pak",
+      "ಮೈಸೂರು ಪಾಕ್",
+      "ಮೈಸೂರ್ ಪಾಕ್",
+      "ghee mysore pak"
+     ],
+     "price": 80.0,
+     "unit": "piece",
+     "modifiers": [
+      "parcel",
+      "gift box"
+     ],
+     "modifier_prices": {
+      "gift box": 15.0
+     }
+    },
+    {
+     "id": "nippattu",
+     "name": "Nippattu",
+     "aliases": [
+      "nipattu",
+      "thattai",
+      "nippat",
+      "ನಿಪ್ಪಟ್ಟು",
+      "ನಿಪ್ಪಟ್",
+      "khara nippattu"
+     ],
+     "price": 45.0,
+     "unit": "packet",
+     "modifiers": [
+      "extra khara",
+      "parcel"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "nippattu-masale",
+     "name": "Nippattu Masale",
+     "aliases": [
+      "nippat masala",
+      "masala nippattu",
+      "nippattu bhelpuri",
+      "ನಿಪ್ಪಟ್ಟು ಮಸಾಲೆ",
+      "ನಿಪ್ಪಟ್ ಮಸಾಲ",
+      "nipattu chaat"
+     ],
+     "price": 30.0,
+     "unit": "plate",
+     "modifiers": [
+      "khara jaasthi",
+      "bina onion",
+      "extra carrot",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra carrot": 5.0
+     }
+    },
+    {
+     "id": "khara-boondi",
+     "name": "Khara Boondi",
+     "aliases": [
+      "kara boondi",
+      "spicy boondi",
+      "boondi mixture",
+      "ಖಾರ ಬೂಂದಿ",
+      "ಖಾರಾ ಬೂಂದಿ",
+      "masala boondi"
+     ],
+     "price": 45.0,
+     "unit": "packet",
+     "modifiers": [
+      "parcel",
+      "less spicy"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "sweet-boondi",
+     "name": "Sweet Boondi",
+     "aliases": [
+      "meetha boondi",
+      "sakkarai boondi",
+      "sweet bundi",
+      "ಸಿಹಿ ಬೂಂದಿ",
+      "ಸ್ವೀಟ್ ಬೂಂದಿ",
+      "kesar boondi"
+     ],
+     "price": 50.0,
+     "unit": "packet",
+     "modifiers": [
+      "parcel"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "avalakki-mixture",
+     "name": "Avalakki Mixture",
+     "aliases": [
+      "poha mixture",
+      "aval mixture",
+      "chiwda",
+      "ಅವಲಕ್ಕಿ ಮಿಕ್ಸರ್",
+      "ಅವಲಕ್ಕಿ ಮಿಕ್ಸ್ಚರ್",
+      "khara avalakki"
+     ],
+     "price": 40.0,
+     "unit": "packet",
+     "modifiers": [
+      "parcel",
+      "fresh pack"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m38",
+   "shop_type": "biryani counter",
+   "region": "Kannur, Kerala",
+   "primary_language": "malayalam",
+   "items": [
+    {
+     "id": "thalassery-chicken-biryani",
+     "name": "Thalassery Chicken Biryani",
+     "aliases": [
+      "thalassery biryani",
+      "dum biryani",
+      "chicken dum biryani",
+      "kannur chicken biryani",
+      "തലശ്ശേരി ചിക്കൻ ബിരിയാണി",
+      "ചിക്കൻ ബിരിയാണി"
+     ],
+     "price": 180.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra rice",
+      "parcel",
+      "double masala"
+     ],
+     "modifier_prices": {
+      "extra rice": 40.0,
+      "parcel": 10.0
+     }
+    },
+    {
+     "id": "thalassery-mutton-biryani",
+     "name": "Thalassery Mutton Biryani",
+     "aliases": [
+      "mutton biryani",
+      "kannur mutton biryani",
+      "thalassery mutton",
+      "aattirachi biryani",
+      "തലശ്ശേരി മട്ടൻ ബിരിയാണി",
+      "മട്ടൻ ബിരിയാണി"
+     ],
+     "price": 260.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra rice",
+      "parcel",
+      "double masala"
+     ],
+     "modifier_prices": {
+      "extra rice": 40.0,
+      "parcel": 10.0
+     }
+    },
+    {
+     "id": "thalassery-beef-biryani",
+     "name": "Thalassery Beef Biryani",
+     "aliases": [
+      "beef dum biryani",
+      "kannur beef biryani",
+      "thalassery beef",
+      "beef biriyani",
+      "തലശ്ശേരി ബീഫ് ബിരിയാണി",
+      "ബീഫ് ബിരിയാണി"
+     ],
+     "price": 170.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra rice",
+      "parcel",
+      "double masala"
+     ],
+     "modifier_prices": {
+      "extra rice": 40.0,
+      "parcel": 10.0
+     }
+    },
+    {
+     "id": "chemmeen-biryani",
+     "name": "Chemmeen Biryani",
+     "aliases": [
+      "prawns biryani",
+      "prawn biryani",
+      "chemmeen biriyani",
+      "shrimp biryani",
+      "ചെമ്മീൻ ബിരിയാണി",
+      "പ്രോൺസ് ബിരിയാണി"
+     ],
+     "price": 240.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra rice",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra rice": 40.0,
+      "parcel": 10.0
+     }
+    },
+    {
+     "id": "kannur-neypathiri",
+     "name": "Kannur Neypathiri",
+     "aliases": [
+      "neypathal",
+      "ney pathiri",
+      "fried pathiri",
+      "poricha pathiri",
+      "നെയ്പ്പത്തിരി",
+      "നെയ്പത്തൽ"
+     ],
+     "price": 12.0,
+     "unit": "piece",
+     "modifiers": [
+      "parcel",
+      "choodode"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "chicken-varutharacha-curry",
+     "name": "Chicken Varutharacha Curry",
+     "aliases": [
+      "varutharacha chicken",
+      "nadan chicken curry",
+      "kannur chicken curry",
+      "chicken gravy",
+      "ചിക്കൻ വറുത്തരച്ച കറി",
+      "വറുത്തരച്ച കോഴിക്കറി"
+     ],
+     "price": 150.0,
+     "unit": "plate",
+     "modifiers": [
+      "parcel",
+      "less spicy"
+     ],
+     "modifier_prices": {
+      "parcel": 10.0
+     }
+    },
+    {
+     "id": "kannur-ayala-porichathu",
+     "name": "Kannur Ayala Porichathu",
+     "aliases": [
+      "ayala fry",
+      "mackerel fry",
+      "meen porichathu",
+      "fried ayala",
+      "അയല പൊരിച്ചത്",
+      "അയല ഫ്രൈ"
+     ],
+     "price": 100.0,
+     "unit": "piece",
+     "modifiers": [
+      "parcel",
+      "kooduthal morinjathu"
+     ],
+     "modifier_prices": {
+      "parcel": 5.0
+     }
+    },
+    {
+     "id": "biryani-rice",
+     "name": "Biryani Rice",
+     "aliases": [
+      "khushka",
+      "kushka",
+      "plain biryani rice",
+      "neychoru plain",
+      "ബിരിയാണി റൈസ്",
+      "കുഷ്ക"
+     ],
+     "price": 90.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra gravy",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra gravy": 20.0,
+      "parcel": 10.0
+     }
+    },
+    {
+     "id": "jeeraka-vellam",
+     "name": "Jeeraka Vellam",
+     "aliases": [
+      "jeera water",
+      "jeerakam vellam",
+      "choodu vellam",
+      "jeera vellam",
+      "ജീരക വെള്ളം",
+      "ചൂടുവെള്ളം"
+     ],
+     "price": 10.0,
+     "unit": "cup",
+     "modifiers": [
+      "choodode",
+      "aarumunpe"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m39",
+   "shop_type": "dosa and idli stall",
+   "region": "Jalandhar, Punjab",
+   "primary_language": "punjabi",
+   "items": [
+    {
+     "id": "plain-dosa",
+     "name": "Plain Dosa",
+     "aliases": [
+      "plain dosa",
+      "sada dosa",
+      "simple dosa",
+      "plain dhosa",
+      "ਪਲੇਨ ਡੋਸਾ",
+      "ਸਾਦਾ ਡੋਸਾ"
+     ],
+     "price": 70.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra sambar",
+      "extra chutney",
+      "crispy",
+      "butter",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "butter": 15.0,
+      "parcel": 10.0
+     }
+    },
+    {
+     "id": "masala-dosa",
+     "name": "Masala Dosa",
+     "aliases": [
+      "masala dosa",
+      "alu dosa",
+      "masala dhosa",
+      "aloo masala dosa",
+      "ਮਸਾਲਾ ਡੋਸਾ",
+      "ਆਲੂ ਡੋਸਾ"
+     ],
+     "price": 90.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra sambar",
+      "extra chutney",
+      "crispy",
+      "butter",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "butter": 15.0,
+      "parcel": 10.0
+     }
+    },
+    {
+     "id": "paneer-masala-dosa",
+     "name": "Paneer Masala Dosa",
+     "aliases": [
+      "paneer dosa",
+      "paneer masala dosa",
+      "cottage cheese dosa",
+      "punjabi paneer dosa",
+      "ਪਨੀਰ ਡੋਸਾ",
+      "ਪਨੀਰ ਮਸਾਲਾ ਡੋਸਾ"
+     ],
+     "price": 130.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra paneer",
+      "extra butter",
+      "crispy",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "extra paneer": 30.0,
+      "extra butter": 15.0,
+      "parcel": 10.0
+     }
+    },
+    {
+     "id": "mysore-masala-dosa",
+     "name": "Mysore Masala Dosa",
+     "aliases": [
+      "mysore dosa",
+      "mysore masala dosa",
+      "red chutney dosa",
+      "mysore masala",
+      "ਮੈਸੂਰ ਡੋਸਾ",
+      "ਮੈਸੂਰ ਮਸਾਲਾ ਡੋਸਾ"
+     ],
+     "price": 110.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra spicy",
+      "extra sambar",
+      "butter",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "butter": 15.0,
+      "parcel": 10.0
+     }
+    },
+    {
+     "id": "steam-idli",
+     "name": "Steam Idli",
+     "aliases": [
+      "steam idli",
+      "idli sambar",
+      "plain idli",
+      "steamed idli",
+      "idli plate",
+      "ਇਡਲੀ",
+      "ਸਟੀਮ ਇਡਲੀ",
+      "ਇਡਲੀ ਸਾਂਭਰ"
+     ],
+     "price": 60.0,
+     "unit": "plate",
+     "modifiers": [
+      "extra sambar",
+      "extra coconut chutney",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "parcel": 10.0
+     }
+    },
+    {
+     "id": "fried-idli",
+     "name": "Fried Idli",
+     "aliases": [
+      "fried idli",
+      "masala fried idli",
+      "fry idli",
+      "tali idli",
+      "ਤਲੀ ਹੋਈ ਇਡਲੀ",
+      "ਫਰਾਈਡ ਇਡਲੀ"
+     ],
+     "price": 80.0,
+     "unit": "plate",
+     "modifiers": [
+      "kam mirch",
+      "extra spicy",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "parcel": 10.0
+     }
+    },
+    {
+     "id": "medu-vada",
+     "name": "Medu Vada",
+     "aliases": [
+      "medu vada",
+      "vada sambar",
+      "sambhar vada",
+      "mendhu vada",
+      "ਵੜਾ",
+      "ਮੇਦੂ ਵੜਾ",
+      "ਵੜਾ ਸਾਂਭਰ"
+     ],
+     "price": 70.0,
+     "unit": "plate",
+     "modifiers": [
+      "crispy",
+      "extra sambar",
+      "extra chutney",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "parcel": 10.0
+     }
+    },
+    {
+     "id": "onion-uttapam",
+     "name": "Onion Uttapam",
+     "aliases": [
+      "onion uttapam",
+      "pyaz uttapam",
+      "pyaaz uthappa",
+      "onion uthappam",
+      "ਉਤਪਮ",
+      "ਪਿਆਜ਼ ਉਤਪਮ"
+     ],
+     "price": 100.0,
+     "unit": "plate",
+     "modifiers": [
+      "butter",
+      "extra sambar",
+      "kam crispy",
+      "parcel"
+     ],
+     "modifier_prices": {
+      "butter": 15.0,
+      "parcel": 10.0
+     }
+    },
+    {
+     "id": "filter-coffee",
+     "name": "Filter Coffee",
+     "aliases": [
+      "filter coffee",
+      "south indian coffee",
+      "madras filter coffee",
+      "kaapi",
+      "ਫਿਲਟਰ ਕੌਫ਼ੀ",
+      "ਕੌਫ਼ੀ"
+     ],
+     "price": 30.0,
+     "unit": "cup",
+     "modifiers": [
+      "kam cheeni",
+      "strong",
+      "bina cheeni"
+     ],
+     "modifier_prices": {}
+    }
+   ]
+  },
+  {
+   "menu_id": "m40",
+   "shop_type": "juice and lassi bar",
+   "region": "Bhopal old city, Madhya Pradesh",
+   "primary_language": "urdu",
+   "items": [
+    {
+     "id": "meethi-lassi",
+     "name": "Meethi Lassi",
+     "aliases": [
+      "sweet lassi",
+      "plain lassi",
+      "punjabi lassi",
+      "lassi",
+      "میٹھی لسی",
+      "لسی"
+     ],
+     "price": 40.0,
+     "unit": "cup",
+     "modifiers": [
+      "kam cheeni",
+      "bina baraf",
+      "extra malai"
+     ],
+     "modifier_prices": {
+      "extra malai": 10.0
+     }
+    },
+    {
+     "id": "namkeen-lassi",
+     "name": "Namkeen Lassi",
+     "aliases": [
+      "salted lassi",
+      "salt lassi",
+      "namak wali lassi",
+      "chaach",
+      "نمکین لسی",
+      "چھاش"
+     ],
+     "price": 35.0,
+     "unit": "cup",
+     "modifiers": [
+      "extra zeera",
+      "bina baraf",
+      "patla"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "mango-lassi",
+     "name": "Mango Lassi",
+     "aliases": [
+      "aam lassi",
+      "mango shake lassi",
+      "aam ki lassi",
+      "مینگو لسی",
+      "آم لسی"
+     ],
+     "price": 60.0,
+     "unit": "cup",
+     "modifiers": [
+      "kam meetha",
+      "extra malai",
+      "bina baraf"
+     ],
+     "modifier_prices": {
+      "extra malai": 10.0
+     }
+    },
+    {
+     "id": "mosambi-juice",
+     "name": "Mosambi Juice",
+     "aliases": [
+      "sweet lime juice",
+      "mosambi",
+      "mousambi juice",
+      "mausami",
+      "موسمبی جوس",
+      "موسمی کا رس"
+     ],
+     "price": 50.0,
+     "unit": "cup",
+     "modifiers": [
+      "bina barf",
+      "namak daal ke",
+      "kala namak",
+      "bina cheeni"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "orange-juice",
+     "name": "Orange Juice",
+     "aliases": [
+      "santra juice",
+      "santre ka juice",
+      "narangi juice",
+      "اورنج جوس",
+      "سنگترے کا جوس"
+     ],
+     "price": 60.0,
+     "unit": "cup",
+     "modifiers": [
+      "kala namak",
+      "bina barf",
+      "bina cheeni"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "anar-juice",
+     "name": "Anar Juice",
+     "aliases": [
+      "pomegranate juice",
+      "anaar juice",
+      "dalim juice",
+      "انار جوس",
+      "انار کا جوس"
+     ],
+     "price": 80.0,
+     "unit": "cup",
+     "modifiers": [
+      "kala namak",
+      "bina barf",
+      "mix mosambi"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "ganga-jamuna-juice",
+     "name": "Ganga Jamuna Juice",
+     "aliases": [
+      "ganga jamuna",
+      "mosambi santra mix",
+      "mix citrus juice",
+      "گنگا جمنا جوس",
+      "گنگا جمنا"
+     ],
+     "price": 60.0,
+     "unit": "cup",
+     "modifiers": [
+      "kala namak",
+      "bina barf",
+      "extra meetha"
+     ],
+     "modifier_prices": {}
+    },
+    {
+     "id": "banana-shake",
+     "name": "Banana Shake",
+     "aliases": [
+      "kela shake",
+      "keledoodh",
+      "banana milkshake",
+      "کیلا شیک",
+      "بنانا شیک"
+     ],
+     "price": 40.0,
+     "unit": "cup",
+     "modifiers": [
+      "kam cheeni",
+      "bina baraf",
+      "extra kaju kismis"
+     ],
+     "modifier_prices": {
+      "extra kaju kismis": 15.0
+     }
+    },
+    {
+     "id": "rooh-afza-sharbat",
+     "name": "Rooh Afza Sharbat",
+     "aliases": [
+      "roohafza",
+      "gulab sharbat",
+      "rooh afza milk",
+      "روح افزا",
+      "روح افزہ شربت"
+     ],
+     "price": 30.0,
+     "unit": "cup",
+     "modifiers": [
+      "doodh mein",
+      "paani mein",
+      "extra baraf"
+     ],
+     "modifier_prices": {
+      "doodh mein": 15.0
+     }
+    }
+   ]
+  }
+ ]
+}

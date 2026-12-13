@@ -1,0 +1,18 @@
+{
+ "_note": "Default style anchors written by hand in the shape of Sarvam Saaras v4 codemix output. Replace or extend with real recordings' transcripts (same shape) for better realism.",
+ "examples": [
+  {"language": "hindi", "customer": ["भैया 2 मसाला चाय देना, एक में चीनी कम", "नहीं नहीं 3 कर दो", "एक plate maggi extra cheese", "और 1 coffee sugar free", "आधा किलो चीनी"], "operator": ["चाय कड़क चलेगी?", "maggi spicy?", "और कुछ?"]},
+  {"language": "marathi", "customer": ["दादा 2 वडा पाव द्या", "एक cutting चहा आणि 1 bun maska", "नको, coffee cancel करा", "भाऊ अजून एक"], "operator": ["चहा कडक का?", "पाव toast करू?"]},
+  {"language": "bengali", "customer": ["দাদা 2টো সিঙ্গারা আর 1 cup coffee", "একটা চা চিনি ছাড়া", "না না 3টে করে দিন", "সব cancel"], "operator": ["চা চিনি দিয়ে?", "আর কিছু লাগবে?"]},
+  {"language": "tamil", "customer": ["அண்ணா 2 masala dosa", "ஒரு filter coffee sugar கம்மியா", "வேண்டாம் அந்த vada cancel", "இன்னொரு tea", "ஆமா"], "operator": ["dosa crispy venuma?", "vada kuda?"]},
+  {"language": "telugu", "customer": ["అన్నా 2 plate idli", "ఒక coffee sugar లేకుండా", "వద్దు అది cancel", "ఇంకొక vada"], "operator": ["chutney extra kavala?", "inka emaina?"]},
+  {"language": "kannada", "customer": ["ಅಣ್ಣ 2 masala dosa ಕೊಡಿ", "ಒಂದು coffee sugar ಕಮ್ಮಿ", "ಬೇಡ cancel ಮಾಡಿ", "ಇನ್ನೊಂದು vada"], "operator": ["dosa ghee roast beka?", "bere enu beku?"]},
+  {"language": "malayalam", "customer": ["ചേട്ടാ 2 chaya", "ഒരു parotta കൂടി", "വേണ്ട cancel", "beef fry ഒന്ന്"], "operator": ["chaya madhuram kurachu?", "vere enthenkilum?"]},
+  {"language": "gujarati", "customer": ["ભાઈ 2 plate khaman આપો", "એક masala chai ઓછી ખાંડ", "ના cancel કરો", "હજુ એક fafda"], "operator": ["chutney joie?", "biju kai?"]},
+  {"language": "punjabi", "customer": ["ਪਾਜੀ 2 aloo paratha extra butter", "ਇੱਕ lassi ਮਿੱਠੀ", "ਨਹੀਂ cancel ਕਰ ਦਿਓ", "ਇੱਕ ਹੋਰ chai"], "operator": ["makhan naal?", "hor kuj?"]},
+  {"language": "odia", "customer": ["ଭାଇ 2 plate gupchup", "ଗୋଟେ dahibara aloo dum", "ନାହିଁ cancel", "ଆଉ ଗୋଟେ chai"], "operator": ["jhaala kariba?", "au kichhi?"]},
+  {"language": "assamese", "customer": ["দাদা 2 cup চাহ দিয়ক", "এটা momo plate", "নালাগে cancel কৰক", "আৰু এটা"], "operator": ["chah ot saini kom?", "aru ki lage?"]},
+  {"language": "urdu", "customer": ["بھائی 2 plate biryani", "ایک chai کم چینی", "نہیں cancel کر دو", "ایک اور kebab"], "operator": ["raita chahiye?", "aur kuch?"]},
+  {"language": "english", "customer": ["two masala dosa please", "one coffee no sugar", "cancel the vada", "make it three", "yes"], "operator": ["anything else?", "spicy okay?"]}
+ ]
+}

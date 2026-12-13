@@ -1,4 +1,5 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { getHisaab, getOrderHistory, type DaySummary, type OrderRecord } from '../api/auth'
 import { formatRupees } from '../lib/format'
 import { useCounterStore } from '../state/store'
 import type { Order, Unit } from '../types/contract'
@@ -13,7 +14,8 @@ interface ItemTotal {
 }
 
 // Today's paid orders → total sales, number of orders, best sellers.
-// Worked out here from the orders on this screen; the server's GET /hisaab can replace it.
+// Worked out here from the orders on this screen: used only when the server's
+// records (GET /api/hisaab) can't be read.
 function summarise(orders: Order[]) {
   const today = new Date().toDateString()
   const paid = orders.filter((o) => o.status === 'paid' && new Date(o.updated_at).toDateString() === today)
@@ -47,16 +49,79 @@ function Row({ label, value, strong = false }: { label: string; value: string; s
   )
 }
 
+function fromServer(day: DaySummary) {
+  return {
+    sales: day.total_sales,
+    count: day.order_count,
+    top: [...day.items].sort((a, b) => b.quantity - a.quantity).slice(0, TOP_ITEMS),
+  }
+}
+
+const STATUS_LABEL: Record<Order['status'], string> = {
+  live: 'chal raha',
+  confirmed: 'bill bana',
+  paid: 'paid',
+  discarded: 'cancel',
+}
+
+const time = (iso: string) => iso.slice(11, 16)
+
+// Every order today from the database, newest first: when, how much, what
+// happened to it and who did it. Survives restarts and counter resets.
+function Records({ records }: { records: OrderRecord[] }) {
+  if (records.length === 0) return null
+  return (
+    <>
+      <p className="h-9 pt-3 font-semibold text-steel-dark">Aaj ke orders</p>
+      {records.map((r) => {
+        const last = r.events.at(-1)
+        const items = r.order.lines.map((l) => `${l.quantity} ${l.name}`).join(', ')
+        return (
+          <div key={r.uid} className="flex min-h-9 items-end justify-between gap-3 pb-1">
+            <span className="min-w-0 truncate">
+              <span className="text-steel-dark">{time(r.created_at)}</span> {items || '—'}
+            </span>
+            <span className={`shrink-0 text-right ${r.order.status === 'discarded' ? 'text-steel-dark line-through' : 'font-semibold'}`}>
+              {formatRupees(r.order.total)}{' '}
+              <span className="text-label font-normal text-steel-dark">
+                {STATUS_LABEL[r.order.status]}
+                {last?.by ? ` · ${last.by}` : ''}
+              </span>
+            </span>
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
 export function HisaabSheet() {
   const open = useCounterStore((s) => s.hisaabOpen)
   const setOpen = useCounterStore((s) => s.setHisaabOpen)
   const orders = useCounterStore((s) => s.orders)
-  const { sales, count, top } = useMemo(() => summarise(Object.values(orders)), [orders])
+  const live = useCounterStore((s) => s.source === 'live')
+  const local = useMemo(() => summarise(Object.values(orders)), [orders])
+  const [server, setServer] = useState<{ day: DaySummary; records: OrderRecord[] } | null>(null)
+
+  // Read the day from the database each time the khata opens (and when slips change while open).
+  useEffect(() => {
+    if (!open || !live) return
+    let current = true
+    Promise.all([getHisaab(), getOrderHistory()]).then(
+      ([day, records]) => current && setServer({ day, records }),
+      () => current && setServer(null), // an older server or the fake one: use the screen's orders
+    )
+    return () => {
+      current = false
+    }
+  }, [open, live, orders])
+
+  const { sales, count, top } = server && live ? fromServer(server.day) : local
   const date = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
 
   return (
     <Sheet open={open} onClose={() => setOpen(false)} label="Aaj ka hisaab">
-      <div className="khata pt-9 pr-6 pb-6 pl-16 shadow-[4px_6px_0_var(--color-ink)]">
+      <div className="khata pt-9 pr-4 pb-6 pl-14 md:pr-6 md:pl-16 shadow-[4px_6px_0_var(--color-ink)]">
         {/* Heading written in the khata by hand, like the owner's own book */}
         <p className="font-hand h-9 text-title leading-9 text-carbon">Aaj ka hisaab, {date}</p>
 
@@ -77,6 +142,8 @@ export function HisaabSheet() {
         ) : (
           <p className="h-9 pt-3 text-steel-dark">Abhi tak koi bill paid nahi hua.</p>
         )}
+
+        {server && live && <Records records={server.records} />}
 
         <button
           type="button"

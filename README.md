@@ -120,7 +120,7 @@ flowchart LR
     C --> D{"Voice match<br/>CAM++ embeddings"}
     D -- operator --> E["Operator line<br/>kept as context"]
     D -- customer --> F["Speech to text<br/>Saaras v4 or Whisper"]
-    F --> G["Order reducer<br/>Gemini or rules"]
+    F --> G["Order reducer<br/>Gemma 4 E2B (local), Gemini or rules"]
     E -.-> G
     G --> H["Pricing and checks<br/>on the server, from the menu"]
     H -- order.updated --> I["Every screen<br/>slip scribbles, then prints"]
@@ -136,12 +136,19 @@ The full design, with the trade-offs: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE
 
 ## Basic mode and smart mode
 
+The **Smart** switch in the top bar (and in **Setup → Smart**) turns smart mode on or off, and says what is
+reading orders right now: **Smart ON · Gemma (local)**, **Smart ON · Gemini** or **Smart OFF · Rules**. The
+choice is saved on the server and survives a restart.
+
 | | Basic mode | Smart mode |
 |---|---|---|
-| **Needs** | nothing | `SARVAM_API_KEY`, `GEMINI_API_KEY` |
-| **Speech to text** | Whisper `small`, on the machine | Sarvam **Saaras v4** in `codemix` mode, menu items sent as keyterms |
-| **Reading the order** | Rule-based Hinglish reducer | **Gemini 3.5 Flash-Lite**, output held to a JSON schema |
+| **Needs** | nothing | a reader for orders: a local Gemma 4 E2B server, or `GEMINI_API_KEY`; optionally `SARVAM_API_KEY` |
+| **Speech to text** | Whisper `small`, on the machine | Sarvam **Saaras v4** in `codemix` mode, menu items sent as keyterms (Whisper if no Sarvam key) |
+| **Reading the order** | Rule-based reducer, instant | **Gemma 4 E2B** on this machine (`REDUCER_BACKEND=local`) or **Gemini 3.5 Flash-Lite** (`REDUCER_BACKEND=gemini`), output held to a JSON schema |
 | **Who is speaking** | Silero VAD + CAM++ voice embeddings, local ONNX | same |
+
+Each part falls back on its own: a missing Sarvam key just keeps Whisper listening, and a slow or failed
+model turn uses the rules for that one turn.
 
 The rule-based reducer is no toy. It passes 33 tests, covering:
 
@@ -151,6 +158,43 @@ The rule-based reducer is no toy. It passes 33 tests, covering:
 - Devanagari input ("दो चाय और एक समोसा")
 - the *do = two / do = give* trap
 - answers to operator questions
+
+## Reading orders on this machine: Gemma 4 E2B
+
+Smart mode can read orders with **Gemma 4 E2B** served locally by **vLLM**, first the base model, then a
+version fine-tuned on OrderSuno's own data, instead of Gemini. The server sends exactly the same prompt, menu
+and message either way.
+
+```bash
+BASE_MODEL=mlx-community/gemma-4-e2b-it-8bit scripts/local_llm/serve_vllm.sh base   # Mac: vLLM + Metal, port 8001
+# in .env: SMART_MODE=true  REDUCER_BACKEND=local  LOCAL_LLM_MODEL=gemma-4-e2b  LOCAL_LLM_TIMEOUT_S=15
+```
+
+On an M4 MacBook (16 GB) the 8-bit model reads a turn in about 5–7 s. A GPU server is much faster, and vLLM
+batches all the customers at the counter together. Setup, measurements and the fine-tuned model:
+**[docs/LOCAL_LLM.md](docs/LOCAL_LLM.md)**.
+
+### Training data and fine-tuning
+
+- **[scripts/data_pipeline/](scripts/data_pipeline/)** builds the training set:
+  - 40 shop menus across 12 Indian languages plus Indian English.
+  - Multi-turn counter conversations in the Saaras codemix transcript style, covering 21 scenarios
+    (corrections, removals, per-unit modifiers, weights, operator questions, crosstalk...).
+  - Every turn is checked in code against the same rules the server enforces.
+  - Roman (`translit`) and Whisper-style variants, and a test set of whole menus held out from training.
+- **[scripts/finetune/](scripts/finetune/)** is a Colab / Kaggle notebook that fine-tunes Gemma 4 E2B with
+  Unsloth (LoRA / QLoRA, both of Kaggle's T4s). It scores the model on the held-out menus before and after
+  training, and saves an adapter that vLLM serves as `ordersuno-e2b`.
+
+## Staff logins
+
+The counter needs a login. The first account, created on the login screen on first start or from
+`OWNER_USERNAME` / `OWNER_PASSWORD`, is the **owner**. The owner sets up the menu, UPI, operator voice and
+staff accounts. **Staff** run the counter: slips, bills, hisaab and the Smart switch.
+
+- Passwords are hashed with scrypt.
+- Sessions are HttpOnly cookies.
+- Repeated wrong passwords lock that username for five minutes.
 
 ## The counter screen: steel counter, carbon slips
 
@@ -171,7 +215,8 @@ Every dhaba already runs on objects: a yellow carbon-copy pad, a steel rail for 
 |---|---|
 | Frontend | React 19, TypeScript, Vite, Tailwind 4, Zustand, Framer Motion, AudioWorklet, installable PWA |
 | Backend | Python 3.11, FastAPI, WebSockets, Pydantic v2, SQLite |
-| Local AI | sherpa-onnx (Silero VAD, CAM++ speaker embeddings), faster-whisper |
+| Local AI | sherpa-onnx (Silero VAD, CAM++ speaker embeddings), faster-whisper, Gemma 4 E2B on vLLM (vllm-metal on Apple silicon) |
+| Training | Synthetic data pipeline (Python), Unsloth LoRA / QLoRA on Colab or Kaggle |
 | Cloud AI | Sarvam Saaras v4, Google Gemini with structured output |
 | Ship | Docker Compose; nginx serves the app and proxies `/api` and `/ws` |
 
@@ -180,14 +225,19 @@ Every dhaba already runs on objects: a yellow carbon-copy pad, a steel rail for 
 ```
 ordersuno/
 ├── docker-compose.yml       one command, port 3000
-├── web/                     React app: counter screen, slips, bill, mic, live socket
+├── web/                     React app: counter screen, slips, bill, mic, live socket, login
 ├── server/
 │   ├── app/main.py          REST under /api, live audio on /ws/counter
+│   ├── app/auth.py, db.py   staff accounts, logins, SQLite
 │   ├── app/pipeline/        VAD, voice-change split, speaker matching, audio session
 │   ├── app/asr/             Whisper (local) and Saaras (cloud)
-│   ├── app/reducer/         rules, Gemini, pricing, transliteration
-│   └── tests/               49 tests: reducer, Gemini contract, API flow
-└── docs/                    architecture, API reference, event contract
+│   ├── app/reducer/         rules, Gemini / local Gemma, pricing, transliteration
+│   └── tests/               88 tests: reducer, Gemini and local-model contracts, API flow, logins
+├── scripts/
+│   ├── data_pipeline/       menus → conversations → checks → train/test set → evaluation
+│   ├── finetune/            Unsloth notebook for Colab / Kaggle
+│   └── local_llm/           serve Gemma 4 E2B with vLLM, smoke test
+└── docs/                    architecture, API reference, event contract, local model guide
 ```
 
 ## Develop
@@ -198,7 +248,7 @@ cd server
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements-dev.txt
 uvicorn app.main:app --reload --port 8000
-pytest                                               # 49 tests, no keys or network needed
+pytest                                               # 88 tests, no keys or network needed
 
 # Frontend, in a second terminal
 cd web
@@ -216,7 +266,12 @@ Everything is optional. Copy [.env.example](.env.example) to `.env`:
 |---|---|---|
 | `GEMINI_API_KEY` | none | Smart order reading ([free key](https://aistudio.google.com/apikey)) |
 | `SARVAM_API_KEY` | none | Smart speech to text |
-| `SMART_MODE` | `false` | Start in smart mode |
+| `SMART_MODE` | `false` | Start in smart mode (once someone flips the Smart switch, the saved choice wins) |
+| `REDUCER_BACKEND` | `gemini` | `local` reads orders with Gemma 4 E2B on a vLLM / OpenAI-compatible server |
+| `LOCAL_LLM_BASE_URL` | `http://localhost:8001/v1` | Where the local model is served |
+| `LOCAL_LLM_MODEL` | `gemma-4-e2b` | `ordersuno-e2b` for the fine-tuned adapter |
+| `LOCAL_LLM_TIMEOUT_S` | `8` | Local model deadline before the rules take over (15 on a laptop) |
+| `OWNER_USERNAME` / `OWNER_PASSWORD` | none | Create the owner account on first start (otherwise from the login screen) |
 | `WHISPER_MODEL` | `small` | Basic-mode speech model: `tiny`, `base`, `small` or `medium` |
 | `UPI_VPA` | none | Starting UPI ID for the bill's QR. Usually set in **Setup → UPI** instead; with none, the bill shows a demo QR that can't move money. |
 | `SHOP_NAME` | `OrderSuno` | Starting shop name for the bill and the customer's UPI app (also in Setup) |
@@ -227,7 +282,9 @@ Tuning knobs for the audio pipeline are listed in [docs/ARCHITECTURE.md](docs/AR
 
 - **Streaming transcription,** so the handwriting appears mid-sentence.
 - **Move a line between customers, merge two slips:** the backend has both; the screens come next.
-- **A labelled field-test set,** to turn the edit rate into a real accuracy number.
+- **A labelled field-test set** of real Saaras transcripts, to score Gemini, base Gemma and the fine-tune on
+  real speech (`scripts/data_pipeline/05_eval_reducer.py --real`).
+- **Fine-tuned Gemma 4 E2B on a GPU server,** so the counter needs no cloud model at all.
 - **Hindi and Bengali UI, thermal printer, kitchen display.**
 
 ## Team

@@ -10,8 +10,14 @@ import base64
 
 from .config import settings
 
-LANGUAGE_CODES = {"hinglish": "hi-IN", "hindi": "hi-IN", "hi-IN": "hi-IN", "bengali": "bn-IN", "bn-IN": "bn-IN",
-                  "english": "en-IN", "en-IN": "en-IN"}
+# Order.language → Bulbul voice. Bulbul has no Assamese or Urdu voice: the
+# nearest one it has reads them. "hinglish" is the old name, kept for clients.
+LANGUAGE_CODES = {
+    "hindi": "hi-IN", "bengali": "bn-IN", "marathi": "mr-IN", "tamil": "ta-IN", "telugu": "te-IN",
+    "kannada": "kn-IN", "malayalam": "ml-IN", "gujarati": "gu-IN", "punjabi": "pa-IN", "odia": "od-IN",
+    "assamese": "bn-IN", "urdu": "hi-IN", "english": "en-IN", "hinglish": "hi-IN",
+}
+LANGUAGE_CODES.update({code: code for code in set(LANGUAGE_CODES.values())})
 
 _client = None
 _client_key = ""

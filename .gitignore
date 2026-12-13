@@ -11,3 +11,8 @@ docs/plan.md
 docs/DEMO.md
 CLAUDE.md
 .claude/
+
+# Data pipeline outputs and keys
+scripts/data_pipeline/out/
+scripts/data_pipeline/.env
+.DS_Store

@@ -1,5 +1,6 @@
 import { loadCounterSetup } from '../api/counterApi'
 import { setFrameSink } from '../audio/micController'
+import { useAuthStore } from './auth'
 import type { ClientMessage, ServerEvent } from '../types/contract'
 import { useCounterStore } from './store'
 
@@ -78,7 +79,7 @@ export function connectCounter() {
     }
   }
 
-  ws.onclose = () => {
+  ws.onclose = (e: CloseEvent) => {
     window.clearTimeout(giveUp)
     if (socket !== ws) return // we closed it on purpose (newer attempt, or page leaving)
     socket = null
@@ -86,6 +87,12 @@ export function connectCounter() {
     stopWatchingPause?.()
     stopWatchingPause = null
     useCounterStore.getState().setConnection('closed')
+
+    // 4401: not logged in (or the login ended). Show the login screen; no retry.
+    if (e.code === 4401) {
+      useAuthStore.getState().loggedOut()
+      return
+    }
 
     // Was live: never wipe the operator's slips mid-service. Never reached it: say so.
     // Either way, keep trying.
