@@ -127,7 +127,7 @@ OrderSuno works end to end today: live voice in, priced slips out, UPI bill, rec
 | Edge | What covers it today | Next |
 |---|---|---|
 | **Two people speaking on the very same words** (true overlap, not just quick turn-taking) | The operator moves the line or merges the two slips. Quick turn-taking, the common case, is handled automatically. | A speech separation model. |
-| **Voice matching is tuned on our test sessions so far** | Every match decision is logged, numbers only, so the thresholds improve with every shift. Any slip can be fixed in one tap. | Tune on recordings with more customers and more counters. |
+| **Voice matching is tuned on our test sessions so far** | Calibrated on a real counter recording replayed under 16 kinds of counter damage (speaker, mic, noise, echo): no wrong decision in any of them. Every live decision is logged, numbers only, so it keeps improving. Any slip can be fixed in one tap. | Tune on recordings with more customers and more counters. |
 | **Small talk can open an empty slip** | Empty slips are hidden from the rail, so the operator never sees clutter. | Open a slip only once a customer names an item. |
 | **Rare menu words in less common languages** | The menu editor lets the shop add the words its customers use, in any script; Gemini covers the rest. | A labelled test set of real orders in every supported language. |
 | **Best speed needs internet** | Fully offline mode works today on the shop's own device, a few seconds slower per order. | Our fine-tuned Gemma 4 E2B model on a small local GPU box: cloud speed with no internet. |

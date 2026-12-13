@@ -33,6 +33,10 @@ UPDATE_MIN = 0.6
 # A short turn ("haan", "2200") joins the closest voice only if it's at least
 # this close; otherwise it's someone new (and dropped if it said nothing useful).
 SHORT_JOIN_MIN = 0.3
+# A turn joins a voice only if that voice is clearly the closest: at least this
+# much closer than the next one. Nearly tied means "can't tell", and a new slip
+# the operator merges is safer than a mixed slip they have to untangle.
+MARGIN = 0.10
 
 log = logging.getLogger("ordersuno.speakers")  # also written to DATA_DIR/speakers.log
 
@@ -168,7 +172,7 @@ class SpeakerRouter:
                 return done(Match(None, op_sim, reason="short, operator closest"))
             if best is not None and best_sim >= SHORT_JOIN_MIN:
                 return done(Match(best, best_sim, reason="short, joined closest"))
-        elif best is not None and best_sim >= self._needed(best, now):
+        elif best is not None and best_sim >= self._needed(best, now) and best_sim - second >= MARGIN:
             if best_sim >= UPDATE_MIN:
                 self._update(best, embedding, duration_s)
             return done(Match(best, best_sim, reason="joined" if best_sim >= UPDATE_MIN else "joined, print kept"))
@@ -177,6 +181,7 @@ class SpeakerRouter:
         self.voices.append(voice)
         why = "new" if best is None else (
             "new, too short and unlike anyone" if short else
+            "new, too close to call between two voices" if best_sim >= self._needed(best, now) else
             "new, quiet customer needs a closer match" if best_sim >= settings.speaker_threshold else "new")
         return done(Match(voice, 1.0, is_new=True, reason=why))
 

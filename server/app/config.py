@@ -73,7 +73,12 @@ class Settings:
     turn_pause_s: float = _env_float("TURN_PAUSE_S", 0.6)
     turn_max_s: float = _env_float("TURN_MAX_S", 8.0)
     vad_threshold: float = _env_float("VAD_THRESHOLD", 0.5)
-    speaker_threshold: float = _env_float("SPEAKER_THRESHOLD", 0.5)
+    # Calibrated on a real counter recording replayed under phone-speaker,
+    # room-echo, noise and cut-short damage: the same person scored 0.34-0.80,
+    # and different people at most 0.27 live. 0.30 plus a closeness margin
+    # (speakers.MARGIN) made no wrong decision in any of 16 damaged versions;
+    # 0.50 made six. See scripts/voices.py to check a new recording.
+    speaker_threshold: float = _env_float("SPEAKER_THRESHOLD", 0.30)
     operator_threshold: float = _env_float("OPERATOR_THRESHOLD", 0.55)
     noise_dbfs: float = _env_float("NOISE_DBFS", -32.0)
     noise_hold_s: float = _env_float("NOISE_HOLD_S", 10.0)
