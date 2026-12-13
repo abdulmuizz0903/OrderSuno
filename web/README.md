@@ -34,9 +34,11 @@ VITE_SHOP_NAME=Sharma Chai Corner
 |---|---|
 | `src/state/counterSocket.ts` | The live connection: mic frames up, events down, reconnect |
 | `src/state/store.ts` | Zustand store. `applyEvent()` is the one door every server event walks through. |
-| `src/api/counterApi.ts` | Operator actions (confirm, paid, discard, line edits, smart mode), as REST calls under `/api` |
+| `src/api/counterApi.ts` | Operator actions (confirm, paid, discard, line edits, setup), as REST calls under `/api` |
 | `src/audio/` | Mic capture: an AudioWorklet that downsamples to 16 kHz PCM16 in 20 ms frames |
-| `src/components/` | Rail, Slip (scribble-to-print, tear-off), Spike, BillSheet (UPI QR), HisaabSheet, TopBar, SetupSheet (operator voice, menu, UPI, smart mode) |
+| `src/components/` | Rail, Slip (scribble-to-print, tear-off, `?` fixes, Anuvaad tag, Confirm locked while a `?` is left), Spike, BillSheet (UPI QR), HisaabSheet, TopBar, SetupSheet (operator voice, menu, UPI, language, account) |
+| `src/pages/` | CounterPage, LoginPage, and KhataPage: past accounts at `?view=khata` |
+| `src/lib/i18n.ts` | Every phrase on screen in 14 languages |
 | `src/mock/` | The scripted counter scene the fake server plays |
 | `src/types/contract.ts` | Types that mirror [docs/contract.md](../docs/contract.md) exactly |
 

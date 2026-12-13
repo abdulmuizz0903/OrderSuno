@@ -97,7 +97,8 @@ On connect, the server first replays the current state, so a reload never loses 
   "line_total": 60,              // computed by the server from the menu
   "confidence": 0.92,
   "needs_review": false,         // true below 0.75 confidence, or not on the menu
-  "suggestion": null             // e.g. "Samosa" for a flagged "samoosaa"
+  "suggestion": null,            // e.g. "Samosa" for a flagged "samoosaa"
+  "translated": false            // said in another language or word ("காபி", "tea") and matched to this item; heard_as has their word
 }
 ```
 

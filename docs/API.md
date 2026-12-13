@@ -47,9 +47,9 @@ The full event contract is in [contract.md](contract.md). In short:
 
 Usernames: 2 to 32 letters, digits, `.`, `-`, `_`, case-insensitive. Passwords: at least 8 characters, stored as scrypt hashes.
 
-**Owner only:** `PUT /api/menu`, `PUT /api/shop`, `POST`/`DELETE /api/operator/enroll`, `POST /api/reset`, and the user routes above. Staff can do everything else: slips, bills, hisaab, Smart on/off.
+**Owner only:** `PUT /api/menu`, `PUT /api/shop`, `POST`/`DELETE /api/operator/enroll`, `POST /api/reset`, and the user routes above. Staff can do everything else: slips, bills, hisaab, past accounts.
 
-## Mode and health
+## Health and what runs where
 
 ### `GET /api/health`
 
@@ -57,15 +57,14 @@ Usernames: 2 to 32 letters, digits, `.`, `-`, `_`, case-insensitive. Passwords: 
 { "ok": true, "whisper_ready": true, "whisper_error": null, "vad": true, "speaker": true }
 ```
 
-### `GET /api/settings` · `PUT /api/settings`
+### `GET /api/settings`
 
-`PUT` body: `{ "smart_mode": true }`. Both return:
+What each part of the pipeline runs on. There is no switch: each cloud part is used whenever its key is set.
 
 ```json
 {
-  "smart_mode": true,
   "missing_keys": ["GEMINI_API_KEY"],
-  "message": "Smart mode: GEMINI_API_KEY not set",
+  "message": "GEMINI_API_KEY not set",
   "components": {
     "transcription": { "active": "Sarvam saaras:v4", "smart": true, "key": "SARVAM_API_KEY", "key_set": true, "missing_key": null },
     "reducer": { "active": "Rule-based (local)", "smart": false, "key": "GEMINI_API_KEY", "key_set": false, "missing_key": "GEMINI_API_KEY" },
@@ -79,11 +78,9 @@ Usernames: 2 to 32 letters, digits, `.`, `-`, `_`, case-insensitive. Passwords: 
 ```
 
 - `message` is ready to show as is; it is `null` when nothing is missing.
-- `reducer` says what reads orders right now: `rules` (smart off, or no reader configured), `local` (a local
-  model such as Gemma, `label` "Gemma (local)") or `gemini`. The Smart switch shows `label`.
-- `PUT` saves the choice to `DATA_DIR/settings.json`; after a restart it wins over `SMART_MODE`.
-- A `PUT` that turns smart mode on broadcasts an `error` event only when the order reader itself has no key;
-  a missing speech or voice key just keeps the local part, as `components` shows.
+- `reducer` says what reads orders: `gemini`, `local` (a local model such as Gemma, `label` "Gemma (local)"),
+  or `rules` when no reader is configured. Even with a reader, the rules read a turn when it times out or
+  fails, and for 60 seconds after a timeout or rate limit; each time the screen gets an `error` event.
 - Keys themselves are never sent, only whether they are set.
 
 ## Menu
@@ -136,8 +133,8 @@ Usernames: 2 to 32 letters, digits, `.`, `-`, `_`, case-insensitive. Passwords: 
 | Request | Result |
 |---|---|
 | `GET /api/orders` | Every order, any status. |
-| `POST /api/orders/{id}/confirm` | Locks the slip. 409 if it is empty or already paid or discarded. |
-| `POST /api/orders/{id}/paid` | Marks it paid and writes it to the Hisaab log. Calling it twice is safe. |
+| `POST /api/orders/{id}/confirm` | Locks the slip. 409 if it is empty, already paid or discarded, or still has a `needs_review` line (the message names them). |
+| `POST /api/orders/{id}/paid` | Marks it paid and writes it to the Hisaab log. Calling it twice is safe. 409 while a line still `needs_review`. |
 | `POST /api/orders/{id}/discard` | Drops the slip. |
 | `POST /api/orders/{id}/keep` | The answer to "Customer chala gaya?": clears the stale flag. |
 
@@ -209,6 +206,16 @@ The day's paid orders (default: today).
 
 `edit_rate` is the share of orders the operator had to fix: the product's accuracy number.
 
+### `GET /api/hisaab/days?limit=90`
+
+Every day that has orders, newest first (`limit` 1–1000). The web app's past-accounts page (`?view=khata`) lists these and opens each day with `GET /api/hisaab?date=` and `GET /api/orders/history?date=`.
+
+```json
+[{ "date": "2026-12-13", "orders": 12, "paid": 10, "sales": 1450, "discarded": 1, "open": 1 }]
+```
+
+`sales` counts paid orders only; `open` is slips still live or confirmed.
+
 ### `POST /api/tts`
 
 Body: `{ "text": "Teen Chai. Total 60 rupaye.", "language": "hindi" }`. `language` is an Order's language (see [contract.md](contract.md)), default `hindi`. Assamese is read in the Bengali voice and Urdu in the Hindi voice; the old value `hinglish` still means Hindi.
@@ -216,17 +223,17 @@ Body: `{ "text": "Teen Chai. Total 60 rupaye.", "language": "hindi" }`. `languag
 | Status | Meaning |
 |---|---|
 | `200` | MP3 audio (`audio/mpeg`) from Sarvam Bulbul. |
-| `503` | `{ "detail": "SARVAM_API_KEY not set", "fallback": "browser" }`: basic mode, so speak it in the browser. |
+| `503` | `{ "detail": "SARVAM_API_KEY not set", "fallback": "browser" }`: no Sarvam key, so speak it in the browser. |
 | `502` | Bulbul failed; same `fallback: browser`. |
 
 ## Testing tools
 
 | Request | What it does |
 |---|---|
-| `POST /api/simulate/utterance` | Body `{ "text": "do chai", "customer_id": "C1" }`. Runs the text through the same reducer as live speech; omit `customer_id` to start a new customer. Returns `{ "order", "reducer": "rules"\|"gemini", "llm_ms" }`. |
+| `POST /api/simulate/utterance` | Body `{ "text": "do chai", "customer_id": "C1" }`. Runs the text through the same reducer as live speech; omit `customer_id` to start a new customer. Returns `{ "order", "reducer": "rules"\|"gemini"\|"local", "llm_ms" }`. Same fallback as live speech: `rules` when Gemini timed out, is resting or has no key. |
 | `POST /api/simulate/operator` | Body `{ "text": "Maggi spicy chalega?" }`. As if the operator said it. |
 | `POST /api/simulate/clip` | Multipart `file`: any recording, through the **full** audio pipeline (VAD, voice split, speakers, transcription, reducer). Query `realtime=true` plays it at speaking speed; `wait=true` returns after the last slip. Returns `{ "seconds", "done" }`. |
-| `POST /api/reset` | A fresh counter (menu and operator voice kept). `?clear_hisaab=true` also empties the day's book. |
+| `POST /api/reset` | A fresh counter: slips, customers and voices in memory are cleared; the menu, operator voice and saved orders stay. `?clear_hisaab=true` also deletes **every saved order, from every day** (not just today); there is no undo. |
 | `POST /api/replays` | Body `{ "name": "good-run" }`. Saves every event since the last reset as `[{ "at": ms, "event": … }]`. |
 | `GET /api/replays` | Saved replay names. |
 | `GET /api/replays/{name}` | One replay. Same shape as the frontend's mock script, so `startMockServer(replay)` plays it. |

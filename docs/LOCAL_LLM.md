@@ -1,6 +1,6 @@
 # Running the reducer on a local Gemma 4 E2B
 
-The smart-mode order reducer can run on **Gemma 4 E2B** served by **vLLM**,
+The order reducer can run on **Gemma 4 E2B** served by **vLLM**,
 first the base model, then your fine-tune, instead of Gemini. The server
 sends the same prompt either way: the same system prompt, the same
 price-free menu JSON and the same `current_order` / `operator_recent` /
@@ -22,7 +22,6 @@ the screen shows the error.
 In `.env`:
 
 ```
-SMART_MODE=true
 REDUCER_BACKEND=local
 LOCAL_LLM_BASE_URL=http://localhost:8001/v1   # vLLM; the OrderSuno server itself uses :8000
 LOCAL_LLM_MODEL=gemma-4-e2b                   # ordersuno-e2b once the fine-tune is served

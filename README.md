@@ -10,7 +10,7 @@ Customers speak. Slips write themselves. The operator taps once to bill.
 
 **Voice-first order taking for busy Indian counters, built for Hinglish, crosstalk and noise.**
 
-[Run it](#run-it-in-one-command) · [Try it](#try-it) · [How it works](#how-it-works) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md)
+[Run it](#run-it-in-one-command) · [Try it](#try-it) · [How it works](#how-it-works) · [Problems solved](docs/PROBLEMS.md) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md)
 
 </div>
 
@@ -30,15 +30,19 @@ Ordering apps and POS screens don't fix this. They need someone to type, and at 
 
 Put a phone on the counter. OrderSuno listens to the whole counter and keeps **one live slip per customer**:
 
-- **Tells customers apart by voice.** Two people with no pause between them still get two slips.
+- **Tells customers apart by voice.** Two people with no pause between them still get two slips. A customer who comes back after paying gets a fresh slip, never their old bill.
 - **Understands how people actually order:** Hinglish, Devanagari, Bengali numbers, and the "do" trap: *do chai* is two teas, *chai do* is "give me tea".
+- **Takes orders in the customer's own language.** "இரண்டு காபி" becomes 2 Coffee, with a small **Anuvaad · காபி** tag so the operator can check the match.
 - **Follows a change of mind.** "Nahi nahi, chaar samose kar dijiye" updates the existing slip. It never adds a duplicate.
 - **Understands "only some of them".** "Teen chai, ek mein cheeni kam" becomes `3 Chai (1 cheeni kam)`.
 - **Uses the operator's questions as context.** After "Maggi spicy chalega?", the answer "haan, par kam spicy" lands on that Maggi.
-- **Never guesses.** An unclear item gets a red `?` and a one-tap fix ("Samosa?"). Anything not on the menu is flagged, never invented.
+- **Never guesses, never bills a guess.** An unclear or off-menu item gets a red `?`, costs ₹0, and keeps its whole name ("paneer tikka"). One tap fixes it (**Samosa?**) or removes it (**Hatao**), and the slip can't be billed until every `?` is settled.
 - **Never lets the LLM do maths.** The server computes every rupee from the menu.
+- **Keeps the books.** Every order is saved the moment it changes. **Hisaab** shows today; **Purana hisaab** shows any earlier day, with every order, who handled it, and a CSV for Excel.
 
 The operator's whole job becomes: glance, tap **Confirm**, show the UPI QR, tap **Paid**.
+
+Every problem this answers, including the ones we ran into while testing on a real counter and how each was fixed, is written up in **[docs/PROBLEMS.md](docs/PROBLEMS.md)**.
 
 ## Tested on a real counter recording
 
@@ -50,20 +54,20 @@ Three people ordering over each other in Hinglish: 17 seconds, 5 turns, one chan
 | **C2** | "Mere liye do parathe aur do coffee" … later … "meri ek coffee cheeni ke bagair" | 2 Paratha, 2 Coffee *(1 bina cheeni)* · **₹140** |
 | **C3** | "Beta mere liye ek fried rice aur ek coke le aana" | 1 Fried rice, 1 Coke · **₹120** |
 
-All three slips were correct in both modes:
+All three slips were correct with the cloud models and with the local ones:
 
 - **Close turns:** C1 and C2 spoke 0.4 s apart and still got separate slips.
 - **Change of mind:** C1's "chaar" updated the existing samosa line.
 - **Partial modifier:** C2's "cheeni ke bagair" applied to one coffee, not both.
 
-| Stage, measured on that run | Basic mode (no keys, CPU) | Smart mode (Sarvam + Gemini) |
+| Stage, measured on that run | Local (no keys, CPU) | Cloud (Sarvam + Gemini) |
 |---|---|---|
 | Speech detection, whole 17 s clip | 0.19 s | 0.19 s |
 | Who is speaking, per turn | 0.05 – 0.8 s | 0.05 – 0.8 s |
 | Speech to text, per turn | 3 – 5 s (Whisper small) | **0.3 – 1.3 s** (Saaras v4) |
 | Reading the order, per turn | **under 15 ms** (rules) | 1.4 – 1.9 s (Gemini Flash-Lite) |
 
-One recording is a smoke test, not a benchmark. The 49 automated tests cover the edge cases.
+One recording is a smoke test, not a benchmark. The 114 automated tests cover the edge cases.
 
 ## Run it in one command
 
@@ -77,16 +81,16 @@ Needs **Python 3.11+**, plus **Node.js** on the first run to build the web app. 
 2. Tap **Mic chalu karo**. A yellow strip asks the operator to record their voice once (10 seconds, under **Setup → Awaaz**), so their own questions never turn into a customer's slip.
 3. Start ordering.
 
-**No API keys, no `.env`, no GPU.** Everything runs locally in basic mode. The speech models (about 600 MB) download on the first start; after that it works offline.
+**No API keys, no `.env`, no GPU.** Everything runs locally. The speech models (about 600 MB) download on the first start; after that it works offline.
 
-For smart mode, add your keys (both have free tiers), restart, and switch **Smart** on in the top bar:
+For the cloud models, add your keys (both have free tiers) and restart. There's no switch: with a key set, that part always uses the cloud model.
 
 ```bash
 cp .env.example .env          # fill in GEMINI_API_KEY and SARVAM_API_KEY
 python run.py
 ```
 
-If a key is missing, the button names it ("Smart mode: GEMINI_API_KEY not set") and that one part stays in basic mode. **The counter never stops taking orders.**
+If a key is missing, that one part stays local. If Gemini is slow (over 4 s) or hits its usage limit, the rule reducer reads the orders for the next minute and the screen says so. **The counter never stops taking orders.**
 
 > The mic needs a secure page. `http://localhost` is fine; for a phone on the same Wi-Fi, serve over HTTPS (for example through a tunnel).
 
@@ -107,9 +111,11 @@ You should end up with:
 |---|---|---|
 | **C1:** 3 Chai kadak *(1 cheeni kam)*, 1 Bun maska | ₹90 | A change of mind updates the same slip; "ek mein" is one of three |
 | **C2:** 1 Maggi extra cheese, kam spicy | ₹60 | "Haan, par kam spicy" lands on the Maggi the operator asked about |
-| **C3:** `?` 2 samoosaa | ₹30 | Unclear word flagged, never guessed; tap **Samosa?** to fix it |
+| **C3:** `?` 2 samoosaa | ₹0 | Unclear word flagged and not charged; tap **Samosa?** and it becomes 2 Samosa, ₹30 |
 
-Then tap **Confirm** on a slip: the bill opens with a UPI QR for that exact amount, paying the shop's UPI ID. Tap **Paid** and watch it tear off onto the spike. **Hisaab** totals the day.
+Then tap **Confirm** on a slip: the bill opens with a UPI QR for that exact amount, paying the shop's UPI ID. C3's Confirm stays locked until its `?` is settled. Tap **Paid** and watch it tear off onto the spike. **Hisaab** totals the day, and **Purana hisaab** opens earlier days.
+
+Two more to try: "**Ek paneer tikka aur ek chai**" (the off-menu item keeps its full name, costs ₹0 and blocks the bill until you tap **Hatao**), and "**दो चाय और एक samosa**" (Chai gets an **Anuvaad · चाय** tag).
 
 No second or third person around? Play a recording of a counter from a phone held near the mic; it goes through the same pipeline as live voices.
 
@@ -123,38 +129,40 @@ flowchart LR
     B --> C["Voice-change split<br/>two people, no gap"]
     C --> D{"Voice match<br/>CAM++ embeddings"}
     D -- operator --> E["Operator line<br/>kept as context"]
-    D -- customer --> F["Speech to text<br/>Saaras v4 or Whisper"]
-    F --> G["Order reducer<br/>Gemma 4 E2B (local), Gemini or rules"]
+    D -- "customer<br/>(settled? new slip)" --> F["Speech to text<br/>Saaras v4<br/>(Whisper if it fails)"]
+    F --> G["Order reader<br/>Gemini<br/>(rules if slow or limited)"]
     E -.-> G
-    G --> H["Pricing and checks<br/>on the server, from the menu"]
+    G --> H["Pricing and checks<br/>menu prices · ? lines ₹0<br/>translation tag"]
     H -- order.updated --> I["Every screen<br/>slip scribbles, then prints"]
+    H --> J[("SQLite<br/>every order, every day")]
+    I -- "Confirm<br/>(only with no ? left)" --> K["Bill · UPI QR · Paid"]
 ```
 
 Three decisions do most of the work:
 
 1. **The reducer always returns the whole order, never a diff.** Each turn sends the customer's current slip plus their new words and gets the full updated slip back. That makes every update idempotent, easy to debug, and immune to "added twice" bugs.
-2. **Every model has a local fallback.** Smart mode swaps in cloud models part by part. If one fails or runs slow, that single turn uses the local version and the screen says why. No key, bad network, rate limit: orders keep flowing.
-3. **Models read speech; code handles money.** The LLM never sees a price. The server checks every item against the menu, computes every total, and flags anything it isn't sure about (confidence below 0.75) for a one-tap fix.
+2. **Every model has a local fallback.** Each cloud model is used whenever its key is set. If one fails or runs slow, the local version takes that turn (and, after a timeout or rate limit, the next minute) and the screen says why. No key, bad network, rate limit: orders keep flowing.
+3. **Models read speech; code handles money.** The LLM never sees a price. The server checks every item against the menu, computes every total, and flags anything it isn't sure about (confidence below 0.75). A flagged line costs ₹0 and blocks the bill until the operator settles it with one tap.
 
-The full design, with the trade-offs: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**. The live event format: **[docs/contract.md](docs/contract.md)**.
+The full design, with the trade-offs and diagrams: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**. Every problem it solves, and what's still open: **[docs/PROBLEMS.md](docs/PROBLEMS.md)**. The live event format: **[docs/contract.md](docs/contract.md)**.
 
-## Basic mode and smart mode
+## Cloud models and local fallbacks
 
-The **Smart** switch in the top bar (and in **Setup → Smart**) turns smart mode on or off, and says what is
-reading orders right now: **Smart ON · Gemma (local)**, **Smart ON · Gemini** or **Smart OFF · Rules**. The
-choice is saved on the server and survives a restart.
+There is no mode switch. Each part uses its cloud model when its key is set, and its local version otherwise
+or when the cloud model fails.
 
-| | Basic mode | Smart mode |
+| | Local (no key, or fallback) | Cloud (key set) |
 |---|---|---|
 | **Needs** | nothing | a reader for orders: a local Gemma 4 E2B server, or `GEMINI_API_KEY`; optionally `SARVAM_API_KEY` |
 | **Speech to text** | Whisper `small`, on the machine | Sarvam **Saaras v4** in `codemix` mode, menu items sent as keyterms (Whisper if no Sarvam key) |
 | **Reading the order** | Rule-based reducer, instant | **Gemma 4 E2B** on this machine (`REDUCER_BACKEND=local`) or **Gemini 3.5 Flash-Lite** (`REDUCER_BACKEND=gemini`), output held to a JSON schema |
 | **Who is speaking** | Silero VAD + CAM++ voice embeddings, local ONNX | same |
 
-Each part falls back on its own: a missing Sarvam key just keeps Whisper listening, and a slow or failed
-model turn uses the rules for that one turn.
+Each part falls back on its own: a missing Sarvam key just keeps Whisper listening. A failed Gemini turn
+uses the rules for that turn; after a timeout or rate limit, the rules read every turn for 60 seconds before
+Gemini is tried again, so customers don't wait 4 s a turn for a struggling model.
 
-The rule-based reducer is no toy. It passes 33 tests, covering:
+The rule-based reducer is no toy. It has 67 tests of its own, covering:
 
 - mind changes and cancellations ("rehne do", "hatao", "sab cancel")
 - weights ("aadha kilo cheeni", "250 gram")
@@ -162,16 +170,18 @@ The rule-based reducer is no toy. It passes 33 tests, covering:
 - Devanagari input ("दो चाय और एक समोसा")
 - the *do = two / do = give* trap
 - answers to operator questions
+- items not on the menu ("do paneer tikka", "2 diet coke", "ek masala dosa")
+- spotting a translation ("चाय", "tea") versus a spelling variant ("chay", "samose")
 
 ## Reading orders on this machine: Gemma 4 E2B
 
-Smart mode can read orders with **Gemma 4 E2B** served locally by **vLLM**, first the base model, then a
+OrderSuno can read orders with **Gemma 4 E2B** served locally by **vLLM**, first the base model, then a
 version fine-tuned on OrderSuno's own data, instead of Gemini. The server sends exactly the same prompt, menu
 and message either way.
 
 ```bash
 BASE_MODEL=mlx-community/gemma-4-e2b-it-8bit scripts/local_llm/serve_vllm.sh base   # Mac: vLLM + Metal, port 8001
-# in .env: SMART_MODE=true  REDUCER_BACKEND=local  LOCAL_LLM_MODEL=gemma-4-e2b  LOCAL_LLM_TIMEOUT_S=15
+# in .env: REDUCER_BACKEND=local  LOCAL_LLM_MODEL=gemma-4-e2b  LOCAL_LLM_TIMEOUT_S=15
 ```
 
 On an M4 MacBook (16 GB) the 8-bit model reads a turn in about 5–7 s. A GPU server is much faster, and vLLM
@@ -194,7 +204,7 @@ batches all the customers at the counter together. Setup, measurements and the f
 
 The counter needs a login. The first account, created on the login screen on first start or from
 `OWNER_USERNAME` / `OWNER_PASSWORD`, is the **owner**. The owner sets up the menu, UPI, operator voice and
-staff accounts. **Staff** run the counter: slips, bills, hisaab and the Smart switch.
+staff accounts. **Staff** run the counter: slips, bills and hisaab.
 
 - Passwords are hashed with scrypt.
 - Sessions are HttpOnly cookies.
@@ -206,11 +216,13 @@ Every dhaba already runs on objects: a yellow carbon-copy pad, a steel rail for 
 
 - **Scribble to print.** While a customer talks, their words write onto their slip in blue pen. When the order is understood, the scribble shrinks to one "heard" line and the items stamp in, one by one.
 - **Bill in one tap.** Confirm opens the bill with a UPI QR for the exact amount. Paid tears the slip off the rail and drops it onto the spike.
-- **Fix without typing.** Tap a `?` chip to accept the suggestion, nudge a quantity, or discard a slip.
-- **Hisaab.** The day's sales, order count and best sellers on a ruled khata page.
+- **Fix without typing.** Tap a `?` chip to accept the suggestion or **Hatao** to remove the line, nudge a quantity, or discard a slip. Confirm stays locked while any `?` is left.
+- **Anuvaad tag.** An item said in another language or word shows the customer's word under the menu name.
+- **Hisaab and Purana hisaab.** Today's sales, order count and best sellers on a ruled khata page; earlier days on their own page (`?view=khata`) with every order, a status filter and a CSV download.
+- **14 screen languages** (Setup → Bhasha) and a read-only **kitchen view** (`?view=kitchen`).
 - **Truck-art clip colours:** marigold, parrot, rani and peacock, one per customer.
 - **Tablet or phone.** On a phone, the rail scrolls sideways and the spike becomes a "done" badge. 17 px minimum text and 48 px touch targets throughout, and reduced motion is respected.
-- **Setup, once.** Record the operator's voice, edit the menu and the words customers use for each item, set the shop's UPI ID (with a ₹1 test QR to scan first), and switch smart mode on. All saved on the server.
+- **Setup, once.** Record the operator's voice, edit the menu and the words customers use for each item, set the shop's UPI ID (with a ₹1 test QR to scan first). All saved on the server.
 - **Never loses a slip.** If the server drops, the slips stay on screen and it reconnects on its own.
 
 ## Tech stack
@@ -229,19 +241,20 @@ Every dhaba already runs on objects: a yellow carbon-copy pad, a steel rail for 
 ```
 ordersuno/
 ├── run.py                   one command: set up, build, start on port 8000
-├── web/                     React app: counter screen, slips, bill, mic, live socket, login
+├── web/                     React app: counter screen, slips, bill, past accounts, mic, live socket, login
 ├── server/
 │   ├── app/main.py          REST under /api, live audio on /ws/counter
 │   ├── app/auth.py, db.py   staff accounts, logins, SQLite
+│   ├── app/counter.py       slips, customers, reader fallback, billing gate
 │   ├── app/pipeline/        VAD, voice-change split, speaker matching, audio session
-│   ├── app/asr/             Whisper (local) and Saaras (cloud)
-│   ├── app/reducer/         rules, Gemini / local Gemma, pricing, transliteration
-│   └── tests/               88 tests: reducer, Gemini and local-model contracts, API flow, logins
+│   ├── app/asr/             Saaras (cloud) and Whisper (local fallback)
+│   ├── app/reducer/         Gemini / local Gemma, rules, pricing, translation check, transliteration
+│   └── tests/               114 tests: reducer, Gemini and local-model contracts, API flow, voices, logins
 ├── scripts/
 │   ├── data_pipeline/       menus → conversations → checks → train/test set → evaluation
 │   ├── finetune/            Unsloth notebook for Colab / Kaggle
 │   └── local_llm/           serve Gemma 4 E2B with vLLM, smoke test
-└── docs/                    architecture, API reference, event contract, local model guide
+└── docs/                    problems solved, architecture, API reference, event contract, local model guide
 ```
 
 ## Develop
@@ -251,7 +264,7 @@ ordersuno/
 python run.py --reload
 cd server
 .venv/bin/python -m pip install -r requirements-dev.txt   # Windows: .venv\Scripts\python
-.venv/bin/python -m pytest                                 # 88 tests, no keys or network needed
+.venv/bin/python -m pytest                                 # 114 tests, no keys or network needed
 
 # Frontend, in a second terminal
 cd web
@@ -267,15 +280,15 @@ Everything is optional. Copy [.env.example](.env.example) to `.env`:
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `GEMINI_API_KEY` | none | Smart order reading ([free key](https://aistudio.google.com/apikey)) |
-| `SARVAM_API_KEY` | none | Smart speech to text |
-| `SMART_MODE` | `false` | Start in smart mode (once someone flips the Smart switch, the saved choice wins) |
+| `GEMINI_API_KEY` | none | Gemini reads every order when set ([free key](https://aistudio.google.com/apikey)) |
+| `LLM_TIMEOUT_S` | `4` | Gemini deadline; past it (or on a rate limit) the rules read orders for 60 s |
+| `SARVAM_API_KEY` | none | Sarvam speech to text when set (Whisper is the fallback) |
 | `REDUCER_BACKEND` | `gemini` | `local` reads orders with Gemma 4 E2B on a vLLM / OpenAI-compatible server |
 | `LOCAL_LLM_BASE_URL` | `http://localhost:8001/v1` | Where the local model is served |
 | `LOCAL_LLM_MODEL` | `gemma-4-e2b` | `ordersuno-e2b` for the fine-tuned adapter |
 | `LOCAL_LLM_TIMEOUT_S` | `8` | Local model deadline before the rules take over (15 on a laptop) |
 | `OWNER_USERNAME` / `OWNER_PASSWORD` | none | Create the owner account on first start (otherwise from the login screen) |
-| `WHISPER_MODEL` | `small` | Basic-mode speech model: `tiny`, `base`, `small` or `medium` |
+| `WHISPER_MODEL` | `small` | Local speech model: `tiny`, `base`, `small` or `medium` |
 | `UPI_VPA` | none | Starting UPI ID for the bill's QR. Usually set in **Setup → UPI** instead; with none, the bill shows a demo QR that can't move money. |
 | `SHOP_NAME` | `OrderSuno` | Starting shop name for the bill and the customer's UPI app (also in Setup) |
 
@@ -284,11 +297,15 @@ Tuning knobs for the audio pipeline are listed in [docs/ARCHITECTURE.md](docs/AR
 ## What's next
 
 - **Streaming transcription,** so the handwriting appears mid-sentence.
+- **No slip for chit-chat:** create a customer only once they actually name an item.
+- **Tune the voice thresholds** from `speakers.log` and recordings of 3–6 people ordering.
 - **Move a line between customers, merge two slips:** the backend has both; the screens come next.
 - **A labelled field-test set** of real Saaras transcripts, to score Gemini, base Gemma and the fine-tune on
   real speech (`scripts/data_pipeline/05_eval_reducer.py --real`).
 - **Fine-tuned Gemma 4 E2B on a GPU server,** so the counter needs no cloud model at all.
-- **Hindi and Bengali UI, thermal printer, kitchen display.**
+- **Thermal printer.**
+
+The full list of open problems is at the end of [docs/PROBLEMS.md](docs/PROBLEMS.md#part-3-still-open).
 
 ## Team
 
