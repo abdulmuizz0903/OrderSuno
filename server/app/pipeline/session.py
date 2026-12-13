@@ -133,8 +133,9 @@ class AudioSession:
             if useless:
                 counter.router.forget(voice)  # no slip for a cough or a passer-by's "hmm"
                 return
-            if voice.customer_id is None:
+            if voice.customer_id is None:  # someone new, or back after their order was settled
                 voice.customer_id = await counter.new_customer()
+                voice.retired = False
 
             await counter.hub.broadcast({
                 "type": "transcript.partial", "customer_id": voice.customer_id,

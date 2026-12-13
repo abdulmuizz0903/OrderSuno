@@ -20,6 +20,7 @@ from .audio import SAMPLE_RATE
 
 OPERATOR = "OPERATOR"
 SHORT_TURN_S = 0.9
+MAX_RETIRED = 12  # voice prints of settled customers kept to tell returning people apart
 
 
 class Embedder:
@@ -90,6 +91,7 @@ class Voice:
     centroid: np.ndarray
     seconds: float
     customer_id: str | None = None
+    retired: bool = False  # their order is settled; their next words start a new customer
 
 
 @dataclass
@@ -143,21 +145,31 @@ class SpeakerRouter:
         return Match(voice, 1.0, is_new=True)
 
     def forget(self, voice: Voice) -> None:
-        """Drop a voice that never said anything useful (no ghost slips)."""
-        if voice.customer_id is None:
+        """Drop a brand-new voice that never said anything useful (no ghost slips)."""
+        if voice.customer_id is None and not voice.retired:
             self.voices = [v for v in self.voices if v is not voice]
 
-    def forget_customer(self, customer_id: str) -> int:
-        """Delete a customer's voice print once their order is settled.
+    def retire_customer(self, customer_id: str) -> int:
+        """A customer's order is settled: unhook their voice from that customer.
 
-        Called when a slip is confirmed or discarded: the customer is done, so
-        their voice is not kept, and the next person who sounds alike starts a
-        fresh slip instead of landing on a finished one. Returns how many
-        voices were dropped (0 for a typed customer, who never had one).
+        The voice print stays (embeddings only, in memory) but no longer points
+        at a customer, so if this person speaks again they become a new
+        customer with a fresh slip. Keeping the print matters: deleting it made
+        every round start from one-turn voice prints, which are too weak to
+        tell two people apart, so their orders landed on one slip or got lost.
+        Only the most recent MAX_RETIRED are kept. Returns how many voices
+        were retired (0 for a typed customer, who never had one).
         """
-        before = len(self.voices)
-        self.voices = [v for v in self.voices if v.customer_id != customer_id]
-        return before - len(self.voices)
+        done = [v for v in self.voices if v.customer_id == customer_id]
+        for v in done:
+            v.customer_id, v.retired = None, True
+        # Most recently settled last, then drop the oldest retired prints.
+        self.voices = [v for v in self.voices if v.customer_id != customer_id and not v.retired] \
+            + [v for v in self.voices if v.retired and all(v is not d for d in done)] + done
+        retired = [v for v in self.voices if v.retired]
+        stale = {id(v) for v in retired[:max(0, len(retired) - MAX_RETIRED)]}
+        self.voices = [v for v in self.voices if id(v) not in stale]
+        return len(done)
 
     @staticmethod
     def _update(voice: Voice, embedding: np.ndarray, duration_s: float) -> None:

@@ -132,7 +132,7 @@ Returning the whole order instead of a diff is the most important decision in th
 ## State and storage
 
 - **Live counter state is in memory:** slips being spoken, customers, voices and operator lines. `POST /api/reset` clears it for a fresh start.
-- **Customer voices are deleted once their order is settled.** When a slip is confirmed, paid or discarded (or merged into another), that customer's voice print is dropped from the speaker router. Nothing about their voice is kept, and the next person who sounds alike starts a fresh slip instead of landing on a finished one. Only voice embeddings are ever held; audio is never stored.
+- **A settled customer who speaks again is a new customer.** When a slip is confirmed, paid or discarded (or merged into another), that customer's voice print is unhooked from them: their next words start a fresh slip under a new number instead of landing on a finished one. The print itself stays in memory (the 12 most recent), because a print built from many turns is what tells two people apart; starting every round from one-turn prints mixed up two customers' orders. Only voice embeddings are ever held, in memory, and `POST /api/reset` clears them; audio is never stored.
 - **Everything else is in one SQLite database, `DATA_DIR/ordersuno.db`** ([db.py](../server/app/db.py)):
 
 | Table | Holds |

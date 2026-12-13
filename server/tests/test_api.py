@@ -225,20 +225,46 @@ def _voice_for(customer_id):
 
 
 @pytest.mark.parametrize("action", ["confirm", "discard"])
-def test_voice_is_deleted_once_order_is_settled(client, action):
+def test_voice_is_unhooked_once_order_is_settled(client, action):
     say(client, "do chai")  # C1, o1
     say(client, "ek samosa")  # C2, o2
-    _voice_for("C1"), _voice_for("C2")
+    v1, v2 = _voice_for("C1"), _voice_for("C2")
     assert client.post(f"/api/orders/o1/{action}").status_code == 200
-    assert [v.customer_id for v in counter.router.voices] == ["C2"]  # only C1's voice print is gone
+    # C1's print is kept to tell people apart, but no longer leads to C1.
+    assert v1.customer_id is None and v1.retired
+    assert v2.customer_id == "C2" and not v2.retired
 
 
 def test_merged_away_customer_loses_their_voice(client):
     say(client, "do chai")
     say(client, "ek samosa")
-    _voice_for("C1"), _voice_for("C2")
+    v1, v2 = _voice_for("C1"), _voice_for("C2")
     client.post("/api/orders/merge", json={"from_order_id": "o2", "into_order_id": "o1"})
-    assert [v.customer_id for v in counter.router.voices] == ["C1"]
+    assert v1.customer_id == "C1" and v2.customer_id is None and v2.retired
+
+
+def test_returning_voice_starts_a_new_customer():
+    import numpy as np
+    from app.pipeline.speakers import MAX_RETIRED, SpeakerRouter
+    router = SpeakerRouter()
+    a, b = np.eye(2, dtype=np.float32)
+    va = router.assign(a, 2.0).voice
+    vb = router.assign(b, 2.0).voice
+    va.customer_id, vb.customer_id = "C1", "C2"
+    router.retire_customer("C1")
+    router.retire_customer("C2")
+    again = router.assign(b, 2.0)
+    assert again.voice is vb and not again.is_new  # still told apart from A...
+    assert again.voice.customer_id is None          # ...but becomes a new customer
+    router.forget(vb)                               # a cough must not drop a settled print
+    assert vb in router.voices
+
+    many = SpeakerRouter()  # only the most recent settled prints are kept
+    for i in range(MAX_RETIRED + 3):
+        v = many.assign(np.eye(64, dtype=np.float32)[i], 2.0).voice
+        v.customer_id = f"X{i}"
+        many.retire_customer(f"X{i}")
+    assert len(many.voices) == MAX_RETIRED and all(v.retired for v in many.voices)
 
 
 # ---------------------------------------------------------------- accounts

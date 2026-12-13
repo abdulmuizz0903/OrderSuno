@@ -209,9 +209,10 @@ class Counter:
         return order
 
     def _forget_voice(self, customer_id: str) -> None:
-        """The customer is done: delete their voice print (see SpeakerRouter.forget_customer)."""
-        if self.router.forget_customer(customer_id):
-            log.info("Forgot the voice of %s", customer_id)
+        """The customer is done: if they speak again, they are a new customer
+        (see SpeakerRouter.retire_customer)."""
+        if self.router.retire_customer(customer_id):
+            log.info("Settled %s; their next words start a new customer", customer_id)
 
     async def confirm(self, order_id: str, by: str | None = None) -> tuple[Order, str]:
         order = self.get(order_id)
