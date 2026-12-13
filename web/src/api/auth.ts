@@ -50,11 +50,13 @@ export async function checkAuth() {
 export async function logIn(username: string, password: string) {
   const { user } = await send<{ user: User }>('/api/auth/login', 'POST', { username, password })
   useAuthStore.getState().loggedIn(user)
+  await checkAuth() // picks up whether this owner should see the welcome flow
 }
 
 export async function makeOwner(username: string, password: string) {
   const { user } = await send<{ user: User }>('/api/auth/setup', 'POST', { username, password, role: 'owner' })
   useAuthStore.getState().loggedIn(user)
+  await checkAuth() // a brand-new shop: the welcome flow comes next
 }
 
 export async function logOut() {

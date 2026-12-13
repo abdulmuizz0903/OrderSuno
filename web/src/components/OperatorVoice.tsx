@@ -121,7 +121,7 @@ export function OperatorVoice() {
           type="button"
           onClick={recording ? () => void finish() : () => void record()}
           disabled={phase === 'saving'}
-          className="min-h-14 flex-1 bg-ink px-6 text-title font-bold text-slip disabled:opacity-60"
+          className="btn btn-ink btn-lg flex-1"
         >
           {recording
             ? 'Ho gaya'

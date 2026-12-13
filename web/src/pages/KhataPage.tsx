@@ -7,6 +7,7 @@ import {
   type DaySummary,
   type OrderRecord,
 } from '../api/auth'
+import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon } from '../components/Icons'
 import { PushButton } from '../components/PushButton'
 import { formatRupees } from '../lib/format'
 import { useLang, useT, type Phrase } from '../lib/i18n'
@@ -142,9 +143,10 @@ export function KhataPage() {
       <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
         <a
           href={counterUrl()}
-          className="flex min-h-12 items-center border-2 border-ink bg-white/35 px-4 font-semibold shadow-[2px_2px_0_var(--color-ink)] active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+          className="btn btn-steel px-4"
         >
-          ← {t('backToCounter')}
+          <ArrowLeftIcon size={20} />
+          {t('backToCounter')}
         </a>
         <h1 className="stamped text-title font-bold font-stretch-semi-condensed text-steel-dark">
           OrderSuno · {t('pastHisaab')}
@@ -172,10 +174,10 @@ export function KhataPage() {
                     onClick={() => setDay(d.date)}
                     aria-current={active ? 'date' : undefined}
                     className={[
-                      'flex min-h-12 w-full items-center justify-between gap-4 border-2 px-3 py-2 text-left',
+                      'flex min-h-12 w-full items-center justify-between gap-4 border-2 px-3 py-2 text-left transition-colors',
                       active
                         ? 'border-ink bg-slip shadow-[2px_2px_0_var(--color-ink)]'
-                        : 'border-steel-deep bg-white/30',
+                        : 'border-steel-deep bg-white/30 hover:bg-white/60',
                     ].join(' ')}
                   >
                     <span className="whitespace-nowrap font-semibold">{dayName(d.date)}</span>
@@ -204,7 +206,7 @@ export function KhataPage() {
                 aria-label={t('prevDay')}
                 className="w-12 px-0!"
               >
-                ‹
+                <ChevronLeftIcon />
               </PushButton>
               <label className="sr-only" htmlFor="khata-date">
                 {t('pickDay')}
@@ -223,7 +225,7 @@ export function KhataPage() {
                 aria-label={t('nextDay')}
                 className="w-12 px-0!"
               >
-                ›
+                <ChevronRightIcon />
               </PushButton>
             </div>
           </div>
@@ -261,7 +263,7 @@ export function KhataPage() {
               <PushButton
                 onClick={() => records && downloadCsv(day, records)}
                 disabled={!records || records.length === 0}
-                className="min-h-10! px-3!"
+                className="px-3"
               >
                 {t('downloadCsv')}
               </PushButton>
@@ -276,8 +278,8 @@ export function KhataPage() {
                   aria-pressed={filter === f}
                   onClick={() => setFilter(f)}
                   className={[
-                    'min-h-10 border-2 px-3 font-semibold',
-                    filter === f ? 'border-ink bg-ink text-white' : 'border-steel-deep bg-white/40',
+                    'btn px-3',
+                    filter === f ? 'border-ink bg-ink text-slip' : 'border-steel-deep bg-white/40 hover:bg-white/80',
                   ].join(' ')}
                 >
                   {f === 'all' ? t('filterAll') : t(STATUS_LABEL[f])} {counts[f]}

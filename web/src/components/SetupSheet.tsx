@@ -26,13 +26,13 @@ const TITLES: Record<SetupTab, Phrase> = {
 
 // Setup → Bhasha: the screen's language, saved on this phone. Each name is
 // written in its own script so anyone can find theirs.
-function LanguagePicker() {
+export function LanguagePicker({ note = true }: { note?: boolean }) {
   const lang = useLang((s) => s.lang)
   const setLang = useLang((s) => s.setLang)
   const t = useT()
   return (
     <>
-      <p className="mb-4 text-steel-dark">{t('langNote')}</p>
+      {note && <p className="mb-4 text-steel-dark">{t('langNote')}</p>}
       <div role="radiogroup" aria-label={t('titleLanguage')} className="grid grid-cols-2 gap-2 md:grid-cols-3">
         {LANGS.map((l) => (
           <button
@@ -106,7 +106,7 @@ export function SetupSheet() {
           </>
         )}
 
-        <button type="button" onClick={close} className="mt-6 min-h-12 w-full border-2 border-ink font-semibold">
+        <button type="button" onClick={close} className="btn btn-quiet mt-6 w-full">
           {t('close')}
         </button>
       </div>

@@ -73,7 +73,7 @@ function MyAccount({ user }: { user: User }) {
           <input type="password" autoComplete="new-password" minLength={8} required value={next}
             onChange={(e) => setNext(e.target.value)} className={field} />
         </label>
-        <button type="submit" disabled={busy} className="min-h-12 bg-ink px-5 font-bold text-slip disabled:opacity-60">
+        <button type="submit" disabled={busy} className="btn btn-ink">
           Badlo
         </button>
       </form>
@@ -145,10 +145,10 @@ function Staff({ me }: { me: User }) {
             </span>
             {u.id !== me.id && (
               <span className="flex gap-1">
-                <button type="button" onClick={() => void reset(u)} className="min-h-12 px-3 font-semibold">
+                <button type="button" onClick={() => void reset(u)} className="btn btn-quiet">
                   Password
                 </button>
-                <button type="button" onClick={() => void remove(u)} className="min-h-12 px-3 font-semibold text-chili">
+                <button type="button" onClick={() => void remove(u)} className="btn btn-quiet text-chili!">
                   Hatao
                 </button>
               </span>
@@ -175,7 +175,7 @@ function Staff({ me }: { me: User }) {
             <option value="owner">Owner</option>
           </select>
         </label>
-        <button type="submit" className="min-h-12 self-end bg-ink px-5 font-bold text-slip">
+        <button type="submit" className="btn btn-ink self-end">
           + Jodo
         </button>
       </form>

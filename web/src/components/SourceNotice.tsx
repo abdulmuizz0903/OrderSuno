@@ -24,7 +24,7 @@ export function SourceNotice() {
           <span className="md:hidden">{t('offlineShort')}</span>
           <span className="hidden md:inline">{t('offlineLong')}</span>
         </p>
-        <button type="button" onClick={connectCounter} className="min-h-12 shrink-0 border-2 border-slip px-4 font-semibold">
+        <button type="button" onClick={connectCounter} className="btn shrink-0 border-slip px-4 text-slip hover:bg-white/10">
           <span className="md:hidden">{t('retryShort')}</span>
           <span className="hidden md:inline">{t('retryLong')}</span>
         </button>
@@ -50,10 +50,10 @@ export function SourceNotice() {
           <span className="hidden md:inline">{t('enrolLong')}</span>
         </p>
         <div className="flex shrink-0 gap-2">
-          <button type="button" onClick={() => openSetup('voice')} className="min-h-12 bg-ink px-4 font-semibold text-slip">
+          <button type="button" onClick={() => openSetup('voice')} className="btn btn-ink px-4">
             {t('record')}
           </button>
-          <button type="button" onClick={() => setVoiceLater(true)} className="min-h-12 px-3 font-semibold text-steel-dark">
+          <button type="button" onClick={() => setVoiceLater(true)} className="btn btn-quiet">
             {t('later')}
           </button>
         </div>

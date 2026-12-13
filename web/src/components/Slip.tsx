@@ -8,6 +8,7 @@ import { useT } from '../lib/i18n'
 import { isKitchen } from '../lib/view'
 import { useCounterStore, type RailSlip } from '../state/store'
 import type { ClipColor, Order, OrderLine } from '../types/contract'
+import { CloseIcon, LockIcon, MinusIcon, PlusIcon } from './Icons'
 import { Scribble } from './Scribble'
 
 
@@ -49,13 +50,15 @@ function FlagChip({ orderId, line }: { orderId: string; line: OrderLine }) {
   // A menu item heard with low confidence: accepting keeps it as it is.
   const accept = line.suggestion ?? (line.menu_item_id ? line.name : null)
   return (
-    <span className="mt-1 flex flex-wrap items-center gap-2">
+    // Its own row under the line, across name and price, so the fix and
+    // the remove always sit side by side instead of stacking.
+    <span className="col-span-2 col-start-2 mt-1 mb-1 flex flex-wrap items-center gap-x-2 gap-y-1">
       {accept ? (
         <button
           type="button"
           onClick={() => acceptSuggestion(orderId, line.id)}
           aria-label={`Accept ${accept}`}
-          className="min-h-12 rounded-full border-2 border-chili bg-white/60 px-4 font-semibold text-chili"
+          className="btn btn-chip"
         >
           {accept}?
         </button>
@@ -66,7 +69,7 @@ function FlagChip({ orderId, line }: { orderId: string; line: OrderLine }) {
         type="button"
         onClick={() => removeLine(orderId, line.id)}
         aria-label={`${t('removeLine')} ${line.name}`}
-        className="min-h-12 px-2 font-semibold text-steel-dark underline underline-offset-4"
+        className="btn btn-quiet px-2 underline"
       >
         {t('removeLine')}
       </button>
@@ -81,7 +84,7 @@ const stepFor = (line: OrderLine) => (line.unit === 'kg' ? 0.5 : line.unit === '
 // Two rows, because three 48px buttons and a name don't fit side by side on a slip.
 function EditLine({ orderId, line }: { orderId: string; line: OrderLine }) {
   const step = stepFor(line)
-  const square = 'flex size-12 items-center justify-center border-2 border-ink text-title font-bold'
+  const square = 'btn btn-outline size-12 px-0'
   return (
     <li className="col-span-3 border-b border-dashed border-ink/30 pb-2">
       <p className={`text-title font-bold ${line.needs_review ? 'text-chili' : ''}`}>{line.name}</p>
@@ -91,9 +94,9 @@ function EditLine({ orderId, line }: { orderId: string; line: OrderLine }) {
           aria-label={`${line.name} kam karo`}
           disabled={line.quantity <= step} // to remove the line, use ✕
           onClick={() => setQuantity(orderId, line.id, line.quantity - step)}
-          className={`${square} disabled:border-ink/25 disabled:text-ink/25`}
+          className={square}
         >
-          −
+          <MinusIcon />
         </button>
         <span className="min-w-14 text-center text-title font-bold">{formatQuantity(line)}</span>
         <button
@@ -102,15 +105,15 @@ function EditLine({ orderId, line }: { orderId: string; line: OrderLine }) {
           onClick={() => setQuantity(orderId, line.id, line.quantity + step)}
           className={square}
         >
-          +
+          <PlusIcon />
         </button>
         <button
           type="button"
           aria-label={`${line.name} hatao`}
           onClick={() => removeLine(orderId, line.id)}
-          className={`${square} ml-auto border-chili text-chili`}
+          className={`${square} ml-auto border-chili! text-chili! shadow-[2px_2px_0_var(--color-chili)]!`}
         >
-          ✕
+          <CloseIcon />
         </button>
       </div>
     </li>
@@ -178,11 +181,11 @@ function SlipLine({
             {t('translatedFrom')} · <span className="font-normal">{line.heard_as}</span>
           </span>
         )}
-        {details &&<span className={`block ${isKitchen ? 'text-title font-semibold' : 'text-steel-dark'}`}>{details}</span>}
-        {/* The kitchen sees the "?" (wait before cooking) but the fix is the counter's */}
-        {line.needs_review && !isKitchen && <FlagChip orderId={orderId} line={line} />}
+        {details && <span className={`block ${isKitchen ? 'text-title font-semibold' : 'text-steel-dark'}`}>{details}</span>}
       </span>
       <span className="text-right">{isKitchen ? '' : formatRupees(line.line_total)}</span>
+      {/* The kitchen sees the "?" (wait before cooking) but the fix is the counter's */}
+      {line.needs_review && !isKitchen && <FlagChip orderId={orderId} line={line} />}
     </motion.li>
   )
 }
@@ -312,7 +315,8 @@ export function Slip({
               initial={{ scale: 1.4, opacity: 0 }}
               animate={{ scale: 1, opacity: 0.85 }}
               transition={{ duration: 0.15 }}
-              className="absolute top-12 right-6 z-10 -rotate-12 rounded-sm border-[3px] border-carbon px-2 text-title font-bold text-carbon"
+              // Below the slip number, in the space the heard line leaves free on the right
+              className="absolute top-[3.6rem] right-5 z-10 -rotate-12 rounded-sm border-[3px] border-carbon px-2 text-title font-bold text-carbon"
             >
               {t('billMade')}
             </motion.p>
@@ -330,7 +334,8 @@ export function Slip({
               initial={{ scale: 22 / 17, opacity: 0.6 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ duration: SHRINK, ease: 'easeOut' }}
-              className="font-hand line-clamp-1 origin-top-left text-carbon"
+              // A billed slip keeps the right side free for the "Bill bana" stamp
+              className={`font-hand line-clamp-1 origin-top-left text-carbon ${confirmed ? 'pr-28' : ''}`}
             >
               {order.heard.join(', ')}
             </motion.p>
@@ -377,11 +382,11 @@ export function Slip({
                     // The server thinks this customer left. You decide.
                     <div role="alert" className="mt-4 border-2 border-chili p-2">
                       <p className="font-semibold text-chili">{t('staleQ')}</p>
-                      <div className="mt-1 flex gap-2">
-                        <button type="button" onClick={() => keepOrder(order.id)} className="min-h-12 flex-1 border-2 border-ink font-semibold">
+                      <div className="mt-2 flex gap-2">
+                        <button type="button" onClick={() => keepOrder(order.id)} className="btn btn-outline flex-1 px-2">
                           {t('keep')}
                         </button>
-                        <button type="button" onClick={() => discardOrder(order.id)} className="min-h-12 flex-1 bg-chili font-semibold text-white">
+                        <button type="button" onClick={() => discardOrder(order.id)} className="btn btn-danger flex-1 px-2">
                           {t('discard')}
                         </button>
                       </div>
@@ -393,7 +398,7 @@ export function Slip({
                     <button
                       type="button"
                       onClick={() => openBill(order.id)}
-                      className="mt-4 min-h-12 w-full border-2 border-ink font-semibold text-ink"
+                      className="btn btn-outline mt-4 w-full"
                     >
                       {t('showBill')}
                     </button>
@@ -405,22 +410,24 @@ export function Slip({
                           setEditing(false)
                           setAskDiscard(false)
                         }}
-                        className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
+                        className="btn btn-ink mt-4 w-full"
                       >
                         {t('editDone')}
                       </button>
                       {askDiscard ? (
-                        <div className="mt-2 flex items-center gap-2">
-                          <span className="font-semibold text-chili">Pakka discard?</span>
-                          <button type="button" onClick={() => discardOrder(order.id)} className="min-h-12 flex-1 bg-chili font-semibold text-white">
-                            {t('yes')}
-                          </button>
-                          <button type="button" onClick={() => setAskDiscard(false)} className="min-h-12 flex-1 border-2 border-ink font-semibold">
-                            {t('no')}
-                          </button>
+                        <div className="mt-3">
+                          <p className="font-semibold text-chili">{t('discardSlip')}?</p>
+                          <div className="mt-2 flex gap-2">
+                            <button type="button" onClick={() => discardOrder(order.id)} className="btn btn-danger flex-1 px-2">
+                              {t('yes')}
+                            </button>
+                            <button type="button" onClick={() => setAskDiscard(false)} className="btn btn-outline flex-1 px-2">
+                              {t('no')}
+                            </button>
+                          </div>
                         </div>
                       ) : (
-                        <button type="button" onClick={() => setAskDiscard(true)} className="mt-1 min-h-12 w-full font-semibold text-chili">
+                        <button type="button" onClick={() => setAskDiscard(true)} className="btn btn-quiet mt-1 w-full text-chili! hover:text-chili!">
                           {t('discardSlip')}
                         </button>
                       )}
@@ -433,12 +440,14 @@ export function Slip({
                         type="button"
                         onClick={confirm}
                         disabled={confirming || doubtful}
-                        className={`${doubtful ? 'mt-2' : 'mt-4'} min-h-12 w-full bg-ink font-semibold text-slip disabled:bg-ink/35`}
+                        className={`btn btn-ink w-full ${doubtful ? 'mt-2' : 'mt-4'}`}
                       >
+                        {/* Locked, not broken: a padlock says "not yet" */}
+                        {doubtful && <LockIcon size={18} />}
                         {t('confirm')}
                       </button>
-                      {/* Small text button: Discard is rare, Confirm is the main action */}
-                      <button type="button" onClick={() => setEditing(true)} className="mt-1 min-h-12 w-full font-semibold text-steel-dark">
+                      {/* Quiet: editing is rare, Confirm is the main action */}
+                      <button type="button" onClick={() => setEditing(true)} className="btn btn-quiet mt-1 w-full">
                         {t('edit')}
                       </button>
                     </>

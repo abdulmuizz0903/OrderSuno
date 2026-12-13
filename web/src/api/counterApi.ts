@@ -138,3 +138,20 @@ export interface MenuItem {
 export const getMenu = () => json<{ items: MenuItem[] }>('/api/menu')
 
 export const saveMenu = (items: MenuItem[]) => json<{ items: MenuItem[] }>('/api/menu', putJson({ items }))
+
+// ---------- Welcome flow: ready-made menus ----------
+
+export interface MenuPreset {
+  id: 'chai-stall' | 'dhaba' | 'south-indian' | 'chaat'
+  count: number
+  sample: string[] // a few dish names, for the card
+}
+
+export const getMenuPresets = () => json<MenuPreset[]>('/api/menu/presets')
+
+// Replace the shop's menu with a ready-made one (owner only).
+export const applyMenuPreset = (id: MenuPreset['id']) =>
+  json<{ items: MenuItem[] }>(`/api/menu/presets/${id}`, { method: 'POST' })
+
+// The owner finished or skipped the welcome: the server won't offer it again.
+export const finishWelcome = () => json<{ ok: boolean }>('/api/welcome/done', { method: 'POST' })

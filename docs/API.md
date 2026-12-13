@@ -36,7 +36,8 @@ The full event contract is in [contract.md](contract.md). In short:
 
 | Route | Who | What |
 |---|---|---|
-| `GET /api/auth/status` | anyone | `{ needs_setup, user }`. `needs_setup` is true while the shop has no accounts; `user` is who this device is logged in as, or `null`. |
+| `GET /api/auth/status` | anyone | `{ needs_setup, user, welcome }`. `needs_setup` is true while the shop has no accounts; `user` is who this device is logged in as, or `null`; `welcome` is true for the owner of a brand-new shop (no orders yet, welcome not finished), so the app shows the first-run flow. |
+| `POST /api/welcome/done` | owner | The owner finished or skipped the welcome flow; `welcome` stays false from then on. |
 | `POST /api/auth/setup` | first start only | `{ username, password }` makes the **owner** and logs in. `409` once any account exists. |
 | `POST /api/auth/login` | anyone | `{ username, password }` → `{ user }` and the cookie. `401` wrong details; `429` after 5 wrong passwords in 5 minutes. |
 | `POST /api/auth/logout` | anyone | Ends this device's login. |
@@ -103,6 +104,10 @@ What each part of the pipeline runs on. There is no switch: each cloud part is u
 - `unit` is one of `piece`, `cup`, `plate`, `kg`, `gram`, `packet`.
 - Item ids must be unique.
 - `PUT` replaces the whole menu and saves it; new aliases take effect on the next turn, including as transcription keyterms.
+
+### `GET /api/menu/presets` · `POST /api/menu/presets/{id}`
+
+Ready-made menus a new shop can start from, offered in the welcome flow: `chai-stall` (the default), `dhaba`, `south-indian` and `chaat`. `GET` returns `[{ "id": "south-indian", "count": 10, "sample": ["Idli", "Masala dosa", …] }]`. `POST` (owner) replaces the menu with that preset and returns it, like `PUT /api/menu`. Prices are typical starting prices for the owner to edit; every item carries the words customers use, in local scripts too.
 
 ## Operator voice
 

@@ -96,7 +96,7 @@ export function LoginPage() {
         <button
           type="submit"
           disabled={busy}
-          className="min-h-14 bg-ink px-6 text-title font-bold text-slip disabled:opacity-60"
+          className="btn btn-ink btn-lg"
         >
           {busy ? 'Ruko…' : firstStart ? 'Account banao' : 'Login'}
         </button>
