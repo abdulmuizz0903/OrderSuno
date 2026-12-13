@@ -95,7 +95,8 @@ We tested OrderSuno at a real counter with real customers, and every lesson went
 | What real customers did | What we built so it just works |
 |---|---|
 | A customer who'd already paid came back and ordered again. | They get a **fresh slip under a new number**. Nothing is ever added to a bill that's already been paid. |
-| Several people ordered back to back, some sounding alike. | **Stricter voice matching:** a voice is only learned from confident matches, a customer who's gone quiet needs a closer match, and short replies like "haan" only join someone who sounds like them. Every decision is logged (numbers only, never audio) so the matching keeps getting tuned from real use. |
+| Several people ordered back to back, some sounding alike. | **Every voice decision is logged** (numbers only, never audio), so the matching is tuned from real use, and `scripts/voices.py` measures any recording. A mixed or split slip is fixed in one tap. |
+| A customer said "मेरी एक coffee चीनी के बगैर।" (one coffee without sugar). | The Hindi full stop "।" was read as part of the word, which hid "without sugar" and billed 1 kg of Sugar. It now ends the word, so the slip shows **2 Coffee (1 bina cheeni)**. |
 | Customers asked for things not on the menu: "paneer tikka", "masala dosa", "diet coke". | The item keeps its **full name**, costs **₹0**, and the bill is **locked** until the operator settles it with one tap. An off-menu item can never sneak onto a bill at the wrong price. |
 | Customers ordered in Hindi, Bengali and Kannada at the same counter. | The slip keeps **the customer's own words in their own script** and marks translations with an **Anuvaad** tag. |
 | The cloud model slowed down at peak time. | **Automatic fallback** to the local reader for a minute at a time, so no customer waits on a slow server. |
@@ -127,7 +128,7 @@ OrderSuno works end to end today: live voice in, priced slips out, UPI bill, rec
 | Edge | What covers it today | Next |
 |---|---|---|
 | **Two people speaking on the very same words** (true overlap, not just quick turn-taking) | The operator moves the line or merges the two slips. Quick turn-taking, the common case, is handled automatically. | A speech separation model. |
-| **Voice matching is tuned on our test sessions so far** | Calibrated on a real counter recording replayed under 16 kinds of counter damage (speaker, mic, noise, echo): no wrong decision in any of them. Every live decision is logged, numbers only, so it keeps improving. Any slip can be fixed in one tap. | Tune on recordings with more customers and more counters. |
+| **Voice matching is tuned on our test sessions so far** | Every live decision is logged, numbers only, so the thresholds can be tuned from real sessions. Any slip can be fixed in one tap. | Tune on recordings with more customers and more counters. |
 | **Small talk can open an empty slip** | Empty slips are hidden from the rail, so the operator never sees clutter. | Open a slip only once a customer names an item. |
 | **Rare menu words in less common languages** | The menu editor lets the shop add the words its customers use, in any script; Gemini covers the rest. | A labelled test set of real orders in every supported language. |
 | **Best speed needs internet** | Fully offline mode works today on the shop's own device, a few seconds slower per order. | Our fine-tuned Gemma 4 E2B model on a small local GPU box: cloud speed with no internet. |

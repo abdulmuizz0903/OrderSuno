@@ -67,7 +67,10 @@ def transliterate(text: str) -> str:
             else:
                 # Inherent "a", dropped at the end of a word (Hindi schwa deletion).
                 after = text[i + 1] if i + 1 < len(text) else ""
-                word_ends = not after or not ("ऀ" <= after <= "ॿ")
+                # The danda "।", "॥" and Indic digits sit in the Devanagari block but
+                # end a word: "बगैर।" is "bagair", not "bagaira" (which hid "cheeni
+                # ke bagair" and turned "without sugar" into 1 kg of Sugar).
+                word_ends = not after or not ("ऀ" <= after <= "ॿ") or after in "।॥" or after in _DIGITS
                 if not word_ends:
                     out.append("a")
         elif ch in _VOWELS:

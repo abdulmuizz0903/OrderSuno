@@ -67,15 +67,13 @@ The 0.45 threshold comes from the field recording. Single-speaker turns never dr
 
 Matching after that is online clustering:
 
-- **Joining a customer:** a turn joins the closest customer if their cosine similarity is at least 0.30 (0.40 for a customer quiet for over two minutes, so a slip left open doesn't grab a newcomer) **and** that customer is clearly the closest, at least 0.10 ahead of the next. Nearly tied starts a new voice: a slip to merge is safer than a mixed one. Only a solid match (0.6 or more) updates that customer's average voice; a weak one joins without blending in, so one wrong join can't turn a print into a mix of two people.
+- **Joining a customer:** a turn joins the closest customer if their cosine similarity is at least 0.5, and that customer's average voice is updated.
 - **Operator first:** the operator's enrolled voice is checked before customers, at 0.55, and never makes a slip.
-- **Short turns:** turns under 0.9 s ("haan") give unreliable embeddings, so they join the closest known voice instead of creating a new customer, but only if it is at least 0.3 similar.
+- **Short turns:** turns under 0.9 s ("haan") give unreliable embeddings, so they join the closest known voice instead of creating a new customer.
 - **Every decision is logged** to `DATA_DIR/speakers.log` with its scores (best, second best, operator) and what was said: numbers and text only, never audio. That is what the thresholds are tuned from.
 - **No ghost slips:** a voice that never says anything orderable (a cough, a passer-by's "hmm") is forgotten, so it never becomes a slip.
 
-**How 0.30 was chosen.** A three-customer counter recording was replayed through the real pipeline in 16 damaged versions (phone-speaker band, noise at 15 and 8 dB, room echo, quiet, a speaker played into a mic, turns cut short). Clean, the same person scored 0.70–0.80 and different people at most 0.23; through a speaker into a mic, the same person fell to 0.34 while different people rose to 0.43, because the channel colours every voice alike. Live, through a real speaker and mic, the same customer's two sentences scored 0.33 and the old 0.50 bar gave them two slips. With 0.30 and the 0.10 margin the real router made no wrong decision in any version; 0.50 made three. `scripts/voices.py` prints the similarity matrix for any new recording.
-
-The 0.6 rule for blending, the 0.3 floor for short turns and the log were added after voices mixed on a real counter: [PROBLEMS.md, Built on a real counter](PROBLEMS.md#built-on-a-real-counter).
+**The thresholds.** 0.5 to join and 0.45 to split come from the field recording, where single speakers stayed above 0.6 and different people below 0.25. Replayed through a phone speaker into a mic, the same person can fall to about 0.35, so a sentence heard that way may open a second slip; the operator merges it in one tap. `scripts/voices.py` prints the similarity matrix for any recording, and `speakers.log` the live scores, for tuning from real sessions.
 
 ### A voice, from first words to settled
 
@@ -84,7 +82,7 @@ stateDiagram-v2
     [*] --> New: a turn matches no one
     New --> Dropped: only a cough, "hmm" or nothing
     New --> Customer: first useful words, gets C1, C2…
-    Customer --> Customer: more turns join (0.30 and clearly closest; 0.40 after 2 min quiet)
+    Customer --> Customer: more turns join (0.5 or more)
     Customer --> Settled: slip confirmed, paid, discarded or merged away
     Settled --> Customer: speaks again, NEW number and fresh slip
     Settled --> Forgotten: more than 12 settled prints
@@ -229,7 +227,7 @@ Every setting is optional and read from the environment ([config.py](../server/a
 | `WHISPER_MODEL` | `small` | `tiny` and `base` are faster, `medium` is more accurate |
 | `WHISPER_LANGUAGE` | `en` | `en` gives Roman-script Hinglish, which the rules read best |
 | `TURN_PAUSE_S` / `TURN_MAX_S` | `0.6` / `8` | When a turn ends |
-| `SPEAKER_THRESHOLD` / `OPERATOR_THRESHOLD` | `0.30` / `0.55` | Voice matching (see "How 0.30 was chosen") |
+| `SPEAKER_THRESHOLD` / `OPERATOR_THRESHOLD` | `0.5` / `0.55` | Voice matching |
 | `REVIEW_CONFIDENCE` | `0.75` | Below this, a line gets the `?` flag |
 | `STALE_AFTER_S` | `120` | When to ask "Customer chala gaya?" |
 | `LLM_TIMEOUT_S` | `4` | Gemini deadline before the rules take over |

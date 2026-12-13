@@ -1,5 +1,5 @@
 """How alike is every turn of a recording to every other? For calibrating the
-voice thresholds from evidence (config.SPEAKER_THRESHOLD, speakers.MARGIN).
+voice thresholds from evidence (config.SPEAKER_THRESHOLD, speakers.CHANGE_THRESHOLD).
 
 Replays the recording through the app's own speech detection, voice-change
 split and voice embeddings, then prints each turn and a similarity matrix.
