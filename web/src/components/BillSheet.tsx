@@ -78,11 +78,11 @@ function Receipt({ order }: { order: Order }) {
           type="button"
           autoFocus
           onClick={() => payAndTear(order.id)}
-          className="min-h-14 w-full bg-ink text-title font-bold text-slip"
+          className="btn btn-ink btn-lg w-full"
         >
           {t('paid')}
         </button>
-        <button type="button" onClick={closeBill} className="min-h-12 w-full font-semibold text-steel-dark">
+        <button type="button" onClick={closeBill} className="btn btn-quiet w-full">
           {t('later')}
         </button>
       </div>

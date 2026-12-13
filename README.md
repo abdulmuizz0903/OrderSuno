@@ -94,7 +94,7 @@ python run.py
 
 Needs **Python 3.11+**, plus **Node.js** on the first run to build the web app. `run.py` sets up a Python environment in `server/.venv`, installs the packages, builds the app and opens **http://localhost:8000**. Later runs skip whatever is already done and start in seconds. `python run.py --help` lists the options.
 
-1. **First start:** create the shop's owner account (any username, a password of 8+ characters). The owner can add staff accounts later.
+1. **First start:** create the shop's owner account (any username, a password of 8+ characters). A short welcome follows: pick the screen language, a ready-made menu (chai stall, dhaba, South Indian tiffin, or chaat and snacks) and, optionally, the shop's UPI ID. Every step can be skipped and changed later in Setup; the owner can add staff accounts there too.
 2. Tap **Mic chalu karo**. A yellow strip asks the operator to record their voice once (10 seconds, under **Setup → Awaaz**), so their own questions never turn into a customer's slip.
 3. Start ordering.
 

@@ -140,6 +140,128 @@ body {
     0 -1px 0 rgb(0 0 0 / 0.2);
 }
 
+/* ---------- Buttons ----------
+   One family for the whole app. Every button is a physical thing on the
+   counter: it stands a little proud (the same hard ink shadow the slips cast)
+   and presses flat when tapped. Pick one look per job:
+     btn btn-ink      the one main action on a slip or sheet (Confirm, Paid, Save)
+     btn btn-outline  a second action next to it (Bill dikhao, Keep)
+     btn btn-steel    a control on the steel counter (top bar)
+     btn btn-danger   can't be undone (discard)
+     btn btn-quiet    low weight (Edit, Baad mein, close a sheet)
+     btn btn-chip     the one-tap fix on a "?" line
+   Add btn-lg for the single big action of a sheet. A disabled button goes
+   flat and dashed, so "not yet" never looks broken. */
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding-inline: 1.25rem;
+  border: 2px solid transparent;
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 70ms ease-out,
+    box-shadow 70ms ease-out,
+    background-color 120ms ease-out,
+    color 120ms ease-out;
+  &:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+  &:disabled {
+    cursor: not-allowed;
+    box-shadow: none;
+    border-style: dashed;
+  }
+}
+@utility btn-lg {
+  min-height: 56px;
+  font-size: var(--text-title);
+  font-weight: 700;
+}
+@utility btn-ink {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-slip);
+  box-shadow: 2px 2px 0 color-mix(in oklab, var(--color-ink) 40%, transparent);
+  &:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--color-ink), white 14%);
+  }
+  &:disabled {
+    background-color: transparent;
+    border-color: color-mix(in oklab, var(--color-ink) 40%, transparent);
+    color: color-mix(in oklab, var(--color-ink) 60%, transparent);
+  }
+}
+@utility btn-outline {
+  background-color: rgb(255 255 255 / 0.55);
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+  box-shadow: 2px 2px 0 var(--color-ink);
+  &:hover:not(:disabled) {
+    background-color: rgb(255 255 255 / 0.9);
+  }
+  &:disabled {
+    background-color: transparent;
+    border-color: color-mix(in oklab, var(--color-ink) 35%, transparent);
+    color: color-mix(in oklab, var(--color-ink) 50%, transparent);
+  }
+}
+@utility btn-steel {
+  background-color: rgb(255 255 255 / 0.35);
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+  box-shadow: 2px 2px 0 var(--color-ink);
+  &:hover:not(:disabled) {
+    background-color: rgb(255 255 255 / 0.6);
+  }
+  &:disabled {
+    border-color: var(--color-steel-deep);
+    color: var(--color-steel-dark);
+  }
+}
+@utility btn-danger {
+  background-color: var(--color-chili);
+  border-color: var(--color-chili);
+  color: white;
+  box-shadow: 2px 2px 0 var(--color-ink);
+  &:hover:not(:disabled) {
+    background-color: color-mix(in oklab, var(--color-chili), black 12%);
+  }
+}
+@utility btn-quiet {
+  background-color: transparent;
+  color: var(--color-steel-dark);
+  padding-inline: 0.75rem;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  &:hover:not(:disabled) {
+    color: var(--color-ink);
+    text-decoration-line: underline;
+  }
+  &:disabled {
+    border-color: transparent;
+    opacity: 0.5;
+  }
+}
+@utility btn-chip {
+  border-radius: 9999px;
+  border-color: var(--color-chili);
+  background-color: rgb(255 255 255 / 0.75);
+  color: var(--color-chili);
+  padding-inline: 1rem;
+  box-shadow: 0 2px 0 color-mix(in oklab, var(--color-chili) 45%, transparent);
+  &:hover:not(:disabled) {
+    background-color: white;
+  }
+}
+
 /* Visible keyboard focus everywhere, in carbon blue */
 :focus-visible {
   outline: 3px solid var(--color-carbon);

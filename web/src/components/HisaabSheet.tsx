@@ -5,6 +5,7 @@ import { useT } from '../lib/i18n'
 import { khataUrl } from '../lib/view'
 import { useCounterStore } from '../state/store'
 import type { Order, Unit } from '../types/contract'
+import { ArrowRightIcon } from './Icons'
 import { Sheet } from './Sheet'
 
 const TOP_ITEMS = 5
@@ -152,14 +153,15 @@ export function HisaabSheet() {
         {/* Earlier days live on their own page: every saved order, day by day */}
         <a
           href={khataUrl()}
-          className="mt-6 flex min-h-12 w-full items-center justify-center border-2 border-ink bg-slip font-semibold shadow-[2px_2px_0_var(--color-ink)]"
+          className="btn btn-outline mt-6 w-full"
         >
-          {t('pastHisaab')} →
+          {t('pastHisaab')}
+          <ArrowRightIcon size={20} />
         </a>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="mt-3 min-h-12 w-full border-2 border-ink font-semibold"
+          className="btn btn-quiet mt-2 w-full"
         >
           {t('close')}
         </button>

@@ -147,7 +147,7 @@ export function MenuEditor() {
               type="button"
               onClick={() => setRows(rows.filter((r) => r.key !== row.key))}
               aria-label={`${row.item.name || 'Item'} hatao`}
-              className="col-span-2 min-h-12 px-3 font-semibold text-chili md:col-span-1"
+              className="btn btn-quiet col-span-2 text-chili! md:col-span-1"
             >
               Hatao
             </button>
@@ -161,7 +161,7 @@ export function MenuEditor() {
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="min-h-12 flex-1 bg-ink px-6 font-bold text-slip disabled:opacity-60"
+          className="btn btn-ink flex-1"
         >
           {saving ? 'Save ho raha hai…' : 'Menu save karo'}
         </button>

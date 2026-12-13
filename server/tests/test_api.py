@@ -472,3 +472,46 @@ def test_short_turn_only_joins_a_voice_like_it():
     assert router.assign(_unit(0.4, 0.917, 0), 0.5).voice is a   # short, 0.4: joins
     m = router.assign(_unit(0.1, 0.995, 0), 0.5)                 # short, 0.1: someone else
     assert m.is_new and m.voice is not a
+
+
+# ---------------------------------------------------------------- welcome flow and menu presets
+
+
+def test_welcome_shows_once_for_a_new_shop(client):
+    from app.db import db
+    db.set_setting("welcomed", False)
+    assert client.get("/api/auth/status").json()["welcome"] is True  # owner, no orders yet
+    assert client.post("/api/welcome/done").status_code == 200
+    assert client.get("/api/auth/status").json()["welcome"] is False
+    db.set_setting("welcomed", False)
+    say(client, "do chai")                                            # a shop that has taken orders...
+    assert client.get("/api/auth/status").json()["welcome"] is False  # ...is not new
+
+
+def test_menu_presets_list_and_apply(client):
+    presets = {p["id"]: p for p in client.get("/api/menu/presets").json()}
+    assert set(presets) == {"chai-stall", "dhaba", "south-indian", "chaat"}
+    assert presets["south-indian"]["sample"][:2] == ["Idli", "Masala dosa"]
+    assert client.post("/api/menu/presets/nope").status_code == 404
+    try:
+        menu = client.post("/api/menu/presets/south-indian").json()
+        assert menu["items"][0]["name"] == "Idli"
+        order = say(client, "do masala dosa aur ek filter coffee")
+        assert {l["name"]: l["quantity"] for l in order["lines"]} == {"Masala dosa": 2, "Filter coffee": 1}
+        assert order["total"] == 2 * 70 + 25
+    finally:
+        client.post("/api/menu/presets/chai-stall")
+
+
+@pytest.mark.parametrize("preset, text, expected", [
+    ("dhaba", "do butter naan aur ek dal makhani", {"Butter naan": 2, "Dal makhani": 1}),
+    ("dhaba", "दो रोटी और एक लस्सी", {"Tandoori roti": 2, "Lassi": 1}),
+    ("chaat", "ek pani puri aur do vada pav", {"Pani puri": 1, "Vada pav": 2}),
+    ("chaat", "do golgappe aur ek pav bhaji", {"Pani puri": 2, "Pav bhaji": 1}),
+    ("south-indian", "teen idli aur do vada", {"Idli": 3, "Medu vada": 2}),
+])
+def test_orders_read_against_each_preset(preset, text, expected):
+    from app.menu_presets import preset_menu
+    from app.reducer.rules import reduce_rules
+    lines = reduce_rules([], text, [], preset_menu(preset), 1.0, None)
+    assert {l.name: l.quantity for l in lines if l.menu_item_id} == expected

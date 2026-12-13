@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { saveShop } from '../api/counterApi'
 import { formatRupees } from '../lib/format'
+import { useT } from '../lib/i18n'
 import { billQr } from '../lib/upi'
 import { useCounterStore, type Shop } from '../state/store'
 import type { Order } from '../types/contract'
@@ -26,7 +27,9 @@ const field = 'min-h-12 w-full border-2 border-ink/50 bg-white px-3 focus:border
 
 // Setup → UPI: where the bill's money goes. Every bill's QR is built from
 // this UPI ID plus that bill's exact total, so the customer's app opens filled in.
-export function ShopSettings() {
+// onSaved: the welcome flow, where the one button saves and moves on.
+export function ShopSettings({ onSaved }: { onSaved?: () => void } = {}) {
+  const t = useT()
   const saved = useCounterStore((s) => s.shop)
   const [vpa, setVpa] = useState(saved?.upi_vpa ?? '')
   const [name, setName] = useState(saved?.shop_name ?? 'OrderSuno')
@@ -39,16 +42,14 @@ export function ShopSettings() {
 
   async function save() {
     if (!vpaOk) {
-      setStatus({ ok: false, text: 'UPI ID aisa dikhna chahiye: yourshop@okaxis' })
+      setStatus({ ok: false, text: t('upiBadFormat') })
       return
     }
     setSaving(true)
     try {
       const result = await saveShop(draft)
-      setStatus({
-        ok: true,
-        text: result.upi_vpa ? 'Save ho gaya. Ab har bill ka QR isi UPI ID par aayega.' : 'Save ho gaya. Bina UPI ID ke bill par demo QR aayega.',
-      })
+      setStatus({ ok: true, text: result.upi_vpa ? t('upiSavedReal') : t('upiSavedDemo') })
+      onSaved?.()
     } catch (err) {
       setStatus({ ok: false, text: (err as Error).message })
     } finally {
@@ -71,22 +72,22 @@ export function ShopSettings() {
             aria-invalid={!vpaOk}
             className={`${field} ${vpaOk ? '' : 'border-chili'}`}
           />
-          <span className="text-label text-steel-dark">Khaali chhodein to bill par demo QR aayega, jisse paise nahi jaate.</span>
+          <span className="text-label text-steel-dark">{t('upiEmptyHint')}</span>
         </label>
 
         <label className="flex flex-col gap-1">
-          <span className="font-semibold">Dukaan ka naam</span>
+          <span className="font-semibold">{t('shopName')}</span>
           <input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className={field} />
-          <span className="text-label text-steel-dark">Bill par, aur customer ke UPI app mein dikhega.</span>
+          <span className="text-label text-steel-dark">{t('shopNameHint')}</span>
         </label>
 
         <button
           type="button"
           onClick={() => void save()}
           disabled={saving}
-          className="min-h-14 bg-ink px-6 text-title font-bold text-slip disabled:opacity-60"
+          className="btn btn-ink btn-lg"
         >
-          {saving ? 'Save ho raha hai…' : 'Save karo'}
+          {saving ? t('saving') : onSaved ? t('saveNext') : t('save')}
         </button>
 
         {status && (
@@ -99,9 +100,9 @@ export function ShopSettings() {
       {/* Scan this with your own phone before the first real bill */}
       <div className="flex flex-col items-center gap-2">
         <UpiQr link={test.content} />
-        <p className="font-semibold">Test QR: {formatRupees(TEST_ORDER.total)}</p>
+        <p className="font-semibold">{t('testQr', { amount: formatRupees(TEST_ORDER.total) })}</p>
         <p className="max-w-56 text-center text-label text-steel-dark">
-          {test.isDemo ? 'Demo QR. UPI ID bharne par asli QR banega.' : 'Apne phone se scan karke check karein ki naam sahi aata hai.'}
+          {test.isDemo ? t('demoQrNote') : t('realQrNote')}
         </p>
       </div>
     </div>

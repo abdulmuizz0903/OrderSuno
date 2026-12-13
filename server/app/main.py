@@ -24,6 +24,7 @@ from .counter import OrderError, counter
 from .db import orders_db
 from .hisaab import hisaab
 from .menu import menu_store
+from .menu_presets import preset_list, preset_menu
 from .models import Menu, PerUnitModifier
 from .pipeline.audio import dbfs, decode_any
 from .pipeline.models import ensure_files, models
@@ -120,8 +121,29 @@ def _start_session(request: Request, response: Response, user: User) -> dict:
 
 @app.get("/api/auth/status")
 async def auth_status(request: Request):
-    """Public. Who is logged in on this device (or null), and whether the shop has no accounts yet."""
-    return {"needs_setup": accounts.needs_setup(), "user": accounts.user_for_token(token_from(request))}
+    """Public. Who is logged in on this device (or null), whether the shop has no
+    accounts yet, and whether this owner should see the welcome flow."""
+    user = accounts.user_for_token(token_from(request))
+    return {"needs_setup": accounts.needs_setup(), "user": user,
+            "welcome": bool(user and user.role == "owner" and _shop_is_new())}
+
+
+def _shop_is_new() -> bool:
+    """A shop that hasn't finished (or skipped) the welcome flow and has never taken an order."""
+    from .db import db
+    try:
+        return not db.get_setting("welcomed", False) and db.one("SELECT 1 FROM orders LIMIT 1") is None
+    except Exception:  # the welcome is a nicety; never block the counter over it
+        log.exception("Could not check whether the shop is new")
+        return False
+
+
+@app.post("/api/welcome/done", dependencies=[Depends(require_owner)])
+async def welcome_done():
+    """The owner finished or skipped the welcome flow: never show it again for this shop."""
+    from .db import db
+    db.set_setting("welcomed", True)
+    return {"ok": True}
 
 
 @app.post("/api/auth/setup")
@@ -229,6 +251,21 @@ async def get_settings():
 @app.get("/api/menu")
 async def get_menu() -> Menu:
     return menu_store.menu
+
+
+@app.get("/api/menu/presets")
+async def menu_presets():
+    """Ready-made menus to start from: [{id, count, sample: [dish names]}]."""
+    return preset_list()
+
+
+@app.post("/api/menu/presets/{preset_id}", dependencies=[Depends(require_owner)])
+async def use_menu_preset(preset_id: str) -> Menu:
+    """Replace the menu with a ready-made one (the owner edits prices afterwards)."""
+    menu = preset_menu(preset_id)
+    if menu is None:
+        raise HTTPException(404, f"No preset {preset_id}")
+    return menu_store.replace(menu)
 
 
 @app.put("/api/menu", dependencies=[Depends(require_owner)])

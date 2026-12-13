@@ -26,7 +26,10 @@ export type AuthPhase = 'checking' | 'setup' | 'login' | 'in' | 'open'
 interface AuthState {
   phase: AuthPhase
   user: User | null
-  setStatus: (status: { needs_setup: boolean; user: User | null }) => void
+  // The owner of a brand-new shop: show the welcome flow (menu, UPI) once.
+  welcome: boolean
+  setStatus: (status: { needs_setup: boolean; user: User | null; welcome?: boolean }) => void
+  welcomeDone: () => void
   setOpen: () => void
   loggedIn: (user: User) => void
   loggedOut: () => void
@@ -35,11 +38,13 @@ interface AuthState {
 export const useAuthStore = create<AuthState>()((set) => ({
   phase: 'checking',
   user: null,
-  setStatus: ({ needs_setup, user }) =>
-    set({ user, phase: user ? 'in' : needs_setup ? 'setup' : 'login' }),
+  welcome: false,
+  setStatus: ({ needs_setup, user, welcome = false }) =>
+    set({ user, welcome: !!user && welcome, phase: user ? 'in' : needs_setup ? 'setup' : 'login' }),
+  welcomeDone: () => set({ welcome: false }),
   setOpen: () => set({ phase: 'open', user: null }),
   loggedIn: (user) => set({ user, phase: 'in' }),
-  loggedOut: () => set({ user: null, phase: 'login' }),
+  loggedOut: () => set({ user: null, phase: 'login', welcome: false }),
 }))
 
 // The owner sets the shop up; staff run the counter. With no accounts (open), all is allowed.
