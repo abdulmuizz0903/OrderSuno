@@ -1,48 +1,19 @@
-"""The day's book: every paid order goes into SQLite; GET /api/hisaab sums a day."""
+"""The day's book: GET /api/hisaab sums the paid orders of a day from the database."""
 
 from __future__ import annotations
 
 import json
-import sqlite3
-import threading
 from collections import defaultdict
 from datetime import datetime
 
-from .config import settings
+from .db import orders_db
 from .models import Order
 
 
 class Hisaab:
-    def __init__(self) -> None:
-        self._lock = threading.Lock()
-        self._db: sqlite3.Connection | None = None
-
-    def _conn(self) -> sqlite3.Connection:
-        if self._db is None:
-            settings.data_dir.mkdir(parents=True, exist_ok=True)
-            self._db = sqlite3.connect(settings.data_dir / "hisaab.db", check_same_thread=False)
-            self._db.execute("""CREATE TABLE IF NOT EXISTS paid (
-                order_id TEXT PRIMARY KEY, day TEXT, paid_at TEXT, total REAL, edited INTEGER, body TEXT)""")
-        return self._db
-
-    def record(self, order: Order, edited: bool) -> None:
-        now = datetime.now()
-        with self._lock:
-            db = self._conn()
-            db.execute("INSERT OR REPLACE INTO paid VALUES (?, ?, ?, ?, ?, ?)",
-                       (f"{order.id}@{now.isoformat()}" if self._exists(order.id) else order.id,
-                        now.date().isoformat(), now.isoformat(timespec="seconds"), order.total, int(edited),
-                        order.model_dump_json()))
-            db.commit()
-
-    def _exists(self, order_id: str) -> bool:
-        return self._conn().execute("SELECT 1 FROM paid WHERE order_id = ?", (order_id,)).fetchone() is not None
-
     def day(self, day: str | None) -> dict:
         day = day or datetime.now().date().isoformat()
-        with self._lock:
-            rows = self._conn().execute(
-                "SELECT total, edited, body, paid_at FROM paid WHERE day = ? ORDER BY paid_at", (day,)).fetchall()
+        rows = [(r["total"], r["edited"], r["body"], r["paid_at"]) for r in orders_db.paid_on(day)]
         items: dict[str, dict] = defaultdict(lambda: {"quantity": 0.0, "sales": 0.0})
         hours: dict[str, float] = defaultdict(float)
         for total, _, body, paid_at in rows:
@@ -70,9 +41,7 @@ class Hisaab:
         }
 
     def clear(self) -> None:
-        with self._lock:
-            self._conn().execute("DELETE FROM paid")
-            self._conn().commit()
+        orders_db.clear()
 
 
 hisaab = Hisaab()

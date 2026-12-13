@@ -1,5 +1,7 @@
 import { useState } from 'react'
+import { isKitchen } from '../lib/view'
 import { connectCounter } from '../state/counterSocket'
+import { useIsOwner } from '../state/auth'
 import { useCounterStore } from '../state/store'
 
 // A strip under the top bar for the few things the operator must know:
@@ -8,6 +10,7 @@ import { useCounterStore } from '../state/store'
 export function SourceNotice() {
   const source = useCounterStore((s) => s.source)
   const enrolled = useCounterStore((s) => s.operatorEnrolled)
+  const isOwner = useIsOwner() // only the owner can record it
   const openSetup = useCounterStore((s) => s.openSetup)
   const [voiceLater, setVoiceLater] = useState(false)
 
@@ -37,10 +40,10 @@ export function SourceNotice() {
 
   // Live, but nobody has recorded the operator's voice: their questions would
   // become a customer slip of their own. A gentle nudge, not a wall.
-  if (source === 'live' && enrolled === false && !voiceLater) {
+  if (source === 'live' && enrolled === false && !voiceLater && !isKitchen && isOwner) {
     return (
       <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-2 bg-slip px-4 py-2 md:px-6">
-        <p className="min-w-0 flex-1 font-semibold">
+        <p className="min-w-48 flex-1 font-semibold">
           <span className="md:hidden">Pehle apni awaaz record karein.</span>
           <span className="hidden md:inline">Pehle apni awaaz record karein, taaki aapke sawaal customer ki slip na banein.</span>
         </p>

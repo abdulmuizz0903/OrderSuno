@@ -1,0 +1,7 @@
+# Same pins as server/requirements.txt where they overlap.
+google-genai==3.6.1
+pydantic==2.14.4
+httpx>=0.27
+# Optional: exact token counts (04 --tokenizer) and local checkpoint eval (05 --backend hf)
+# transformers>=4.57
+# torch

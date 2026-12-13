@@ -16,7 +16,7 @@ flowchart TB
         SESSION["AudioSession<br/>one per socket"]
         COUNTER["Counter<br/>orders · customers · operator lines"]
         REST["/api/*"]
-        HISAAB[("SQLite<br/>paid orders")]
+        HISAAB[("SQLite ordersuno.db<br/>orders · menu · accounts")]
     end
     MIC -- binary frames --> WS --> SESSION --> COUNTER
     COUNTER -- JSON events --> WS --> STORE --> UI
@@ -36,7 +36,7 @@ flowchart TB
 | 2. Split by voice | [pipeline/speakers.py](../server/app/pipeline/speakers.py) `split_by_speaker` | If two people spoke with no pause between them, cut the turn where the voice changes. | 50–450 ms per turn |
 | 3. Who spoke | [pipeline/speakers.py](../server/app/pipeline/speakers.py) `SpeakerRouter` | A CAM++ voice embedding is matched to the operator or a known customer, or starts a new customer. | 25–45 ms per embedding |
 | 4. Speech to text | [asr/](../server/app/asr/) | Saaras v4 (smart) or Whisper small (basic), with menu names as hints. | 0.3–1.3 s or 3–5 s |
-| 5. Read the order | [reducer/](../server/app/reducer/) | Gemini (smart) or rules (basic) turns current slip + new words into the full updated slip. | 1.4–1.9 s or under 15 ms |
+| 5. Read the order | [reducer/](../server/app/reducer/) | Gemini or a local Gemma 4 E2B (smart) or rules (basic) turns current slip + new words into the full updated slip. | 1.4–1.9 s or under 15 ms |
 | 6. Price and check | [reducer/pricing.py](../server/app/reducer/pricing.py) | Menu prices, modifier surcharges, review flags. | under 1 ms |
 | 7. Broadcast | [counter.py](../server/app/counter.py) | `transcript.partial`, then `order.updated`, then `latency`. | |
 
@@ -131,12 +131,21 @@ Returning the whole order instead of a diff is the most important decision in th
 
 ## State and storage
 
-- **Live counter state is in memory:** slips, customers, voices and operator lines. A counter's working set is small and short-lived; `POST /api/reset` clears it for a fresh start.
-- **Persisted under `DATA_DIR`:**
-  - the menu (`menu.json`), edited in Setup → Menu
-  - the shop's UPI ID and name (`shop.json`), edited in Setup → UPI; every bill's QR is built from them plus the bill's total
-  - the operator's voice print (`operator_voice.npy`), recorded in Setup → Awaaz, so it survives a restart
-  - paid orders (`hisaab.db`, SQLite), which feed the day summary and the edit rate (share of orders the operator had to fix)
+- **Live counter state is in memory:** slips being spoken, customers, voices and operator lines. `POST /api/reset` clears it for a fresh start.
+- **Customer voices are deleted once their order is settled.** When a slip is confirmed, paid or discarded (or merged into another), that customer's voice print is dropped from the speaker router. Nothing about their voice is kept, and the next person who sounds alike starts a fresh slip instead of landing on a finished one. Only voice embeddings are ever held; audio is never stored.
+- **Everything else is in one SQLite database, `DATA_DIR/ordersuno.db`** ([db.py](../server/app/db.py)):
+
+| Table | Holds |
+|---|---|
+| `orders` | Every order in every state, saved on each change, with when it was confirmed, paid or discarded. Feeds the hisaab and `GET /api/orders/history`. |
+| `order_events` | The ledger: each status change, its total, and which account did it. |
+| `menu_items` | The menu, edited in Setup → Menu. |
+| `settings` | Smart on/off, the shop's UPI ID and name. |
+| `operator` | The operator's voice print, recorded in Setup → Awaaz. |
+| `users`, `sessions` | Owner and staff accounts (scrypt-hashed passwords) and logins (only a SHA-256 of each token). See [auth.py](../server/app/auth.py). |
+
+  On first start, older loose files (`menu.json`, `shop.json`, `settings.json`, `operator_voice.npy`, `hisaab.db`) are copied in once and then left alone.
+- **Accounts:** the first account is the owner, made on the login screen or from `OWNER_USERNAME` / `OWNER_PASSWORD`. The owner sets the shop up and adds staff; staff run the counter.
 - **Replays:** every broadcast event is recorded with its time offset. `POST /api/replays` saves the run as `[{at, event}]`, the same shape as the frontend's mock script, so a good run can be replayed on stage if the network fails.
 
 ## Configuration
@@ -148,6 +157,7 @@ Every setting is optional and read from the environment ([config.py](../server/a
 | `SARVAM_API_KEY` | none | Saaras v4 transcription (and Bulbul voice for `/api/tts`) |
 | `GEMINI_API_KEY` | none | Gemini reducer |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Any model your key lists |
+| `OWNER_USERNAME` / `OWNER_PASSWORD` | none | The first owner account, if the shop has none yet |
 | `SMART_MODE` | `false` | Start in smart mode |
 | `WHISPER_MODEL` | `small` | `tiny` and `base` are faster, `medium` is more accurate |
 | `WHISPER_LANGUAGE` | `en` | `en` gives Roman-script Hinglish, which the rules read best |
@@ -156,6 +166,9 @@ Every setting is optional and read from the environment ([config.py](../server/a
 | `REVIEW_CONFIDENCE` | `0.75` | Below this, a line gets the `?` flag |
 | `STALE_AFTER_S` | `120` | When to ask "Customer chala gaya?" |
 | `LLM_TIMEOUT_S` | `4` | Gemini deadline before the rules take over |
+| `REDUCER_BACKEND` | `gemini` | `local` reads orders with Gemma 4 E2B on a vLLM / OpenAI-compatible server ([LOCAL_LLM.md](LOCAL_LLM.md)) |
+| `LOCAL_LLM_BASE_URL` / `LOCAL_LLM_MODEL` | `http://localhost:8001/v1` / `gemma-4-e2b` | Where the local model is served, and which one (`ordersuno-e2b` for the fine-tune) |
+| `LOCAL_LLM_TIMEOUT_S` | `8` | Local model deadline before the rules take over |
 | `UPI_VPA` / `SHOP_NAME` | none / `OrderSuno` | Starting bill details; Setup → UPI overrides them |
 
 Placeholder values copied from `.env.example` (starting with `your-`) count as not set.

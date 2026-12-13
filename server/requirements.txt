@@ -13,3 +13,4 @@ av>=12,<16                # audio decoding; faster-whisper 1.2 breaks on av 16+
 # Smart mode: cloud providers, used only when their keys are set
 sarvamai==0.1.50          # Saaras v4 speech-to-text, Bulbul read-back voice
 google-genai==3.6.1       # Gemini order reducer
+httpx>=0.27               # local reducer (vLLM / any OpenAI-compatible server)

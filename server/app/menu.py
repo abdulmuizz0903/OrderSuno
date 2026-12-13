@@ -1,11 +1,10 @@
-"""The shop menu: a sensible chai-stall default, persisted when edited."""
+"""The shop menu: a sensible chai-stall default, saved in the database when edited."""
 
 from __future__ import annotations
 
-import json
 import logging
 
-from .config import settings
+from .db import db
 from .models import Menu, MenuItem
 
 log = logging.getLogger(__name__)
@@ -49,26 +48,40 @@ DEFAULT_MENU = Menu(items=[
 
 
 class MenuStore:
+    """The menu lives in the database (menu_items); until it is edited, the default."""
+
     def __init__(self) -> None:
-        self.path = settings.data_dir / "menu.json"
-        self.menu = self._load()
+        self._menu: Menu | None = None
+
+    @property
+    def menu(self) -> Menu:
+        if self._menu is None:
+            self._menu = self._load()
+        return self._menu
 
     def _load(self) -> Menu:
         try:
-            if self.path.exists():
-                return Menu.model_validate_json(self.path.read_text(encoding="utf-8"))
-        except Exception:  # a broken file should never stop the counter
-            log.exception("Could not read %s, using the default menu", self.path)
+            rows = db.query("SELECT body FROM menu_items ORDER BY position")
+            if rows:
+                return Menu(items=[MenuItem.model_validate_json(r["body"]) for r in rows])
+        except Exception:  # a broken row should never stop the counter
+            log.exception("Could not read the menu from the database, using the default menu")
         return DEFAULT_MENU.model_copy(deep=True)
 
     def replace(self, menu: Menu) -> Menu:
         ids = [i.id for i in menu.items]
         if len(ids) != len(set(ids)):
             raise ValueError("Menu item ids must be unique")
-        self.menu = menu
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(menu.model_dump(), ensure_ascii=False, indent=2), encoding="utf-8")
+        with db.tx() as conn:
+            conn.execute("DELETE FROM menu_items")
+            conn.executemany(
+                "INSERT INTO menu_items (id, position, name, price, unit, body) VALUES (?, ?, ?, ?, ?, ?)",
+                [(i.id, pos, i.name, i.price, i.unit, i.model_dump_json()) for pos, i in enumerate(menu.items)])
+        self._menu = menu
         return menu
+
+    def reload(self) -> None:
+        self._menu = None
 
 
 menu_store = MenuStore()

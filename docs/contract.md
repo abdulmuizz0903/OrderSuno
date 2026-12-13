@@ -31,7 +31,7 @@ What a customer said, shown as handwriting on their slip. Same `turn_id`: replac
 
 ```json
 { "type": "transcript.partial", "customer_id": "C2", "turn_id": "t17",
-  "text": "ek maggi extra cheese", "language": "hinglish" }
+  "text": "एक maggi extra cheese", "language": "hindi" }
 ```
 
 ### `order.updated`
@@ -74,17 +74,19 @@ On connect, the server first replays the current state, so a reload never loses 
   "lines": [ /* OrderLine */ ],
   "total": 50,
   "status": "live",              // live | confirmed | paid | discarded
-  "language": "hinglish",        // hinglish | hindi | bengali | english
-  "heard": ["ek maggi extra cheese"],
+  "language": "hindi",           // a Language, below
+  "heard": ["एक maggi extra cheese"],
   "updated_at": "2026-11-30T14:05:12Z"
 }
 ```
+
+`language` is one of `hindi`, `bengali`, `marathi`, `tamil`, `telugu`, `kannada`, `malayalam`, `gujarati`, `punjabi`, `odia`, `assamese`, `urdu`, `english`. It follows the transcript's script: the Indic script with the most letters decides (Devanagari is hindi or marathi, Bengali script is bengali or assamese, Arabic script is urdu), and a transcript with no Indic script is `english`.
 
 ## OrderLine
 
 ```jsonc
 {
-  "id": "l1",
+  "id": "l1",                    // l1, l2... per order, never reused: after l2 is removed the next new line is l3
   "menu_item_id": "maggi",       // null when not on the menu
   "name": "Maggi",               // the menu's name; what was heard if not on the menu
   "unit": "plate",               // piece | cup | plate | kg | gram | packet

@@ -147,6 +147,18 @@ class SpeakerRouter:
         if voice.customer_id is None:
             self.voices = [v for v in self.voices if v is not voice]
 
+    def forget_customer(self, customer_id: str) -> int:
+        """Delete a customer's voice print once their order is settled.
+
+        Called when a slip is confirmed or discarded: the customer is done, so
+        their voice is not kept, and the next person who sounds alike starts a
+        fresh slip instead of landing on a finished one. Returns how many
+        voices were dropped (0 for a typed customer, who never had one).
+        """
+        before = len(self.voices)
+        self.voices = [v for v in self.voices if v.customer_id != customer_id]
+        return before - len(self.voices)
+
     @staticmethod
     def _update(voice: Voice, embedding: np.ndarray, duration_s: float) -> None:
         weight = min(duration_s, 8.0)

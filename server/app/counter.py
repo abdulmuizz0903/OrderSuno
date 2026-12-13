@@ -20,12 +20,13 @@ from fastapi import WebSocket
 from .asr.base import Transcript
 from .asr.sarvam import sarvam
 from .asr.whisper_local import whisper
-from .config import settings, use_smart_asr, use_smart_reducer
-from .hisaab import hisaab
+from .config import reducer_timeout_s, settings, use_local_reducer, use_smart_asr, use_smart_reducer
+from .db import new_order_uid, orders_db
 from .menu import menu_store
 from .models import CLIP_COLORS, OperatorLine, Order, OrderLine, now_iso
 from .pipeline.speakers import SpeakerRouter
 from .pipeline.vad import NoiseMeter
+from .reducer.ids import first_free_line_id, highest_line_number
 from .reducer.llm import reduce_llm
 from .reducer.pricing import price_order, read_back_text
 from .reducer.rules import detect_language, reduce_rules
@@ -82,6 +83,10 @@ class Counter:
         self.edited: set[str] = set()
         self.touched: dict[str, float] = {}  # order id → last change (monotonic)
         self.stale_sent: set[str] = set()
+        self.line_seq: dict[str, int] = {}  # order id → next line number; ids are never reused
+        # order id → its row in the database. Ids like "o1" restart with the
+        # counter; the uid keeps every run's orders apart in the records.
+        self.uids: dict[str, str] = {}
         self._order_seq = 0
         self._turn_seq = 0
         self._locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
@@ -132,6 +137,19 @@ class Counter:
         self.orders[order.id] = order
         return order
 
+    def next_line_number(self, order: Order) -> int:
+        """Where new lines on this order start: past every id it has ever issued."""
+        return first_free_line_id(order.lines, self.line_seq.get(order.id))
+
+    def take_line_id(self, order: Order) -> str:
+        n = self.next_line_number(order)
+        self.line_seq[order.id] = n + 1
+        return f"l{n}"
+
+    def _issued(self, order: Order, lines: list[OrderLine]) -> None:
+        """Record the ids a reducer handed out, so a later turn starts past them."""
+        self.line_seq[order.id] = max(self.line_seq.get(order.id, 1), highest_line_number(lines) + 1)
+
     def operator_asked_recently(self, within_s: float = 20) -> bool:
         return bool(self.operator_lines) and time.monotonic() - self.operator_lines[-1].at < within_s
 
@@ -159,21 +177,23 @@ class Counter:
         menu = menu_store.menu
         order = self.live_order(customer_id) or self._new_order(customer_id)
         now = time.monotonic()
+        next_line = self.next_line_number(order)
         started = time.perf_counter()
         language = detect_language(text)
         used = "rules"
         if use_smart_reducer():
             try:
                 lines, language = await asyncio.wait_for(
-                    reduce_llm(order.lines, text, self.operator_lines, menu, now), timeout=settings.llm_timeout_s)
-                used = "gemini"
+                    reduce_llm(order.lines, text, self.operator_lines, menu, now, next_line), timeout=reducer_timeout_s())
+                used = "local" if use_local_reducer() else "gemini"
             except Exception as exc:
                 await self.hub.error(f"Smart reducer failed, used the basic one: {_short(exc)}")
-                lines = reduce_rules(order.lines, text, self.operator_lines, menu, now)
+                lines = reduce_rules(order.lines, text, self.operator_lines, menu, now, next_line)
         else:
-            lines = reduce_rules(order.lines, text, self.operator_lines, menu, now)
+            lines = reduce_rules(order.lines, text, self.operator_lines, menu, now, next_line)
         llm_ms = int((time.perf_counter() - started) * 1000)
 
+        self._issued(order, lines)
         order.lines = lines
         order.heard = order.heard + [text]
         order.language = language
@@ -188,30 +208,37 @@ class Counter:
             raise OrderError(404, f"No order {order_id}")
         return order
 
-    async def confirm(self, order_id: str) -> tuple[Order, str]:
+    def _forget_voice(self, customer_id: str) -> None:
+        """The customer is done: delete their voice print (see SpeakerRouter.forget_customer)."""
+        if self.router.forget_customer(customer_id):
+            log.info("Forgot the voice of %s", customer_id)
+
+    async def confirm(self, order_id: str, by: str | None = None) -> tuple[Order, str]:
         order = self.get(order_id)
         if order.status not in ("live", "confirmed"):
             raise OrderError(409, f"Order {order_id} is {order.status}")
         if not order.lines:
             raise OrderError(409, "Slip is empty; nothing to confirm")
         order.status = "confirmed"
-        await self._publish(order)
+        self._forget_voice(order.customer_id)
+        await self._publish(order, by=by)
         return order, read_back_text(order)
 
-    async def paid(self, order_id: str) -> Order:
+    async def paid(self, order_id: str, by: str | None = None) -> Order:
         order = self.get(order_id)
         if order.status == "discarded":
             raise OrderError(409, f"Order {order_id} was discarded")
         if order.status != "paid":
             order.status = "paid"
-            hisaab.record(order, order.id in self.edited)
-            await self._publish(order)
+            self._forget_voice(order.customer_id)  # paid without a confirm first
+            await self._publish(order, by=by)
         return order
 
-    async def discard(self, order_id: str) -> Order:
+    async def discard(self, order_id: str, by: str | None = None) -> Order:
         order = self.get(order_id)
         order.status = "discarded"
-        await self._publish(order)
+        self._forget_voice(order.customer_id)
+        await self._publish(order, by=by)
         return order
 
     async def keep(self, order_id: str) -> Order:
@@ -263,7 +290,7 @@ class Counter:
                 raise OrderError(404, f"No customer {target_customer}")
             order.lines = [l for l in order.lines if l.id != line_id]
             target = self.live_order(target_customer) or self._new_order(target_customer)
-            line.id = _next_line_id(target.lines)
+            line.id = self.take_line_id(target)
             target.lines = _merge_lines(target.lines, [line])
             self.edited.add(target.id)
             await self._publish(order)
@@ -282,11 +309,12 @@ class Counter:
         moved = []
         for line in source.lines:
             line = line.model_copy(deep=True)
-            line.id = _next_line_id(target.lines + moved)
+            line.id = self.take_line_id(target)
             moved.append(line)
         target.lines = _merge_lines(target.lines, moved)
         target.heard = target.heard + source.heard
         source.lines, source.status = [], "discarded"
+        self._forget_voice(source.customer_id)
         self.edited.add(target.id)
         await self._publish(source)
         await self._publish(target)
@@ -294,9 +322,14 @@ class Counter:
 
     # ------------------------------------------------------------ plumbing
 
-    async def _publish(self, order: Order) -> None:
+    async def _publish(self, order: Order, by: str | None = None) -> None:
         price_order(order, menu_store.menu)
         order.updated_at = now_iso()
+        uid = self.uids.setdefault(order.id, new_order_uid())
+        try:
+            orders_db.save(uid, order, edited=order.id in self.edited, by=by)
+        except Exception:  # the record is best effort; the counter must keep serving
+            log.exception("Could not save order %s", order.id)
         self.touched[order.id] = time.monotonic()
         self.stale_sent.discard(order.id)
         await self.hub.broadcast({"type": "order.updated", "order": order.model_dump()})
@@ -319,11 +352,6 @@ class Counter:
         path = settings.replay_dir / f"{safe}.json"
         path.write_text(json.dumps(self.hub.recording, ensure_ascii=False, indent=1), encoding="utf-8")
         return path.stem
-
-
-def _next_line_id(lines: list[OrderLine]) -> str:
-    nums = [int(l.id[1:]) for l in lines if l.id[1:].isdigit()]
-    return f"l{max(nums, default=0) + 1}"
 
 
 def _merge_lines(base: list[OrderLine], extra: list[OrderLine]) -> list[OrderLine]:

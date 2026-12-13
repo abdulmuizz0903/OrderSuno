@@ -29,6 +29,22 @@ export interface OrderLine {
   suggestion: string | null
 }
 
+// The customer's language, from the transcript's script; english when it has none.
+export type Language =
+  | 'hindi'
+  | 'bengali'
+  | 'marathi'
+  | 'tamil'
+  | 'telugu'
+  | 'kannada'
+  | 'malayalam'
+  | 'gujarati'
+  | 'punjabi'
+  | 'odia'
+  | 'assamese'
+  | 'urdu'
+  | 'english'
+
 export interface Order {
   id: string
   customer_id: string // C1, C2...
@@ -36,7 +52,7 @@ export interface Order {
   lines: OrderLine[]
   total: number
   status: OrderStatus
-  language: string
+  language: Language
   heard: string[]
   updated_at: string // ISO 8601
 }
@@ -57,7 +73,7 @@ export type ServerEvent =
       customer_id: string
       turn_id: string
       text: string
-      language: string
+      language: Language
     }
   | { type: 'order.updated'; order: Order }
   | { type: 'operator.line'; text: string }

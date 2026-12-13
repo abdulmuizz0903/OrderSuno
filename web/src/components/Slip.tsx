@@ -4,6 +4,7 @@ import { acceptSuggestion, discardOrder, markPaid, removeLine, setQuantity } fro
 import { confirmAndBill, registerTear } from '../lib/billing'
 import { formatDetails, formatQuantity, formatRupees } from '../lib/format'
 import { hangFor } from '../lib/hang'
+import { isKitchen } from '../lib/view'
 import { useCounterStore, type RailSlip } from '../state/store'
 import type { ClipColor, Order, OrderLine } from '../types/contract'
 import { Scribble } from './Scribble'
@@ -148,16 +149,17 @@ function SlipLine({
         />
       )}
       {/* Quantity and name are what the kitchen needs at a glance: 22px bold */}
-      <span className="text-right text-title font-bold">
+      <span className={`text-right font-bold ${isKitchen ? 'text-heading' : 'text-title'}`}>
         {line.needs_review && '? '}
         {formatQuantity(line)}
       </span>
       <span>
-        <span className="text-title font-bold">{line.name}</span>
-        {details && <span className="block text-steel-dark">{details}</span>}
-        {line.needs_review && <FlagChip orderId={orderId} line={line} />}
+        <span className={`font-bold ${isKitchen ? 'text-heading' : 'text-title'}`}>{line.name}</span>
+        {details && <span className={`block ${isKitchen ? 'text-title font-semibold' : 'text-steel-dark'}`}>{details}</span>}
+        {/* The kitchen sees the "?" (wait before cooking) but the fix is the counter's */}
+        {line.needs_review && !isKitchen && <FlagChip orderId={orderId} line={line} />}
       </span>
-      <span className="text-right">{formatRupees(line.line_total)}</span>
+      <span className="text-right">{isKitchen ? '' : formatRupees(line.line_total)}</span>
     </motion.li>
   )
 }
@@ -331,85 +333,89 @@ export function Slip({
                 )}
               </ul>
 
-              <div className="mt-4 flex items-baseline justify-between border-t-2 border-dashed border-ink/40 pt-2">
-                <span>Total</span>
-                {/* Stamped last; a new total (new key) stamps again */}
-                <motion.span
-                  key={order.total}
-                  {...stamp}
-                  transition={{ duration: STAMP, delay: totalDelay, ease: 'easeOut' }}
-                  className="text-total font-bold leading-none font-stretch-condensed"
-                >
-                  {formatRupees(order.total)}
-                </motion.span>
-              </div>
-
-              {stale && !editing && (
-                // The server thinks this customer left. You decide.
-                <div role="alert" className="mt-4 border-2 border-chili p-2">
-                  <p className="font-semibold text-chili">Customer chala gaya?</p>
-                  <div className="mt-1 flex gap-2">
-                    <button type="button" onClick={() => keepOrder(order.id)} className="min-h-12 flex-1 border-2 border-ink font-semibold">
-                      Keep
-                    </button>
-                    <button type="button" onClick={() => discardOrder(order.id)} className="min-h-12 flex-1 bg-chili font-semibold text-white">
-                      Discard
-                    </button>
+              {!isKitchen && (
+                <>
+                  <div className="mt-4 flex items-baseline justify-between border-t-2 border-dashed border-ink/40 pt-2">
+                    <span>Total</span>
+                    {/* Stamped last; a new total (new key) stamps again */}
+                    <motion.span
+                      key={order.total}
+                      {...stamp}
+                      transition={{ duration: STAMP, delay: totalDelay, ease: 'easeOut' }}
+                      className="text-total font-bold leading-none font-stretch-condensed"
+                    >
+                      {formatRupees(order.total)}
+                    </motion.span>
                   </div>
-                </div>
-              )}
 
-              {confirmed ? (
-                // Waiting for payment: stays on the rail, stamped, bill one tap away
-                <button
-                  type="button"
-                  onClick={() => openBill(order.id)}
-                  className="mt-4 min-h-12 w-full border-2 border-ink font-semibold text-ink"
-                >
-                  Bill dikhao
-                </button>
-              ) : editing ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditing(false)
-                      setAskDiscard(false)
-                    }}
-                    className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
-                  >
-                    Done
-                  </button>
-                  {askDiscard ? (
-                    <div className="mt-2 flex items-center gap-2">
-                      <span className="font-semibold text-chili">Pakka discard?</span>
-                      <button type="button" onClick={() => discardOrder(order.id)} className="min-h-12 flex-1 bg-chili font-semibold text-white">
-                        Haan
-                      </button>
-                      <button type="button" onClick={() => setAskDiscard(false)} className="min-h-12 flex-1 border-2 border-ink font-semibold">
-                        Nahi
-                      </button>
+                  {stale && !editing && (
+                    // The server thinks this customer left. You decide.
+                    <div role="alert" className="mt-4 border-2 border-chili p-2">
+                      <p className="font-semibold text-chili">Customer chala gaya?</p>
+                      <div className="mt-1 flex gap-2">
+                        <button type="button" onClick={() => keepOrder(order.id)} className="min-h-12 flex-1 border-2 border-ink font-semibold">
+                          Keep
+                        </button>
+                        <button type="button" onClick={() => discardOrder(order.id)} className="min-h-12 flex-1 bg-chili font-semibold text-white">
+                          Discard
+                        </button>
+                      </div>
                     </div>
-                  ) : (
-                    <button type="button" onClick={() => setAskDiscard(true)} className="mt-1 min-h-12 w-full font-semibold text-chili">
-                      Discard slip
-                    </button>
                   )}
-                </>
-              ) : (
-                <>
-                  <button
-                    type="button"
-                    onClick={confirm}
-                    disabled={confirming}
-                    className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
-                  >
-                    Confirm
-                  </button>
-                  {/* Small text button: Discard is rare, Confirm is the main action */}
-                  <button type="button" onClick={() => setEditing(true)} className="mt-1 min-h-12 w-full font-semibold text-steel-dark">
-                    Edit
-                  </button>
+
+                  {confirmed ? (
+                    // Waiting for payment: stays on the rail, stamped, bill one tap away
+                    <button
+                      type="button"
+                      onClick={() => openBill(order.id)}
+                      className="mt-4 min-h-12 w-full border-2 border-ink font-semibold text-ink"
+                    >
+                      Bill dikhao
+                    </button>
+                  ) : editing ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditing(false)
+                          setAskDiscard(false)
+                        }}
+                        className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
+                      >
+                        Done
+                      </button>
+                      {askDiscard ? (
+                        <div className="mt-2 flex items-center gap-2">
+                          <span className="font-semibold text-chili">Pakka discard?</span>
+                          <button type="button" onClick={() => discardOrder(order.id)} className="min-h-12 flex-1 bg-chili font-semibold text-white">
+                            Haan
+                          </button>
+                          <button type="button" onClick={() => setAskDiscard(false)} className="min-h-12 flex-1 border-2 border-ink font-semibold">
+                            Nahi
+                          </button>
+                        </div>
+                      ) : (
+                        <button type="button" onClick={() => setAskDiscard(true)} className="mt-1 min-h-12 w-full font-semibold text-chili">
+                          Discard slip
+                        </button>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={confirm}
+                        disabled={confirming}
+                        className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
+                      >
+                        Confirm
+                      </button>
+                      {/* Small text button: Discard is rare, Confirm is the main action */}
+                      <button type="button" onClick={() => setEditing(true)} className="mt-1 min-h-12 w-full font-semibold text-steel-dark">
+                        Edit
+                      </button>
+                    </>
+                  )}
                 </>
               )}
             </>

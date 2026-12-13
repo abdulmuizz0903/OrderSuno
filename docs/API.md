@@ -4,6 +4,7 @@ Base URL: the app's origin. In Docker, nginx serves everything on port 3000; in 
 
 - **REST** lives under `/api`. Errors are `{ "detail": "what happened" }` with a matching status code.
 - **Live audio and events** use one WebSocket at `/ws/counter`.
+- **Login:** every `/api` route except `/api/health` and `/api/auth/*` needs a login, and so does the socket. The login is an HttpOnly cookie (`ordersuno_session`) set by `/api/auth/login`; scripts may send the same token as `Authorization: Bearer <token>`. Without one: `401`. Routes marked **owner** answer `403` to staff.
 - **Interactive docs:** with the backend running directly (`uvicorn` on port 8000), FastAPI serves Swagger UI at `/docs`.
 
 ## WebSocket: `/ws/counter`
@@ -27,7 +28,26 @@ The full event contract is in [contract.md](contract.md). In short:
 | `latency` | Per-turn stage timings in ms: `vad`, `diar`, `asr`, `llm`. |
 | `error` | Something fell back or failed, in words an operator can act on. |
 
+**Not logged in:** the server accepts, then closes with code `4401`; the browser shows the login screen instead of retrying.
+
 **On connect**, the server first replays the current state (`speaker.new` for each customer, `order.updated` for each slip, the last `operator.line`, plus any `noise.high` and `order.stale`), so the screen rebuilds itself after a reload.
+
+## Accounts
+
+| Route | Who | What |
+|---|---|---|
+| `GET /api/auth/status` | anyone | `{ needs_setup, user }`. `needs_setup` is true while the shop has no accounts; `user` is who this device is logged in as, or `null`. |
+| `POST /api/auth/setup` | first start only | `{ username, password }` makes the **owner** and logs in. `409` once any account exists. |
+| `POST /api/auth/login` | anyone | `{ username, password }` → `{ user }` and the cookie. `401` wrong details; `429` after 5 wrong passwords in 5 minutes. |
+| `POST /api/auth/logout` | anyone | Ends this device's login. |
+| `PUT /api/auth/password` | logged in | `{ current_password, new_password }`. Logs out every other device. `403` if the current password is wrong. |
+| `GET /api/users` · `POST /api/users` | owner | List accounts; make one: `{ username, password, role: "staff" \| "owner" }`. |
+| `PUT /api/users/{id}/password` | owner | `{ password }`: a new password for someone who forgot theirs; logs them out everywhere. |
+| `DELETE /api/users/{id}` | owner | Not yourself, and never the last owner. |
+
+Usernames: 2 to 32 letters, digits, `.`, `-`, `_`, case-insensitive. Passwords: at least 8 characters, stored as scrypt hashes.
+
+**Owner only:** `PUT /api/menu`, `PUT /api/shop`, `POST`/`DELETE /api/operator/enroll`, `POST /api/reset`, and the user routes above. Staff can do everything else: slips, bills, hisaab, Smart on/off.
 
 ## Mode and health
 
@@ -52,12 +72,18 @@ The full event contract is in [contract.md](contract.md). In short:
     "read_back": { "active": "Sarvam bulbul:v3", "smart": true, "key": "SARVAM_API_KEY", "key_set": true, "missing_key": null },
     "diarization": { "active": "Silero VAD + CAM++ voice embeddings (local)", "smart": false, "key": null, "key_set": true, "missing_key": null }
   },
+  "reducer": { "backend": "rules", "label": "Rules" },
   "whisper_ready": true,
   "shop": { "upi_vpa": "sharmachai@okaxis", "shop_name": "Sharma Chai" }
 }
 ```
 
 - `message` is ready to show as is; it is `null` when nothing is missing.
+- `reducer` says what reads orders right now: `rules` (smart off, or no reader configured), `local` (a local
+  model such as Gemma, `label` "Gemma (local)") or `gemini`. The Smart switch shows `label`.
+- `PUT` saves the choice to `DATA_DIR/settings.json`; after a restart it wins over `SMART_MODE`.
+- A `PUT` that turns smart mode on broadcasts an `error` event only when the order reader itself has no key;
+  a missing speech or voice key just keeps the local part, as `components` shows.
 - Keys themselves are never sent, only whether they are set.
 
 ## Menu
@@ -120,11 +146,24 @@ The full event contract is in [contract.md](contract.md). In short:
 ```json
 {
   "order": { "id": "o1", "status": "confirmed", "total": 90, "...": "..." },
-  "read_back": { "text": "Teen Chai kadak, ek Bun maska. Total 90 rupaye.", "language": "hinglish" }
+  "read_back": { "text": "Teen Chai kadak, ek Bun maska. Total 90 rupaye.", "language": "hindi" }
 }
 ```
 
 The others return `{ "order": … }`. Every change is also broadcast as `order.updated`.
+
+### `GET /api/orders/history?date=YYYY-MM-DD&status=paid`
+
+The saved record of a day's orders (default today, any status unless `status` is given), newest first. Every order is written to the database each time it changes, so this survives restarts and `POST /api/reset`.
+
+```json
+[{ "uid": "9f2c…", "order": { …the full order… }, "edited": false,
+   "created_at": "2026-12-13T08:19:02", "confirmed_at": "…", "paid_at": "…", "discarded_at": null,
+   "events": [{ "at": "…", "status": "confirmed", "total": 40, "by": "ramu" },
+              { "at": "…", "status": "paid", "total": 40, "by": "ramu" }] }]
+```
+
+Order ids like `o1` restart with the counter; `uid` is unique forever.
 
 ### `PATCH /api/orders/{id}/lines/{line_id}`
 
@@ -172,7 +211,7 @@ The day's paid orders (default: today).
 
 ### `POST /api/tts`
 
-Body: `{ "text": "Teen Chai. Total 60 rupaye.", "language": "hinglish" }`. `language` is one of `hinglish`, `hindi`, `bengali`, `english`.
+Body: `{ "text": "Teen Chai. Total 60 rupaye.", "language": "hindi" }`. `language` is an Order's language (see [contract.md](contract.md)), default `hindi`. Assamese is read in the Bengali voice and Urdu in the Hindi voice; the old value `hinglish` still means Hindi.
 
 | Status | Meaning |
 |---|---|

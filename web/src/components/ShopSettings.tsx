@@ -17,7 +17,7 @@ const TEST_ORDER: Order = {
   lines: [],
   total: 1,
   status: 'confirmed',
-  language: 'hinglish',
+  language: 'english',
   heard: [],
   updated_at: new Date(0).toISOString(),
 }

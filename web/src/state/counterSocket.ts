@@ -1,5 +1,6 @@
 import { loadCounterSetup } from '../api/counterApi'
 import { setFrameSink } from '../audio/micController'
+import { useAuthStore } from './auth'
 import type { ClientMessage, ServerEvent } from '../types/contract'
 import { useCounterStore } from './store'
 
@@ -7,7 +8,8 @@ import { useCounterStore } from './store'
 //   Mic frames go up as binary. JSON events come down and go through applyEvent.
 //
 //   Can't reach the server  → offline: say so on screen, retry every 2 s.
-//   Was live, then dropped  → reconnecting: keep the slips, retry every 2 s.
+//   Was live, then dropped  → reconnecting: keep the slips, retry every 2 s;
+//                             on reconnect the server's replay replaces them.
 
 const CONNECT_TIMEOUT = 3000
 const RETRY_EVERY = 2000
@@ -42,8 +44,14 @@ export function connectCounter() {
   ws.onopen = () => {
     opened = true
     window.clearTimeout(giveUp)
+    // Start from a clean counter on every connect: the server replays every
+    // open slip straight away, so after a restart lost slips don't linger.
+    // On a reconnect, keep what the operator chose: paused stays paused,
+    // and an open bill or hisaab stays open.
+    const { paused, billOrderId, hisaabOpen } = useCounterStore.getState()
+    useCounterStore.getState().reset()
+    if (wasLive) useCounterStore.setState({ paused, billOrderId, hisaabOpen })
     const s = useCounterStore.getState()
-    if (!wasLive) s.reset() // first connection: start from a clean counter
     s.setConnection('open')
     s.setSource('live')
     if (s.paused) send({ type: 'pause' })
@@ -71,7 +79,7 @@ export function connectCounter() {
     }
   }
 
-  ws.onclose = () => {
+  ws.onclose = (e: CloseEvent) => {
     window.clearTimeout(giveUp)
     if (socket !== ws) return // we closed it on purpose (newer attempt, or page leaving)
     socket = null
@@ -79,6 +87,12 @@ export function connectCounter() {
     stopWatchingPause?.()
     stopWatchingPause = null
     useCounterStore.getState().setConnection('closed')
+
+    // 4401: not logged in (or the login ended). Show the login screen; no retry.
+    if (e.code === 4401) {
+      useAuthStore.getState().loggedOut()
+      return
+    }
 
     // Was live: never wipe the operator's slips mid-service. Never reached it: say so.
     // Either way, keep trying.

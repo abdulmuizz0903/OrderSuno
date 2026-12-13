@@ -1,15 +1,19 @@
+import { useIsOwner } from '../state/auth'
 import { useCounterStore, type SetupTab } from '../state/store'
+import { Accounts } from './Accounts'
 import { MenuEditor } from './MenuEditor'
 import { OperatorVoice } from './OperatorVoice'
 import { Sheet } from './Sheet'
 import { ShopSettings } from './ShopSettings'
 import { SmartToggle } from './SmartToggle'
 
-const TABS: { id: SetupTab; label: string }[] = [
-  { id: 'voice', label: 'Awaaz' },
-  { id: 'menu', label: 'Menu' },
-  { id: 'upi', label: 'UPI' },
+// ownerOnly: the server refuses staff here, so staff don't see the tab.
+const TABS: { id: SetupTab; label: string; ownerOnly?: boolean }[] = [
+  { id: 'voice', label: 'Awaaz', ownerOnly: true },
+  { id: 'menu', label: 'Menu', ownerOnly: true },
+  { id: 'upi', label: 'UPI', ownerOnly: true },
   { id: 'smart', label: 'Smart' },
+  { id: 'account', label: 'Account' },
 ]
 
 const TITLES: Record<SetupTab, string> = {
@@ -17,11 +21,16 @@ const TITLES: Record<SetupTab, string> = {
   menu: 'Menu aur daam',
   upi: 'Bill ka UPI',
   smart: 'Basic ya smart',
+  account: 'Account aur staff',
 }
 
 // Setup: everything the shop sets once. Operator voice, menu, UPI, smart mode.
 export function SetupSheet() {
-  const tab = useCounterStore((s) => s.setup)
+  const isOwner = useIsOwner()
+  const tabs = TABS.filter((t) => isOwner || !t.ownerOnly)
+  const asked = useCounterStore((s) => s.setup)
+  // Staff opening Setup land on the first tab they can use.
+  const tab = asked && !tabs.some((t) => t.id === asked) ? tabs[0].id : asked
   const openSetup = useCounterStore((s) => s.openSetup)
   const close = useCounterStore((s) => s.closeSetup)
   const live = useCounterStore((s) => s.source === 'live')
@@ -30,16 +39,22 @@ export function SetupSheet() {
   return (
     <Sheet open={tab !== null} onClose={close} label="Setup">
       <div className="perforated bg-white px-5 pt-8 pb-6 shadow-[4px_6px_0_var(--color-ink)] md:px-6">
-        {/* Tabs: one tap between the four things a shop sets */}
-        <div role="tablist" aria-label="Setup" className="grid grid-cols-4 border-2 border-ink">
-          {TABS.map((t) => (
+        {/* Tabs: one tap between the things a shop sets. Phone: they share the
+            width equally and the labels shrink, so all five fit on 320px. */}
+        <div
+          role="tablist"
+          aria-label="Setup"
+          className="grid border-2 border-ink"
+          style={{ gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
+        >
+          {tabs.map((t) => (
             <button
               key={t.id}
               type="button"
               role="tab"
               aria-selected={tab === t.id}
               onClick={() => openSetup(t.id)}
-              className={`min-h-12 font-semibold ${tab === t.id ? 'bg-ink text-slip' : 'text-ink'}`}
+              className={`min-h-12 truncate px-1 text-label font-semibold md:text-body ${tab === t.id ? 'bg-ink text-slip' : 'text-ink'}`}
             >
               {t.label}
             </button>
@@ -48,7 +63,8 @@ export function SetupSheet() {
 
         {tab && <h2 className="mt-5 mb-4 text-heading font-bold font-stretch-semi-condensed">{TITLES[tab]}</h2>}
 
-        {!live ? (
+        {/* Account works offline too: logging out needs no socket */}
+        {!live && tab !== 'account' ? (
           <p className="text-steel-dark">Server se connect hone par setup khulega.</p>
         ) : (
           <>
@@ -57,6 +73,7 @@ export function SetupSheet() {
             {/* key: start the form from the saved values once they arrive */}
             {tab === 'upi' && <ShopSettings key={shopLoaded ? 'loaded' : 'empty'} />}
             {tab === 'smart' && <SmartToggle detailed />}
+            {tab === 'account' && <Accounts />}
           </>
         )}
 

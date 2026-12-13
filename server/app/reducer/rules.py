@@ -14,10 +14,11 @@ recent operator lines in, the full updated line list out. The rules:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from difflib import SequenceMatcher
 
 from ..models import Menu, MenuItem, OperatorLine, OrderLine, PerUnitModifier
+from .ids import first_free_line_id
 from .text import normalize, sound_key, tokens
 
 # ---------------------------------------------------------------- vocabulary
@@ -306,11 +307,10 @@ def _split_clauses(toks: list[str]) -> list[_Clause]:
 class _State:
     lines: list[OrderLine]
     last_line_id: str | None = None
-    next_id: int = field(default=1)
+    next_id: int | None = None  # the order's line counter; None: after the highest id here
 
     def __post_init__(self) -> None:
-        nums = [int(l.id[1:]) for l in self.lines if l.id[1:].isdigit()]
-        self.next_id = max(nums, default=0) + 1
+        self.next_id = first_free_line_id(self.lines, self.next_id)
         if self.lines:
             self.last_line_id = self.lines[-1].id
 
@@ -387,13 +387,15 @@ def reduce_rules(
     operator_lines: list[OperatorLine],
     menu: Menu,
     now: float,
+    next_line_id: int | None = None,
 ) -> list[OrderLine]:
-    """Return the full updated line list for one customer."""
+    """Return the full updated line list for one customer. New lines are
+    numbered from `next_line_id`, the order's counter, so ids are never reused."""
     raw: dict[str, str] = {}
     for word in normalize(utterance).split():
         raw.setdefault(sound_key(word), word)
     matcher = _Matcher(menu, raw)
-    state = _State([l.model_copy(deep=True) for l in lines])
+    state = _State([l.model_copy(deep=True) for l in lines], next_id=next_line_id)
     all_toks = tokens(utterance)
     flat = [t for t in all_toks if t != ","]
     if not flat:
@@ -518,14 +520,50 @@ def _is_partial(toks: list[str]) -> bool:
     return not _has_any(toks, corrections)
 
 
+# ---------------------------------------------------------------- language
+
+# Unicode blocks, as in the fine-tuning data pipeline (scripts/data_pipeline/lib/schema.py).
+# Hindi and Marathi share Devanagari; Bengali and Assamese share the Bengali block.
+_SCRIPT_RANGES = {
+    "devanagari": (0x0900, 0x097F), "bengali": (0x0980, 0x09FF), "gurmukhi": (0x0A00, 0x0A7F),
+    "gujarati": (0x0A80, 0x0AFF), "odia": (0x0B00, 0x0B7F), "tamil": (0x0B80, 0x0BFF),
+    "telugu": (0x0C00, 0x0C7F), "kannada": (0x0C80, 0x0CFF), "malayalam": (0x0D00, 0x0D7F),
+    "arabic": (0x0600, 0x06FF),
+}
+_SCRIPT_LANGUAGE = {
+    "devanagari": "hindi", "bengali": "bengali", "gurmukhi": "punjabi", "gujarati": "gujarati",
+    "odia": "odia", "tamil": "tamil", "telugu": "telugu", "kannada": "kannada",
+    "malayalam": "malayalam", "arabic": "urdu",
+}
+LANGUAGES = ("hindi", "bengali", "marathi", "tamil", "telugu", "kannada", "malayalam",
+             "gujarati", "punjabi", "odia", "assamese", "urdu", "english")
+# Within a shared script: ळ and common Marathi words; ৰ and ৱ are Assamese-only letters.
+_MARATHI_WORDS = {"आहे", "आणि", "पाहिजे", "हवा", "हवी", "हवे", "नको", "द्या", "मला", "आम्हाला", "काय"}
+_ASSAMESE_LETTERS = {"ৰ", "ৱ"}
+
+
+def _script_counts(text: str) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for ch in text:
+        code = ord(ch)
+        for name, (a, b) in _SCRIPT_RANGES.items():
+            if a <= code <= b:
+                counts[name] = counts.get(name, 0) + 1
+                break
+    return counts
+
+
 def detect_language(utterance: str) -> str:
-    if any("ঀ" <= c <= "৿" for c in utterance):
-        return "bengali"
-    devanagari = any("ऀ" <= c <= "ॿ" for c in utterance)
-    words = set(normalize(utterance).split())
-    if words & {"dui", "debe", "din", "dao", "amake", "amar", "ekta", "lagbe", "hobe"}:
-        return "bengali"
-    hindi = {"ek", "do", "teen", "aur", "bhaiya", "chahiye", "kar", "dijiye", "mein", "nahi", "haan", "aadha", "chaar"}
-    if devanagari or words & hindi:
-        return "hinglish"
-    return "english"
+    """The language of a transcript, from its script: the Indic script with the
+    most letters decides; no Indic script at all is english."""
+    counts = _script_counts(utterance)
+    if not counts:
+        return "english"
+    script = max(counts, key=counts.get)
+    if script == "devanagari":
+        words = {w.strip(".,!?।") for w in utterance.split()}
+        if "ळ" in utterance or words & _MARATHI_WORDS:
+            return "marathi"
+    if script == "bengali" and any(c in _ASSAMESE_LETTERS for c in utterance):
+        return "assamese"
+    return _SCRIPT_LANGUAGE[script]

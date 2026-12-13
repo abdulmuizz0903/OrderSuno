@@ -84,7 +84,7 @@ class Order(BaseModel):
     lines: list[OrderLine] = []
     total: float = 0
     status: OrderStatus = "live"
-    language: str = "hinglish"
+    language: str = "english"  # see docs/contract.md for the 13 values
     heard: list[str] = []
     updated_at: str = Field(default_factory=now_iso)
 
