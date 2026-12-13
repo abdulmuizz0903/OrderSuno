@@ -515,3 +515,64 @@ def test_orders_read_against_each_preset(preset, text, expected):
     from app.reducer.rules import reduce_rules
     lines = reduce_rules([], text, [], preset_menu(preset), 1.0, None)
     assert {l.name: l.quantity for l in lines if l.menu_item_id} == expected
+    assert all(not l.modifiers for l in lines)  # "butter naan" is a dish, not naan with butter
+
+
+# ---------------------------------------------------------------- online preview: one counter per visitor
+
+
+@pytest.fixture()
+def preview(monkeypatch):
+    from app.config import settings
+    monkeypatch.setattr(settings, "multi_counter", True)
+    monkeypatch.setattr(settings, "cloud_only", True)
+    return TestClient(app)
+
+
+def _as(client, visitor):
+    return lambda method, path, **kw: client.request(method, path, headers={"x-counter-id": visitor}, **kw)
+
+
+def test_preview_needs_no_login_and_keeps_visitors_apart(preview):
+    a, b = _as(preview, "visitor-aaaa-1111"), _as(preview, "visitor-bbbb-2222")
+    status = a("GET", "/api/auth/status").json()
+    assert status["user"]["role"] == "owner" and status["welcome"] is True   # no login, straight to the welcome
+    assert status["preview"]["repo_url"].startswith("https://github.com/")
+
+    order = a("POST", "/api/simulate/utterance", json={"text": "do chai"}).json()["order"]
+    assert order["customer_id"] == "C1" and order["total"] == 40
+    assert [o["customer_id"] for o in a("GET", "/api/orders").json()] == ["C1"]
+    assert b("GET", "/api/orders").json() == []                               # B never sees A's slip
+    assert b("GET", "/api/orders/history").json() == []
+    assert b("GET", "/api/auth/status").json()["welcome"] is True             # B's shop is still new
+
+    assert a("POST", "/api/menu/presets/south-indian").status_code == 200     # A's menu changes...
+    assert b("GET", "/api/menu").json()["items"][0]["name"] == "Chai"         # ...B's doesn't
+    a("PUT", "/api/shop", json={"upi_vpa": "visitora@okaxis", "shop_name": "A"})
+    assert b("GET", "/api/shop").json()["upi_vpa"] == ""
+
+
+def test_preview_socket_joins_the_visitors_own_counter(preview):
+    a = _as(preview, "visitor-cccc-3333")
+    a("POST", "/api/simulate/utterance", json={"text": "ek samosa"})
+    with preview.websocket_connect("/ws/counter?counter=visitor-cccc-3333") as ws:
+        events = [ws.receive_json() for _ in range(2)]
+    assert any(e["type"] == "order.updated" and e["order"]["lines"][0]["name"] == "Samosa" for e in events)
+    with preview.websocket_connect("/ws/counter?counter=visitor-dddd-4444") as ws:
+        ws.send_json({"type": "control", "action": "pause"})                  # someone else's counter: empty
+    assert _as(preview, "visitor-dddd-4444")("GET", "/api/orders").json() == []
+
+
+def test_shop_install_ignores_counter_ids(client):
+    say(client, "do chai")
+    other = client.get("/api/orders", headers={"x-counter-id": "visitor-eeee-5555"}).json()
+    assert [o["customer_id"] for o in other] == ["C1"]  # one counter: the header means nothing here
+
+
+def test_preview_requests_without_an_id_are_not_kept(preview):
+    from app import visitors
+    before = visitors.count()
+    for _ in range(5):
+        preview.get("/api/health")
+        preview.get("/api/orders")              # no counter id: a throwaway counter
+    assert visitors.count() == before

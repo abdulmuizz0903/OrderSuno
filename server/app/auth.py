@@ -207,6 +207,8 @@ class Accounts:
             conn.execute("DELETE FROM sessions WHERE token_hash = ?", (_token_hash(token),))
 
     def user_for_token(self, token: str | None) -> User | None:
+        if settings.multi_counter:
+            return PREVIEW_USER
         if not token:
             return None
         row = db.one("""SELECT users.* FROM sessions JOIN users ON users.id = sessions.user_id
@@ -225,6 +227,11 @@ accounts = Accounts()
 
 
 # ---------------------------------------------------------------- request helpers
+
+
+# The online preview asks for no login: every visitor is the owner of their own
+# counter (each has a private database, so nothing is shared).
+PREVIEW_USER = User(id=0, username="preview", role="owner", created_at="2026-12-13T00:00:00")
 
 
 def token_from(request_or_ws) -> str | None:

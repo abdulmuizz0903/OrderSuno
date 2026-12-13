@@ -1,0 +1,15 @@
+# Build context for Dockerfile.render (the repo root): the online preview.
+.git
+**/node_modules
+web/dist
+server/.venv*
+server/models
+server/data
+**/__pycache__
+**/.pytest_cache
+.env
+**/.env.local
+Recording*
+demo/replays/*.json
+scripts/data_pipeline/out
+.impeccable

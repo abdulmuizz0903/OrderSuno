@@ -14,6 +14,8 @@ Customers speak. Slips write themselves. The operator taps once to bill.
 
 </div>
 
+> **This is the `render` branch: the online preview.** It runs the real app on a free shared server, with a few limits: no offline speech recognition, no logins (every visitor gets a private counter), records reset when the server restarts, and it's slower. For the full app, run it on your own device from `main` with `python run.py`. What's different and how to deploy it: [docs/DEPLOY.md](docs/DEPLOY.md).
+
 ---
 
 ## The problem

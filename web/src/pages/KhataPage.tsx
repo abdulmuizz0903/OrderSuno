@@ -8,6 +8,7 @@ import {
   type OrderRecord,
 } from '../api/auth'
 import { ArrowLeftIcon, ChevronLeftIcon, ChevronRightIcon } from '../components/Icons'
+import { PreviewNotice } from '../components/PreviewNotice'
 import { PushButton } from '../components/PushButton'
 import { formatRupees } from '../lib/format'
 import { useLang, useT, type Phrase } from '../lib/i18n'
@@ -140,6 +141,7 @@ export function KhataPage() {
 
   return (
     <div className="min-h-dvh">
+      <PreviewNotice />
       <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 md:px-6">
         <a
           href={counterUrl()}

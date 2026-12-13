@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import logging
+from contextvars import ContextVar
 
 from .db import db
 from .models import Menu, MenuItem
+from .scoped import Scoped
 
 log = logging.getLogger(__name__)
 
@@ -84,4 +86,5 @@ class MenuStore:
         self._menu = None
 
 
-menu_store = MenuStore()
+active_menu: ContextVar[MenuStore | None] = ContextVar("active_menu", default=None)
+menu_store: MenuStore = Scoped(active_menu, MenuStore())  # type: ignore[assignment]

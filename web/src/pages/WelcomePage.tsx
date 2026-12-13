@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { applyMenuPreset, finishWelcome, getMenuPresets, type MenuPreset } from '../api/counterApi'
 import { ArrowRightIcon } from '../components/Icons'
+import { PreviewNotice } from '../components/PreviewNotice'
 import { LanguagePicker } from '../components/SetupSheet'
 import { ShopSettings } from '../components/ShopSettings'
 import { useLang, useT, type Phrase } from '../lib/i18n'
@@ -80,6 +81,8 @@ export function WelcomePage({ askLanguage, ownerSetup, onDone }: {
   const skip = () => (index >= steps.length - 1 || steps[index + 1] === undefined ? void finish() : setIndex(index + 1))
 
   return (
+    <>
+    <PreviewNotice />
     <main className="flex min-h-dvh items-start justify-center px-4 py-6 md:items-center md:py-10">
       <section
         aria-labelledby="welcome-title"
@@ -208,5 +211,6 @@ export function WelcomePage({ askLanguage, ownerSetup, onDone }: {
         )}
       </section>
     </main>
+    </>
   )
 }

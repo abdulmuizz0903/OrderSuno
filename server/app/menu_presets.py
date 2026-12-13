@@ -26,8 +26,9 @@ DHABA = Menu(items=[
        ["paneer butter masala", "butter paneer", "paneer makhani", "पनीर बटर मसाला", "ਪਨੀਰ"],
        ["spicy", "kam spicy", "extra butter"], {"extra butter": 20}),
     _i("chole", "Chole", 110, "plate", ["chole", "chhole", "chana masala", "chana", "छोले", "ਛੋਲੇ"], ["spicy", "kam spicy"]),
+    # No "butter" extra here: it would grab the "butter" of "butter naan".
     _i("tandoori-roti", "Tandoori roti", 15, "piece", ["tandoori roti", "roti", "rotiyan", "तंदूरी रोटी", "रोटी", "ਰੋਟੀ"],
-       ["butter"], {"butter": 5}),
+       ["makhan wali"], {"makhan wali": 5}),
     _i("butter-naan", "Butter naan", 45, "piece", ["butter naan", "naan", "nan", "बटर नान", "नान", "ਨਾਨ"],
        ["garlic"], {"garlic": 10}),
     _i("aloo-paratha", "Aloo paratha", 60, "piece", ["aloo paratha", "aloo parantha", "paratha", "आलू पराठा", "ਆਲੂ ਪਰਾਂਠਾ"],

@@ -25,11 +25,13 @@ import sqlite3
 import threading
 import uuid
 from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime
 from typing import Any, Iterator
 
 from .config import settings
 from .models import Order
+from .scoped import Scoped
 
 log = logging.getLogger(__name__)
 
@@ -103,17 +105,19 @@ def new_order_uid() -> str:
 
 
 class Database:
-    def __init__(self) -> None:
+    def __init__(self, in_memory: bool = False) -> None:
         self._lock = threading.RLock()
         self._conn: sqlite3.Connection | None = None
+        self.in_memory = in_memory  # a visitor's counter on the online preview
 
     @property
     def path(self):
-        return settings.data_dir / "ordersuno.db"
+        return ":memory:" if self.in_memory else settings.data_dir / "ordersuno.db"
 
     def _connect(self) -> sqlite3.Connection:
         if self._conn is None:
-            settings.data_dir.mkdir(parents=True, exist_ok=True)
+            if not self.in_memory:
+                settings.data_dir.mkdir(parents=True, exist_ok=True)
             conn = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)
             conn.row_factory = sqlite3.Row
             conn.execute("PRAGMA journal_mode = WAL")
@@ -121,7 +125,8 @@ class Database:
             conn.execute("PRAGMA busy_timeout = 5000")
             conn.executescript(SCHEMA)
             self._conn = conn
-            _import_old_files(self)
+            if not self.in_memory:
+                _import_old_files(self)
         return self._conn
 
     @contextmanager
@@ -164,7 +169,16 @@ class Database:
                 self._conn = None
 
 
-db = Database()
+    def close(self) -> None:
+        with self._lock:
+            if self._conn is not None:
+                self._conn.close()
+                self._conn = None
+
+
+# The shop's database, or the visitor's own on the online preview (see scoped.py).
+active_db: ContextVar[Database | None] = ContextVar("active_db", default=None)
+db: Database = Scoped(active_db, Database())  # type: ignore[assignment]
 
 
 class OrdersDb:

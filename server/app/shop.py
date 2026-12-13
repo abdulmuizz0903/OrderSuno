@@ -4,6 +4,7 @@ operator's voice. Both live in the database (see db.py)."""
 from __future__ import annotations
 
 import logging
+from contextvars import ContextVar
 import re
 
 import numpy as np
@@ -11,6 +12,7 @@ from pydantic import BaseModel, field_validator
 
 from .config import settings
 from .db import db, local_now
+from .scoped import Scoped
 
 log = logging.getLogger(__name__)
 
@@ -91,4 +93,5 @@ class SetupStore:
         self._shop = None
 
 
-setup_store = SetupStore()
+active_setup: ContextVar[SetupStore | None] = ContextVar("active_setup", default=None)
+setup_store: SetupStore = Scoped(active_setup, SetupStore())  # type: ignore[assignment]

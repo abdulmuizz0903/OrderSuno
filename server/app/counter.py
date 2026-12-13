@@ -13,6 +13,7 @@ import logging
 import re
 import time
 from collections import defaultdict
+from contextvars import ContextVar
 from datetime import datetime
 
 from fastapi import WebSocket
@@ -30,6 +31,7 @@ from .reducer.ids import first_free_line_id, highest_line_number
 from .reducer.llm import reduce_llm
 from .reducer.pricing import price_order, read_back_text
 from .reducer.rules import detect_language, reduce_rules
+from .scoped import Scoped
 
 log = logging.getLogger(__name__)
 
@@ -158,16 +160,26 @@ class Counter:
 
     async def transcribe(self, samples) -> Transcript:
         keyterms = menu_store.menu.keyterms()
+        if settings.cloud_only:
+            # The online preview has no local speech model to fall back on.
+            if not use_smart_asr():
+                await self.hub.error("SARVAM_API_KEY not set: this online preview can't hear speech.")
+                return Transcript(text="", failed=True)
+            try:
+                return await asyncio.wait_for(sarvam.transcribe(samples, keyterms), timeout=settings.asr_timeout_s)
+            except Exception as exc:
+                await self.hub.error(f"Speech recognition failed: {_short(exc)}")
+                return Transcript(text="", failed=True)
         if use_smart_asr():
             try:
-                return await asyncio.wait_for(sarvam.transcribe(samples, keyterms), timeout=10)
+                return await asyncio.wait_for(sarvam.transcribe(samples, keyterms), timeout=settings.asr_timeout_s)
             except Exception as exc:
                 await self.hub.error(f"Sarvam transcription failed, used local Whisper: {_short(exc)}")
         try:
             return await whisper.transcribe(samples, keyterms)
         except Exception as exc:
             await self.hub.error(f"Transcription failed: {_short(exc)}")
-            return Transcript(text="")
+            return Transcript(text="", failed=True)
 
     async def operator_said(self, text: str) -> None:
         self.operator_lines = (self.operator_lines + [OperatorLine(text=text, at=time.monotonic())])[-10:]
@@ -352,16 +364,20 @@ class Counter:
         await self.hub.broadcast({"type": "order.updated", "order": order.model_dump()})
 
     async def watch_stale(self) -> None:
-        """order.stale for a live slip nobody has touched for STALE_AFTER_S."""
+        """The shop's own counter: check for stale slips every 5 s, forever."""
         while True:
             await asyncio.sleep(5)
-            now = time.monotonic()
-            for order in list(self.orders.values()):
-                if order.status != "live" or order.id in self.stale_sent:
-                    continue
-                if now - self.touched.get(order.id, now) >= settings.stale_after_s:
-                    self.stale_sent.add(order.id)
-                    await self.hub.broadcast({"type": "order.stale", "order_id": order.id})
+            await self.check_stale()
+
+    async def check_stale(self) -> None:
+        """order.stale for a live slip nobody has touched for STALE_AFTER_S."""
+        now = time.monotonic()
+        for order in list(self.orders.values()):
+            if order.status != "live" or order.id in self.stale_sent:
+                continue
+            if now - self.touched.get(order.id, now) >= settings.stale_after_s:
+                self.stale_sent.add(order.id)
+                await self.hub.broadcast({"type": "order.stale", "order_id": order.id})
 
     def save_replay(self, name: str | None) -> str:
         safe = re.sub(r"[^A-Za-z0-9_-]+", "-", name or "").strip("-") or datetime.now().strftime("run-%Y%m%d-%H%M%S")
@@ -414,4 +430,6 @@ def _short(exc: Exception) -> str:
     return text if len(text) < 160 else text[:157] + "..."
 
 
-counter = Counter()
+# The shop's counter, or the visitor's own on the online preview (see scoped.py).
+active_counter: ContextVar[Counter | None] = ContextVar("active_counter", default=None)
+counter: Counter = Scoped(active_counter, Counter())  # type: ignore[assignment]

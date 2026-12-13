@@ -1,0 +1,50 @@
+# The online preview on Render: one container, one port.
+#
+#   - The React app is built here and served by FastAPI itself.
+#   - CLOUD_ONLY: Sarvam hears, Gemini reads (the rules are its fallback);
+#     no local Whisper, so it fits the free plan's 512 MB.
+#   - MULTI_COUNTER: every browser gets its own counter, menu, UPI, voice and
+#     records, in memory, with no login. Nothing is written to disk.
+#
+# A shop's own install doesn't use this file: `python run.py` on main.
+
+FROM node:22-alpine AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
+RUN npm run build
+
+FROM python:3.11-slim
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    MODELS_DIR=/app/models \
+    DATA_DIR=/tmp/ordersuno \
+    REPLAY_DIR=/tmp/ordersuno/replays \
+    STATIC_DIR=/app/static \
+    CLOUD_ONLY=true \
+    MULTI_COUNTER=true
+WORKDIR /app
+
+COPY server/requirements-cloud.txt .
+RUN pip install -r requirements-cloud.txt
+
+# Voice-detection models (about 30 MB), baked in so a cold start doesn't download.
+COPY server/app/__init__.py server/app/config.py app/
+COPY server/app/pipeline/__init__.py server/app/pipeline/models.py app/pipeline/
+RUN python -c "from app.pipeline.models import ensure_files; ensure_files()"
+
+COPY server/app ./app
+COPY --from=web /web/dist ./static
+
+# A tenth of a CPU on the free plan: one thread, a voice-change scan every
+# 0.75 s, and more patience for the cloud calls (speech has no local fallback).
+ENV EMBED_THREADS=1 \
+    SPLIT_HOP_S=0.75 \
+    ASR_TIMEOUT_S=20 \
+    LLM_TIMEOUT_S=8
+
+# Render tells the app which port to use in $PORT (10000 by default).
+EXPOSE 10000
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-10000}"]

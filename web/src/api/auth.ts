@@ -1,3 +1,4 @@
+import { counterHeaders } from '../lib/counterId'
 import { useAuthStore, type Role, type User } from '../state/auth'
 import type { Order } from '../types/contract'
 
@@ -5,7 +6,9 @@ import type { Order } from '../types/contract'
 // own (same origin); a 401 means the login ended (logged out elsewhere, password
 // changed, expired), so the screen goes back to the login page.
 export async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
-  const res = await fetch(path, { credentials: 'same-origin', ...init })
+  // The counter id rides along on every call (only the online preview uses it).
+  const headers = { ...counterHeaders(), ...(init?.headers as Record<string, string> | undefined) }
+  const res = await fetch(path, { credentials: 'same-origin', ...init, headers })
   if (res.status === 401 && !path.startsWith('/api/auth/')) {
     const { phase, loggedOut } = useAuthStore.getState()
     if (phase === 'in' || phase === 'open') loggedOut()
@@ -38,7 +41,7 @@ async function send<T>(path: string, method: string, body?: unknown): Promise<T>
 export async function checkAuth() {
   const store = useAuthStore.getState()
   try {
-    const res = await fetch('/api/auth/status', { credentials: 'same-origin' })
+    const res = await fetch('/api/auth/status', { credentials: 'same-origin', headers: counterHeaders() })
     const type = res.headers.get('content-type') ?? ''
     if (!res.ok || !type.includes('json')) return store.setOpen()
     store.setStatus(await res.json())
@@ -60,7 +63,7 @@ export async function makeOwner(username: string, password: string) {
 }
 
 export async function logOut() {
-  await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' }).catch(() => undefined)
+  await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin', headers: counterHeaders() }).catch(() => undefined)
   useAuthStore.getState().loggedOut()
 }
 

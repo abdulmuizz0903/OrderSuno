@@ -28,7 +28,9 @@ interface AuthState {
   user: User | null
   // The owner of a brand-new shop: show the welcome flow (menu, UPI) once.
   welcome: boolean
-  setStatus: (status: { needs_setup: boolean; user: User | null; welcome?: boolean }) => void
+  // The online preview: show the "limited preview" note, with where to get the full app.
+  preview: { repo_url: string } | null
+  setStatus: (status: { needs_setup: boolean; user: User | null; welcome?: boolean; preview?: { repo_url: string } | null }) => void
   welcomeDone: () => void
   setOpen: () => void
   loggedIn: (user: User) => void
@@ -39,8 +41,9 @@ export const useAuthStore = create<AuthState>()((set) => ({
   phase: 'checking',
   user: null,
   welcome: false,
-  setStatus: ({ needs_setup, user, welcome = false }) =>
-    set({ user, welcome: !!user && welcome, phase: user ? 'in' : needs_setup ? 'setup' : 'login' }),
+  preview: null,
+  setStatus: ({ needs_setup, user, welcome = false, preview = null }) =>
+    set({ user, preview, welcome: !!user && welcome, phase: user ? 'in' : needs_setup ? 'setup' : 'login' }),
   welcomeDone: () => set({ welcome: false }),
   setOpen: () => set({ phase: 'open', user: null }),
   loggedIn: (user) => set({ user, phase: 'in' }),

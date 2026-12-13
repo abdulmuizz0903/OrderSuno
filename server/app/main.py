@@ -19,6 +19,7 @@ from pydantic import BaseModel
 from . import config
 from .asr.whisper_local import whisper
 from .auth import COOKIE, SESSION_DAYS, Credentials, NewUser, User, accounts, current_user, require_owner, token_from
+from . import visitors
 from .config import component_status, missing_keys, reducer_label, settings, use_smart_tts
 from .counter import OrderError, counter
 from .db import orders_db
@@ -57,6 +58,19 @@ def _log_speaker_matches() -> None:
     speakers.setLevel(logging.INFO)
 
 
+def _warm_cloud_clients() -> None:
+    """Load the cloud SDKs and build their clients at boot, not on the first
+    customer's sentence: on a fraction of a CPU that alone takes seconds."""
+    if settings.sarvam_api_key:
+        from .asr.sarvam import _get_client as sarvam_client
+
+        sarvam_client()
+    if settings.gemini_api_key:
+        from .reducer.llm import _get_client as gemini_client
+
+        gemini_client()
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     async def warm_up() -> None:
@@ -65,9 +79,14 @@ async def lifespan(_: FastAPI):
         try:
             await asyncio.to_thread(ensure_files)
             await asyncio.to_thread(models.embedder)
-            await asyncio.to_thread(whisper.load)
+            if not settings.cloud_only:  # the online preview has no local Whisper
+                await asyncio.to_thread(whisper.load)
         except Exception:
             log.exception("Warm-up failed; models will retry on first use")
+        try:
+            await asyncio.to_thread(_warm_cloud_clients)
+        except Exception:
+            log.exception("Cloud client warm-up failed; they'll be made on first use")
 
     _log_speaker_matches()
     try:
@@ -78,7 +97,8 @@ async def lifespan(_: FastAPI):
     if saved_voice is not None:
         counter.router.enroll_operator(saved_voice)
         log.info("Operator voice restored")
-    tasks = [asyncio.create_task(warm_up()), asyncio.create_task(counter.watch_stale())]
+    stale = visitors.watch_stale() if settings.multi_counter else counter.watch_stale()
+    tasks = [asyncio.create_task(warm_up()), asyncio.create_task(stale)]
     yield
     for task in tasks:
         task.cancel()
@@ -103,6 +123,17 @@ async def require_login(request: Request, call_next):
     return await call_next(request)
 
 
+# The online preview: every request works on the caller's own counter.
+# Registered after require_login, so it runs first (outermost).
+@app.middleware("http")
+async def own_counter(request: Request, call_next):
+    if not settings.multi_counter or not request.url.path.startswith("/api/"):
+        return await call_next(request)
+    visitor = visitors.get(request.headers.get("x-counter-id") or request.query_params.get("counter"))
+    with visitors.use(visitor):
+        return await call_next(request)
+
+
 @app.exception_handler(OrderError)
 async def order_error(_: Request, exc: OrderError):
     return JSONResponse(status_code=exc.status, content={"detail": exc.message})
@@ -125,7 +156,9 @@ async def auth_status(request: Request):
     accounts yet, and whether this owner should see the welcome flow."""
     user = accounts.user_for_token(token_from(request))
     return {"needs_setup": accounts.needs_setup(), "user": user,
-            "welcome": bool(user and user.role == "owner" and _shop_is_new())}
+            "welcome": bool(user and user.role == "owner" and _shop_is_new()),
+            # The online preview: the screen shows its "limited preview" note.
+            "preview": {"repo_url": settings.repo_url} if settings.multi_counter or settings.cloud_only else None}
 
 
 def _shop_is_new() -> bool:
@@ -223,6 +256,9 @@ async def reset_password(user_id: int, body: PasswordReset):
 
 @app.get("/api/health")
 async def health():
+    if settings.cloud_only:
+        return {"ok": True, "cloud_only": True, "whisper_ready": False, "whisper_error": None,
+                "counters": visitors.count(), **models.status()}
     return {"ok": True, "whisper_ready": whisper.ready, "whisper_error": whisper.error, **models.status()}
 
 
@@ -518,6 +554,16 @@ async def save_replay(body: ReplayBody):
 
 @app.websocket("/ws/counter")
 async def counter_socket(ws: WebSocket):
+    if settings.multi_counter:
+        # The online preview: this socket belongs to the browser's own counter,
+        # and every task it starts inherits that.
+        with visitors.use(visitors.get(ws.query_params.get("counter"))):
+            await _counter_socket(ws)
+    else:
+        await _counter_socket(ws)
+
+
+async def _counter_socket(ws: WebSocket):
     await ws.accept()
     if accounts.user_for_token(token_from(ws)) is None:
         # 4401: the browser shows the login screen instead of retrying.

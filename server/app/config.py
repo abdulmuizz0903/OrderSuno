@@ -40,6 +40,23 @@ class Settings:
     sarvam_api_key: str = _key("SARVAM_API_KEY")
     gemini_api_key: str = _key("GEMINI_API_KEY")
 
+    # The online preview (the render branch). CLOUD_ONLY: no local Whisper
+    # installed, so speech needs SARVAM_API_KEY (the order reader still falls
+    # back to the rules). MULTI_COUNTER: every browser gets its own counter,
+    # menu, UPI, voice and records, in memory, and no login is asked for.
+    # Both off for a shop's own install.
+    cloud_only: bool = os.environ.get("CLOUD_ONLY", "").strip().lower() in {"1", "true", "yes", "on"}
+    multi_counter: bool = os.environ.get("MULTI_COUNTER", "").strip().lower() in {"1", "true", "yes", "on"}
+    max_counters: int = int(_env("MAX_COUNTERS") or 200)
+    # Where the preview tells visitors to get the full app.
+    repo_url: str = _env("REPO_URL", "https://github.com/abdulmuizz0903/OrderSuno")
+
+    # CPU knobs. A server with a fraction of a CPU (Render's free plan) runs
+    # faster on one thread and with a coarser voice-change scan.
+    embed_threads: int = int(_env("EMBED_THREADS") or 2)
+    split_hop_s: float = _env_float("SPLIT_HOP_S", 0.5)
+    asr_timeout_s: float = _env_float("ASR_TIMEOUT_S", 10.0)
+
     # Smart reducer. A fast model: at a counter, speed beats size.
     # Flash-Lite: correct on the fixtures at ~1.3 s a turn. Any model from ListModels works here.
     gemini_model: str = _env("GEMINI_MODEL", "gemini-3.5-flash-lite")
@@ -124,7 +141,9 @@ def component_status() -> dict:
     smart = True
     parts = {
         "transcription": ("SARVAM_API_KEY", settings.sarvam_api_key,
-                          f"Sarvam {settings.sarvam_asr_model}", f"Whisper {settings.whisper_model} (local)"),
+                          f"Sarvam {settings.sarvam_asr_model}",
+                          "Not available in the online preview" if settings.cloud_only
+                          else f"Whisper {settings.whisper_model} (local)"),
         "reducer": ("GEMINI_API_KEY", settings.gemini_api_key,
                     f"Gemini {settings.gemini_model}", "Rule-based (local)")
         if not use_local_reducer() else
