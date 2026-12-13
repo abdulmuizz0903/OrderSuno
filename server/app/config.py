@@ -92,6 +92,9 @@ class Settings:
     models_dir: Path = Path(_env("MODELS_DIR") or SERVER_DIR / "models")
     data_dir: Path = Path(_env("DATA_DIR") or SERVER_DIR / "data")
     replay_dir: Path = Path(_env("REPLAY_DIR") or SERVER_DIR.parent / "demo" / "replays")
+    # The built frontend (npm run build). The server hands it out itself, so the
+    # whole app is one process on one port. run.py builds it before starting.
+    static_dir: Path = Path(_env("STATIC_DIR") or SERVER_DIR.parent / "web" / "dist")
 
     # UPI details for the bill sheet (shown to the browser).
     # Starting values only; the operator can change them in Setup (saved in DATA_DIR).

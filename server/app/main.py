@@ -1,6 +1,6 @@
 """OrderSuno backend: FastAPI, REST under /api, live audio on /ws/counter.
 
-Run locally:  uvicorn app.main:app --reload --port 8000   (from server/)
+Run it:  python run.py   (from the repo root; sets up, builds the web app, starts on :8000)
 """
 
 from __future__ import annotations
@@ -505,6 +505,29 @@ async def counter_socket(ws: WebSocket):
     finally:
         counter.hub.clients.discard(ws)
         session.close()
+
+
+
+# ---------------------------------------------------------------- the app itself
+# The server also hands out the built frontend, so the whole app is one process
+# on one port. Registered last, so /api and /ws always win.
+
+if (settings.static_dir / "index.html").is_file():
+    from fastapi.responses import FileResponse
+    from fastapi.staticfiles import StaticFiles
+
+    _static = settings.static_dir.resolve()
+    if (_static / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=_static / "assets"), name="assets")
+
+    @app.get("/{path:path}", include_in_schema=False)
+    async def frontend(path: str):
+        if path.startswith("api/"):
+            raise HTTPException(404, "No such API endpoint")
+        file = (_static / path).resolve()
+        if path and file.is_file() and file.is_relative_to(_static):
+            return FileResponse(file)  # fonts, icons, manifest
+        return FileResponse(_static / "index.html")  # the app has one page
 
 
 __all__ = ["app", "config"]

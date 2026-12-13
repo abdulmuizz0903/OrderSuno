@@ -68,18 +68,22 @@ One recording is a smoke test, not a benchmark. The 49 automated tests cover the
 ## Run it in one command
 
 ```bash
-docker compose up --build
+python run.py
 ```
 
-Open **http://localhost:3000** and tap **Mic chalu karo**. A yellow strip asks the operator to record their voice once (10 seconds, under **Setup → Awaaz**), so their own questions never turn into a customer's slip. Then start ordering.
+Needs **Python 3.11+**, plus **Node.js** on the first run to build the web app. `run.py` sets up a Python environment in `server/.venv`, installs the packages, builds the app and opens **http://localhost:8000**. Later runs skip whatever is already done and start in seconds. `python run.py --help` lists the options.
 
-**No API keys, no `.env`, no GPU.** Everything runs locally in basic mode. The first build bakes about 600 MB of speech models into the image, so after that it works offline.
+1. **First start:** create the shop's owner account (any username, a password of 8+ characters). The owner can add staff accounts later.
+2. Tap **Mic chalu karo**. A yellow strip asks the operator to record their voice once (10 seconds, under **Setup → Awaaz**), so their own questions never turn into a customer's slip.
+3. Start ordering.
 
-For smart mode, add your keys (both have free tiers) and press **Smart** in the top bar:
+**No API keys, no `.env`, no GPU.** Everything runs locally in basic mode. The speech models (about 600 MB) download on the first start; after that it works offline.
+
+For smart mode, add your keys (both have free tiers), restart, and switch **Smart** on in the top bar:
 
 ```bash
 cp .env.example .env          # fill in GEMINI_API_KEY and SARVAM_API_KEY
-docker compose up -d --force-recreate
+python run.py
 ```
 
 If a key is missing, the button names it ("Smart mode: GEMINI_API_KEY not set") and that one part stays in basic mode. **The counter never stops taking orders.**
@@ -218,13 +222,13 @@ Every dhaba already runs on objects: a yellow carbon-copy pad, a steel rail for 
 | Local AI | sherpa-onnx (Silero VAD, CAM++ speaker embeddings), faster-whisper, Gemma 4 E2B on vLLM (vllm-metal on Apple silicon) |
 | Training | Synthetic data pipeline (Python), Unsloth LoRA / QLoRA on Colab or Kaggle |
 | Cloud AI | Sarvam Saaras v4, Google Gemini with structured output |
-| Ship | Docker Compose; nginx serves the app and proxies `/api` and `/ws` |
+| Run | `python run.py`: one process on one port; FastAPI serves the app, the API and the live audio |
 
 ## Repository map
 
 ```
 ordersuno/
-├── docker-compose.yml       one command, port 3000
+├── run.py                   one command: set up, build, start on port 8000
 ├── web/                     React app: counter screen, slips, bill, mic, live socket, login
 ├── server/
 │   ├── app/main.py          REST under /api, live audio on /ws/counter
@@ -243,12 +247,11 @@ ordersuno/
 ## Develop
 
 ```bash
-# Backend
+# Backend: run.py with --reload restarts the server on every Python change
+python run.py --reload
 cd server
-python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements-dev.txt
-uvicorn app.main:app --reload --port 8000
-pytest                                               # 88 tests, no keys or network needed
+.venv/bin/python -m pip install -r requirements-dev.txt   # Windows: .venv\Scripts\python
+.venv/bin/python -m pytest                                 # 88 tests, no keys or network needed
 
 # Frontend, in a second terminal
 cd web

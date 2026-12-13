@@ -1,11 +1,11 @@
 # OrderSuno API
 
-Base URL: the app's origin. In Docker, nginx serves everything on port 3000; in development, Vite proxies to the backend on port 8000.
+Base URL: the app's origin. `python run.py` serves the app, the API and the live audio on port 8000; in frontend development, Vite (port 5173) proxies to it.
 
 - **REST** lives under `/api`. Errors are `{ "detail": "what happened" }` with a matching status code.
 - **Live audio and events** use one WebSocket at `/ws/counter`.
 - **Login:** every `/api` route except `/api/health` and `/api/auth/*` needs a login, and so does the socket. The login is an HttpOnly cookie (`ordersuno_session`) set by `/api/auth/login`; scripts may send the same token as `Authorization: Bearer <token>`. Without one: `401`. Routes marked **owner** answer `403` to staff.
-- **Interactive docs:** with the backend running directly (`uvicorn` on port 8000), FastAPI serves Swagger UI at `/docs`.
+- **Interactive docs:** with `python run.py` running, FastAPI serves Swagger UI at http://localhost:8000/docs.
 
 ## WebSocket: `/ws/counter`
 
@@ -234,7 +234,9 @@ Body: `{ "text": "Teen Chai. Total 60 rupaye.", "language": "hindi" }`. `languag
 Run the field recording end to end from a shell:
 
 ```bash
-curl -X POST "localhost:3000/api/reset"
-curl -X POST "localhost:3000/api/simulate/clip?wait=true" -F "file=@counter-clip.mp3"
-curl localhost:3000/api/orders
+# Log in once; the session cookie goes in cookies.txt (use the owner account: reset is owner-only)
+curl -c cookies.txt -H "Content-Type: application/json" -d '{"username":"owner","password":"your-password"}' localhost:8000/api/auth/login
+curl -b cookies.txt -X POST "localhost:8000/api/reset"
+curl -b cookies.txt -X POST "localhost:8000/api/simulate/clip?wait=true" -F "file=@counter-clip.mp3"
+curl -b cookies.txt localhost:8000/api/orders
 ```

@@ -1,4 +1,4 @@
-"""Local model files: fetched once (at Docker build, or on first start)."""
+"""Local model files: fetched once, on first start."""
 
 from __future__ import annotations
 
@@ -55,7 +55,7 @@ class Models:
 models = Models()
 
 
-if __name__ == "__main__":  # python -m app.pipeline.models  (Docker build step)
+if __name__ == "__main__":  # python -m app.pipeline.models  (fetch everything ahead of time)
     logging.basicConfig(level=logging.INFO)
     ensure_files()
     from ..asr.whisper_local import whisper
