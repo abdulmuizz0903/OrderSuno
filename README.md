@@ -10,7 +10,7 @@ Customers speak. Slips write themselves. The operator taps once to bill.
 
 **Voice-first order taking for busy Indian counters, built for Hinglish, crosstalk and noise.**
 
-[Run it](#run-it-in-one-command) · [Try it](#try-it) · [How it works](#how-it-works) · [Problems solved](docs/PROBLEMS.md) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md)
+[Run it](#run-it-in-one-command) · [Try it](#try-it) · [How it works](#how-it-works) · [The problem](docs/PROBLEMS.md) · [Architecture](docs/ARCHITECTURE.md) · [API](docs/API.md)
 
 </div>
 
@@ -18,13 +18,18 @@ Customers speak. Slips write themselves. The operator taps once to bill.
 
 ## The problem
 
-Walk up to any chai stall, dhaba or canteen at 1 pm. Three people order at once:
+India runs on counters: chai stalls, dhabas, canteens, sweet shops. Walk up to one at 1 pm. Three people order at once:
 
 > "Bhaiya teen samose aur teen chai." "Mere liye do parathe aur do coffee." "Bhaiya, chaar samose kar dijiye." "Meri ek coffee cheeni ke bagair."
 
-The person behind the counter is the entire order system, and that system runs on memory. Orders get lost, quantities drift, the customer who changed their mind gets the old order, and the evening hisaab never adds up.
+The person behind the counter is the entire order system, and that system runs on memory. Everyone pays when it breaks:
 
-Ordering apps and POS screens don't fix this. They need someone to type, and at a counter in rush hour nobody has a free hand or a spare second.
+- **Customers** get the wrong order, or the one from before they changed their mind, and anyone who doesn't speak the operator's language struggles to order at all.
+- **Operators** juggle five changing orders in their head with their hands full.
+- **Kitchens** work from shouts across a noisy room.
+- **Owners** have no record of what was ordered, only what's in the cash drawer, so leakage is invisible and the evening hisaab never adds up.
+
+POS screens and ordering apps don't fix this. A POS needs someone to type, and at rush hour nobody has a free hand. An ordering app needs every customer to change how they order. **The full case, problem by problem: [docs/PROBLEMS.md](docs/PROBLEMS.md).**
 
 ## What OrderSuno does
 
@@ -40,9 +45,21 @@ Put a phone on the counter. OrderSuno listens to the whole counter and keeps **o
 - **Never lets the LLM do maths.** The server computes every rupee from the menu.
 - **Keeps the books.** Every order is saved the moment it changes. **Hisaab** shows today; **Purana hisaab** shows any earlier day, with every order, who handled it, and a CSV for Excel.
 
-The operator's whole job becomes: glance, tap **Confirm**, show the UPI QR, tap **Paid**.
+The operator's whole job becomes: glance, tap **Confirm**, show the UPI QR, tap **Paid**. **Nobody changes how they work:** customers order the way they always have.
 
-Every problem this answers, including the ones we ran into while testing on a real counter and how each was fixed, is written up in **[docs/PROBLEMS.md](docs/PROBLEMS.md)**.
+### What shops get for free
+
+Once every order is captured, a lot comes with it that a counter has never had:
+
+- **Leakage becomes visible:** every order is recorded with who confirmed and who billed it.
+- **A sales history:** every day, every order, exportable to Excel, the record a lender or accountant asks for.
+- **Know what sells:** best sellers and average bill on screen, sales by hour in the records.
+- **A built-in accuracy score:** the share of orders the operator had to correct, day by day.
+- **Customers welcome in any language,** and staff who read the screen in theirs (14 languages).
+- **Fewer remakes, less waste, hands-free hygiene,** and new staff productive on day one.
+- **Private and affordable:** no audio is ever stored, records stay on the shop's device, and it runs with no subscription and no API keys.
+
+More, with the comparison against POS and ordering apps: **[docs/PROBLEMS.md](docs/PROBLEMS.md#what-it-fixes-that-we-didnt-set-out-to-fix)**.
 
 ## Tested on a real counter recording
 
@@ -144,7 +161,7 @@ Three decisions do most of the work:
 2. **Every model has a local fallback.** Each cloud model is used whenever its key is set. If one fails or runs slow, the local version takes that turn (and, after a timeout or rate limit, the next minute) and the screen says why. No key, bad network, rate limit: orders keep flowing.
 3. **Models read speech; code handles money.** The LLM never sees a price. The server checks every item against the menu, computes every total, and flags anything it isn't sure about (confidence below 0.75). A flagged line costs ₹0 and blocks the bill until the operator settles it with one tap.
 
-The full design, with the trade-offs and diagrams: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**. Every problem it solves, and what's still open: **[docs/PROBLEMS.md](docs/PROBLEMS.md)**. The live event format: **[docs/contract.md](docs/contract.md)**.
+The full design, with the trade-offs and diagrams: **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)**. The problem it solves and why it wins: **[docs/PROBLEMS.md](docs/PROBLEMS.md)**. The live event format: **[docs/contract.md](docs/contract.md)**.
 
 ## Cloud models and local fallbacks
 
@@ -254,7 +271,7 @@ ordersuno/
 │   ├── data_pipeline/       menus → conversations → checks → train/test set → evaluation
 │   ├── finetune/            Unsloth notebook for Colab / Kaggle
 │   └── local_llm/           serve Gemma 4 E2B with vLLM, smoke test
-└── docs/                    problems solved, architecture, API reference, event contract, local model guide
+└── docs/                    the problem and the case, architecture, API reference, event contract, local model guide
 ```
 
 ## Develop
@@ -305,7 +322,7 @@ Tuning knobs for the audio pipeline are listed in [docs/ARCHITECTURE.md](docs/AR
 - **Fine-tuned Gemma 4 E2B on a GPU server,** so the counter needs no cloud model at all.
 - **Thermal printer.**
 
-The full list of open problems is at the end of [docs/PROBLEMS.md](docs/PROBLEMS.md#part-3-still-open).
+Where each edge stands today, and what already covers it: [docs/PROBLEMS.md](docs/PROBLEMS.md#where-it-is-today-and-where-it-goes-next).
 
 ## Team
 

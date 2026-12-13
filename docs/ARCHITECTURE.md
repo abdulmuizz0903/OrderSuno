@@ -1,6 +1,6 @@
 # OrderSuno architecture
 
-How a spoken order becomes a priced slip, and why it is built this way. For the event format see [contract.md](contract.md); for endpoints see [API.md](API.md); for every problem this design answers, and what is still open, see [PROBLEMS.md](PROBLEMS.md).
+How a spoken order becomes a priced slip, and why it is built this way. For the event format see [contract.md](contract.md); for endpoints see [API.md](API.md); for the problem it solves and why it is built for a real counter, see [PROBLEMS.md](PROBLEMS.md).
 
 ## The shape of the system
 
@@ -73,7 +73,7 @@ Matching after that is online clustering:
 - **Every decision is logged** to `DATA_DIR/speakers.log` with its scores (best, second best, operator) and what was said: numbers and text only, never audio. That is what the thresholds are tuned from.
 - **No ghost slips:** a voice that never says anything orderable (a cough, a passer-by's "hmm") is forgotten, so it never becomes a slip.
 
-The 0.6 rules for blending and quiet customers, the 0.3 floor for short turns and the log were added after voices mixed on a real counter: [PROBLEMS.md, problem B](PROBLEMS.md#b-two-peoples-orders-mixed-on-one-slip).
+The 0.6 rules for blending and quiet customers, the 0.3 floor for short turns and the log were added after voices mixed on a real counter: [PROBLEMS.md, Built on a real counter](PROBLEMS.md#built-on-a-real-counter).
 
 ### A voice, from first words to settled
 
@@ -90,7 +90,7 @@ stateDiagram-v2
     Forgotten --> [*]
 ```
 
-- **Settled, not deleted.** When a slip is settled the voice print is unhooked from that customer, not deleted. It still competes in matching, so the router keeps telling that person apart from everyone else, but if they speak again they get a **new** customer number and a fresh slip; nothing is ever added to a settled bill. Deleting prints instead made every round start from one-turn prints, too weak to separate two people: [PROBLEMS.md, problem A](PROBLEMS.md#a-a-returning-customers-words-landed-on-their-finished-slip).
+- **Settled, not deleted.** When a slip is settled the voice print is unhooked from that customer, not deleted. It still competes in matching, so the router keeps telling that person apart from everyone else, but if they speak again they get a **new** customer number and a fresh slip; nothing is ever added to a settled bill. Deleting prints instead made every round start from one-turn prints, too weak to separate two people: [PROBLEMS.md, Built on a real counter](PROBLEMS.md#built-on-a-real-counter).
 - **Only in memory.** Voice prints are embeddings, never audio, and live only in memory. A restart or `POST /api/reset` clears them; the 12 most recently settled are kept.
 
 **Why not diart or pyannote?** They need torch (several GB) and a Hugging Face token with gated model terms accepted, which a fresh checkout won't have. The ONNX stack is the same family of models (Silero VAD plus a VoxCeleb-trained speaker embedding), needs no token, adds about 30 MB, and was correct on the field recording.
@@ -175,7 +175,7 @@ flowchart LR
     C -- yes --> B["Confirm → bill and UPI QR → Paid"]
 ```
 
-The ₹0 rule and the gate came from a real bill: [PROBLEMS.md, problem C](PROBLEMS.md#c-off-menu-items-printed-wrong-on-the-bill).
+The ₹0 rule and the gate came from a real bill: [PROBLEMS.md, Built on a real counter](PROBLEMS.md#built-on-a-real-counter).
 - **Review flag:** anything below 0.75 confidence, or not on the menu, gets `needs_review: true`.
 
 ## Failure is designed for
@@ -243,6 +243,6 @@ Placeholder values copied from `.env.example` (starting with `your-`) count as n
 - **True simultaneous speech** (two voices on the same syllable) stays in one turn and goes to the stronger voice. Turn-taking with no pause is handled; real overlap would need a separation model. The fix today is the operator's: move a line or merge two slips, which the backend already supports.
 - **Local transcription is slow on CPU** (3–5 s per turn with Whisper small). With a Sarvam key it is only the fallback; `WHISPER_MODEL=base` trades accuracy for speed.
 - **The voice thresholds come from one recording.** `speakers.log` is there to tune them from real sessions.
-- The full list of open problems, with plans, is in [PROBLEMS.md](PROBLEMS.md#part-3-still-open).
+- Each edge, what already covers it, and what's next: [PROBLEMS.md](PROBLEMS.md#where-it-is-today-and-where-it-goes-next).
 - **One counter per server.** All sockets share one set of slips, which is right for a stall. A second open tab with its mic on will also be heard.
 - **Accuracy is measured on one field recording.** A larger labelled set of counter recordings is the next step for a real edit-rate number.
