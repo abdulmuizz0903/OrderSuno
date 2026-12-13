@@ -75,6 +75,9 @@ class OrderLine(BaseModel):
     confidence: float = 1.0
     needs_review: bool = False
     suggestion: str | None = None
+    # The customer said it in another language or word ("காபி", "tea") and it
+    # was matched to this menu item. Set by the server (pricing), shown on the slip.
+    translated: bool = False
 
 
 class Order(BaseModel):

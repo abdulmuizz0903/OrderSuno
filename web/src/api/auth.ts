@@ -94,10 +94,27 @@ export interface DaySummary {
   date: string
   total_sales: number
   order_count: number
-  items: { name: string; unit: Order['lines'][number]['unit']; quantity: number; sales: number }[]
+  average_order?: number
+  items:{ name: string; unit: Order['lines'][number]['unit']; quantity: number; sales: number }[]
 }
 
-export const getOrderHistory = (date?: string) =>
-  send<OrderRecord[]>(`/api/orders/history${date ? `?date=${date}` : ''}`, 'GET')
+export const getOrderHistory = (date?: string, limit?: number) => {
+  const q = new URLSearchParams()
+  if (date) q.set('date', date)
+  if (limit) q.set('limit', String(limit))
+  return send<OrderRecord[]>(`/api/orders/history${q.size ? `?${q}` : ''}`, 'GET')
+}
+
+// One line per day in the book (GET /api/hisaab/days), newest first.
+export interface DayRow {
+  date: string
+  orders: number
+  paid: number
+  sales: number
+  discarded: number
+  open: number
+}
+
+export const getHisaabDays = (limit = 365) => send<DayRow[]>(`/api/hisaab/days?limit=${limit}`, 'GET')
 
 export const getHisaab = (date?: string) => send<DaySummary>(`/api/hisaab${date ? `?date=${date}` : ''}`, 'GET')

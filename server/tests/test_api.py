@@ -34,19 +34,17 @@ def say(client, text, customer_id=None):
     return r.json()["order"]
 
 
-def test_settings_basic_by_default_and_smart_reports_missing_keys(client):
+def test_settings_report_missing_keys_and_have_no_switch(client):
     body = client.get("/api/settings").json()
-    assert body["smart_mode"] is False and body["message"] is None
-    assert body["components"]["reducer"]["active"] == "Rule-based (local)"
-
-    body = client.put("/api/settings", json={"smart_mode": True}).json()
-    assert body["smart_mode"] is True
+    assert "smart_mode" not in body
     assert body["missing_keys"] == ["SARVAM_API_KEY", "GEMINI_API_KEY"]
-    assert body["message"] == "Smart mode: SARVAM_API_KEY, GEMINI_API_KEY not set"
-    # Missing keys fall back to basic, so the counter keeps working.
+    assert body["message"] == "SARVAM_API_KEY, GEMINI_API_KEY not set"
+    # Without keys every part runs on its local fallback, so the counter keeps working.
+    assert body["components"]["reducer"]["active"] == "Rule-based (local)"
     assert body["components"]["transcription"]["active"].startswith("Whisper")
+    assert body["reducer"] == {"backend": "rules", "label": "Rules"}
+    assert client.put("/api/settings", json={"smart_mode": False}).status_code == 405  # no switch any more
     assert say(client, "do chai")["total"] == 40
-    client.put("/api/settings", json={"smart_mode": False})
 
 
 def test_tts_without_key_tells_browser_to_speak(client):
@@ -74,16 +72,46 @@ def test_order_lifecycle_and_hisaab(client):
     assert say(client, "ek samosa", "C1")["id"] == "o2"
 
 
+def test_past_days_list(client):
+    from app.db import db
+    say(client, "do chai")          # o1: paid today
+    client.post("/api/orders/o1/paid")
+    say(client, "ek samosa")        # o2: discarded today
+    client.post("/api/orders/o2/discard")
+    say(client, "ek maggi")         # o3: still open
+    client.post("/api/orders/o1/paid")
+    with db.tx() as conn:           # an order paid yesterday
+        conn.execute("UPDATE orders SET day = '2026-01-01' WHERE order_id = 'o3'")
+    days = client.get("/api/hisaab/days").json()
+    assert [d["date"] for d in days][-1] == "2026-01-01"  # newest first
+    today = days[0]
+    assert today["orders"] == 2 and today["paid"] == 1 and today["sales"] == 40 and today["discarded"] == 1
+    assert days[-1] == {"date": "2026-01-01", "orders": 1, "paid": 0, "sales": 0, "discarded": 0, "open": 1}
+    assert [r["order"]["id"] for r in client.get("/api/orders/history?date=2026-01-01").json()] == ["o3"]
+
+
 def test_confirm_empty_and_missing(client):
     assert client.post("/api/orders/nope/confirm").status_code == 404
     say(client, "bhaiya")  # nothing orderable
     assert client.post("/api/orders/o1/confirm").status_code == 409
 
 
+def test_no_bill_while_a_line_is_doubtful(client):
+    order = say(client, "do paneer tikka aur ek chai")
+    assert order["total"] == 20  # the off-menu line costs nothing
+    for action in ("confirm", "paid"):
+        r = client.post(f"/api/orders/o1/{action}")
+        assert r.status_code == 409 and "paneer tikka" in r.json()["detail"]
+    tikka = next(l for l in order["lines"] if l["name"] == "paneer tikka")
+    client.patch(f"/api/orders/o1/lines/{tikka['id']}", json={"remove": True})
+    assert client.post("/api/orders/o1/confirm").status_code == 200
+
+
 def test_accept_suggestion_counts_as_edit(client):
     order = say(client, "do samoosaa")
     line = order["lines"][0]
     assert line["needs_review"] and line["suggestion"] == "Samosa" and line["menu_item_id"] is None
+    assert line["line_total"] == 0
     r = client.patch(f"/api/orders/o1/lines/{line['id']}", json={"accept_suggestion": True})
     fixed = r.json()["orders"][0]["lines"][0]
     assert fixed["menu_item_id"] == "samosa" and not fixed["needs_review"] and fixed["line_total"] == 30
@@ -193,24 +221,45 @@ def test_enroll_saves_voice(client):
     assert setup_store.load_voice() is None
 
 
-def test_smart_switch_reports_its_reducer_and_survives_a_restart(client, monkeypatch):
-    from app import config
+def test_gemini_reads_orders_when_its_key_is_set(client, monkeypatch):
+    import app.counter as counter_mod
     from app.config import settings
 
-    monkeypatch.setattr(settings, "reducer_backend", "local")
-    monkeypatch.setattr(settings, "local_llm_model", "gemma-4-e2b")
-    assert client.get("/api/settings").json()["reducer"] == {"backend": "rules", "label": "Rules"}
-    body = client.put("/api/settings", json={"smart_mode": True}).json()
-    assert body["reducer"] == {"backend": "local", "label": "Gemma (local)"}
-    from app.db import db
-    assert db.get_setting("smart_mode") is True
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    assert client.get("/api/settings").json()["reducer"] == {"backend": "gemini", "label": "Gemini"}
+    calls = []
 
-    settings.smart_mode = False          # a restart reads SMART_MODE from the environment...
-    config.load_saved_mode()             # ...then the operator's saved choice wins
-    assert settings.smart_mode is True
-    client.put("/api/settings", json={"smart_mode": False})
-    config.load_saved_mode()
-    assert settings.smart_mode is False
+    async def gemini(lines, text, *rest):
+        calls.append(text)
+        from app.models import OrderLine
+        return [OrderLine(id="l1", menu_item_id="chai", name="Chai", unit="cup", heard_as="chai",
+                          quantity=2, confidence=0.95)], "english"
+
+    monkeypatch.setattr(counter_mod, "reduce_llm", gemini)
+    assert say(client, "do chai")["total"] == 40 and calls == ["do chai"]
+
+
+@pytest.mark.parametrize("failure, rests", [
+    (TimeoutError(), True),                                    # too slow
+    (RuntimeError("429 RESOURCE_EXHAUSTED: quota exceeded"), True),  # over the limit
+    (RuntimeError("Reducer returned no order (bad json)"), False),   # a one-off failure
+])
+def test_rules_take_over_when_gemini_is_slow_or_limited(client, monkeypatch, failure, rests):
+    import app.counter as counter_mod
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    calls = []
+
+    async def gemini(lines, text, *rest):
+        calls.append(text)
+        raise failure
+
+    monkeypatch.setattr(counter_mod, "reduce_llm", gemini)
+    assert say(client, "do chai")["total"] == 40          # the rules read the turn
+    assert say(client, "ek samosa", "C1")["total"] == 55  # ...and the next one
+    # After a timeout or limit, Gemini rests instead of being asked every turn.
+    assert calls == (["do chai"] if rests else ["do chai", "ek samosa"])
 
 
 # ---------------------------------------------------------------- customer voices
@@ -382,3 +431,44 @@ def test_old_data_files_are_imported_once(tmp_path, monkeypatch):
     assert fresh.one("SELECT price FROM menu_items")["price"] == 12
     assert fresh.one("SELECT total, day FROM orders")["day"] == "2026-01-02"
     fresh.close()
+
+
+# ---------------------------------------------------------------- telling voices apart
+
+
+def _unit(*xs):
+    import numpy as np
+    v = np.array(xs, dtype=np.float32)
+    return v / np.linalg.norm(v)
+
+
+def test_weak_match_joins_but_does_not_blend_the_print():
+    from app.pipeline.speakers import SpeakerRouter
+    router = SpeakerRouter()
+    a = router.assign(_unit(1, 0, 0), 2.0).voice
+    before = a.centroid.copy()
+    m = router.assign(_unit(0.55, 0.835, 0), 2.0)   # similarity 0.55: above 0.5, below 0.6
+    assert m.voice is a and (a.centroid == before).all()  # joined, print untouched
+    m = router.assign(_unit(0.8, 0.6, 0), 2.0)      # 0.8: solid, the print learns
+    assert m.voice is a and not (a.centroid == before).all()
+
+
+def test_quiet_customer_needs_a_closer_match(monkeypatch):
+    import app.pipeline.speakers as sp
+    router = sp.SpeakerRouter()
+    a = router.assign(_unit(1, 0, 0), 2.0).voice
+    a.customer_id = "C1"
+    a.last_heard -= sp.IDLE_AFTER_S + 1              # silent for over two minutes
+    m = router.assign(_unit(0.55, 0.835, 0), 2.0)    # 0.55 would join an active customer...
+    assert m.is_new and m.voice is not a             # ...but not one who's been quiet
+    m = router.assign(_unit(0.9, 0, 0.436), 2.0)     # a clear match still does
+    assert m.voice is a
+
+
+def test_short_turn_only_joins_a_voice_like_it():
+    from app.pipeline.speakers import SpeakerRouter
+    router = SpeakerRouter()
+    a = router.assign(_unit(1, 0, 0), 2.0).voice
+    assert router.assign(_unit(0.4, 0.917, 0), 0.5).voice is a   # short, 0.4: joins
+    m = router.assign(_unit(0.1, 0.995, 0), 0.5)                 # short, 0.1: someone else
+    assert m.is_new and m.voice is not a

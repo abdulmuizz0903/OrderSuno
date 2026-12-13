@@ -43,7 +43,11 @@ function Receipt({ order }: { order: Order }) {
               <li key={line.id} className="col-span-3 grid grid-cols-subgrid items-baseline">
                 <span className="text-right font-bold">{formatQuantity(line)}</span>
                 <span>
-                  <span className="font-semibold">{line.name}</span>
+                  {/* Shouldn't happen (confirm waits for these), but never print a guess as fact */}
+                  <span className={`font-semibold ${line.needs_review ? 'text-chili' : ''}`}>
+                    {line.needs_review && '? '}
+                    {line.name}
+                  </span>
                   {formatDetails(line) && <span className="block text-steel-dark">{formatDetails(line)}</span>}
                 </span>
                 <span className="text-right">{formatRupees(line.line_total)}</span>

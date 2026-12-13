@@ -6,14 +6,12 @@ import { MenuEditor } from './MenuEditor'
 import { OperatorVoice } from './OperatorVoice'
 import { Sheet } from './Sheet'
 import { ShopSettings } from './ShopSettings'
-import { SmartToggle } from './SmartToggle'
 
 // ownerOnly: the server refuses staff here, so staff don't see the tab.
 const TABS: { id: SetupTab; label: Phrase | 'UPI'; ownerOnly?: boolean }[] = [
   { id: 'voice', label: 'tabVoice', ownerOnly: true },
   { id: 'menu', label: 'tabMenu', ownerOnly: true },
   { id: 'upi', label: 'UPI', ownerOnly: true },
-  { id: 'smart', label: 'tabSmart' },
   { id: 'language', label: 'tabLanguage' },
   { id: 'account', label: 'tabAccount' },
 ]
@@ -22,7 +20,6 @@ const TITLES: Record<SetupTab, Phrase> = {
   voice: 'titleVoice',
   menu: 'titleMenu',
   upi: 'titleUpi',
-  smart: 'titleSmart',
   language: 'titleLanguage',
   account: 'titleAccount',
 }
@@ -55,7 +52,7 @@ function LanguagePicker() {
   )
 }
 
-// Setup: everything the shop sets once. Operator voice, menu, UPI, smart mode.
+// Setup: everything the shop sets once. Operator voice, menu, UPI, language, account.
 export function SetupSheet() {
   const isOwner = useIsOwner()
   const tabs = TABS.filter((x) => isOwner || !x.ownerOnly)
@@ -104,7 +101,6 @@ export function SetupSheet() {
             {tab === 'menu' && <MenuEditor />}
             {/* key: start the form from the saved values once they arrive */}
             {tab === 'upi' && <ShopSettings key={shopLoaded ? 'loaded' : 'empty'} />}
-            {tab === 'smart' && <SmartToggle detailed />}
             {tab === 'account' && <Accounts />}
             {tab === 'language' && <LanguagePicker />}
           </>

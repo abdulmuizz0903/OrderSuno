@@ -34,7 +34,6 @@ interface CounterState {
   setup: SetupTab | null // which Setup tab is open, null = closed
   shop: Shop | null // UPI ID and shop name from the server, for the bill's QR
   operatorEnrolled: boolean | null // null = not known yet
-  serverSettings: ServerSettings | null // basic or smart mode, from the server
 
   applyEvent: (event: ServerEvent) => void
   setConnection: (connection: Connection) => void
@@ -50,7 +49,6 @@ interface CounterState {
   closeSetup: () => void
   setShop: (shop: Shop) => void
   setOperatorEnrolled: (enrolled: boolean) => void
-  setServerSettings: (settings: ServerSettings | null) => void
   keepOrder: (orderId: string) => void // "Customer chala gaya?" → Keep
   reset: () => void
 }
@@ -59,17 +57,7 @@ interface CounterState {
 // reconnecting: was live, the connection dropped; slips stay, retrying.
 export type Source = 'connecting' | 'live' | 'offline' | 'reconnecting'
 
-export type SetupTab = 'voice' | 'menu' | 'upi' | 'smart' | 'account' | 'language'
-
-// GET /api/settings
-export interface ServerSettings {
-  smart_mode: boolean
-  missing_keys: string[]
-  message: string | null // e.g. "Smart mode: GEMINI_API_KEY not set"
-  components: Record<string, { active: string; smart: boolean; missing_key: string | null }>
-  // What reads orders right now, e.g. { backend: 'local', label: 'Gemma (local)' } or { backend: 'rules', label: 'Rules' }
-  reducer?: { backend: 'local' | 'gemini' | 'rules'; label: string }
-}
+export type SetupTab = 'voice' | 'menu' | 'upi' | 'account' | 'language'
 
 export interface Shop {
   upi_vpa: string // empty = no UPI ID yet, the bill shows a demo QR
@@ -101,7 +89,6 @@ export const useCounterStore = create<CounterState>()((set) => ({
   setup: null,
   shop: null,
   operatorEnrolled: null,
-  serverSettings: null,
 
   // The one door every server event walks through.
   applyEvent: (event) =>
@@ -166,7 +153,6 @@ export const useCounterStore = create<CounterState>()((set) => ({
   closeSetup: () => set({ setup: null }),
   setShop: (shop) => set({ shop }),
   setOperatorEnrolled: (operatorEnrolled) => set({ operatorEnrolled }),
-  setServerSettings: (serverSettings) => set({ serverSettings }),
   keepOrder: (orderId) => set((s) => ({ staleOrderIds: s.staleOrderIds.filter((id) => id !== orderId) })),
   reset: () => set(empty),
 }))

@@ -1,4 +1,4 @@
-import { useCounterStore, type ServerSettings, type Shop } from '../state/store'
+import { useCounterStore, type Shop } from '../state/store'
 import { apiFetch } from './auth'
 import type { Unit } from '../types/contract'
 
@@ -66,21 +66,6 @@ export const acceptSuggestion = (orderId: string, lineId: string) =>
     { method: 'PATCH', path: `/api/orders/${orderId}/lines/${lineId}`, body: { accept_suggestion: true } },
     'Badlav',
   )
-
-// ---------- Smart mode (GET / PUT /api/settings) ----------
-// Basic mode runs on local models with no keys. Smart mode swaps in Sarvam and
-// Gemini; a part whose key is missing is named in `message` and stays on basic.
-
-async function settingsRequest(init?: RequestInit): Promise<ServerSettings> {
-  const res = await apiFetch('/api/settings', { ...init, headers: { 'content-type': 'application/json' } })
-  if (!res.ok) throw new Error(`Settings: ${res.status}`)
-  return res.json() as Promise<ServerSettings>
-}
-
-export const getSettings = () => settingsRequest()
-
-export const setSmartMode = (smart_mode: boolean) =>
-  settingsRequest({ method: 'PUT', body: JSON.stringify({ smart_mode }) })
 
 // ---------- Counter setup: shop, operator voice, menu ----------
 

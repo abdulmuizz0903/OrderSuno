@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from difflib import SequenceMatcher
+
 from ..config import settings
 from ..models import Menu, Order, OrderLine
+from .text import normalize, sound_key
 
 
 def _money(value: float) -> float:
@@ -12,17 +15,18 @@ def _money(value: float) -> float:
 
 def price_line(line: OrderLine, menu: Menu) -> OrderLine:
     item = menu.get(line.menu_item_id)
-    # A flagged line with a suggestion is priced as the suggestion, so the
-    # total is right in the common case; the "?" chip asks the operator to confirm.
-    priced_as = item or menu.by_name(line.suggestion)
+    # A line not matched to the menu costs nothing until the operator settles it
+    # (accept the suggestion, pick an item, or remove it). Charging the guess put
+    # "pasta ₹40" on bills, priced as the Paratha it only sounded like.
+    suggested = menu.by_name(line.suggestion)
+    priced_as = item
 
     if item:
         line.name = item.name
         line.unit = item.unit
-    elif priced_as:
-        line.unit = priced_as.unit
-        line.name = line.name or line.heard_as
     else:
+        if suggested:
+            line.unit = suggested.unit
         line.name = line.name or line.heard_as
 
     total = 0.0
@@ -37,7 +41,27 @@ def price_line(line: OrderLine, menu: Menu) -> OrderLine:
     line.needs_review = item is None or line.confidence < settings.review_confidence
     if not line.needs_review:
         line.suggestion = None
+    line.translated = bool(item) and is_translation(line.heard_as, item.name)
     return line
+
+
+def is_translation(heard: str, menu_name: str) -> bool:
+    """Was the menu item said in other words? "காபி" or "tea" for Chai: yes.
+    "chay", "samose", "cutting chai" for Chai / Samosa: no, that's the same word.
+
+    Any letter outside the menu name's script counts as another language. Same
+    script: a translation unless some word sounds like a word of the menu name.
+    """
+    heard = (heard or "").strip()
+    if not heard:
+        return False
+    menu_latin = all(ord(c) < 0x250 for c in menu_name if c.isalpha())
+    if menu_latin and any(c.isalpha() and ord(c) >= 0x250 for c in heard):
+        return True
+    said = [w for w in (sound_key(w) for w in normalize(heard).split()) if w != ","]
+    menu = [sound_key(w) for w in normalize(menu_name).split() if w != ","]
+    pairs = [(a, b) for a in said for b in menu] + [("".join(said), "".join(menu))]  # "vadapav"
+    return not any(SequenceMatcher(None, a, b).ratio() >= 0.75 for a, b in pairs)
 
 
 def price_order(order: Order, menu: Menu) -> Order:

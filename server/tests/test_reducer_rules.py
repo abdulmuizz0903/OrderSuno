@@ -108,11 +108,64 @@ def test_flags_and_pricing():
     by = {l.heard_as: l for l in order.lines}
     pakode = by["pakode"]
     assert pakode.menu_item_id is None and pakode.needs_review and pakode.line_total == 0
-    # Flagged with a suggestion: priced as the suggestion until the operator taps it.
+    # Flagged with a suggestion: free until the operator accepts it (never charge a guess).
     samosa = by["samoosaa"]
     assert samosa.menu_item_id is None and samosa.suggestion == "Samosa" and samosa.needs_review
-    assert samosa.line_total == 30
-    assert order.total == 30
+    assert samosa.line_total == 0 and samosa.unit == "piece"
+    assert order.total == 0
+
+
+@pytest.mark.parametrize("text, name, qty, suggestion", [
+    ("do paneer tikka", "paneer tikka", 2, None),      # the whole name, not just "paneer"
+    ("ek bread omelette", "bread omelette", 1, None),
+    ("ek masala dosa", "masala dosa", 1, None),        # "masala" is a chai modifier, but here it's the name
+    ("2 diet coke", "diet coke", 2, "Coke"),           # one line, Coke only a suggestion
+    ("ek special chai", "special chai", 1, "Chai"),
+    ("do momos dena bhaiya", "momos", 2, None),        # "dena bhaiya" is not part of the name
+])
+def test_item_not_on_menu_keeps_its_whole_name(text, name, qty, suggestion):
+    (line,) = run([text])
+    order = price_order(Order(id="o1", customer_id="C1", color="marigold", lines=[line]), MENU)
+    line = order.lines[0]
+    assert (line.name, line.quantity, line.suggestion) == (name, qty, suggestion)
+    assert line.menu_item_id is None and line.needs_review and line.line_total == 0 and line.modifiers == []
+
+
+@pytest.mark.parametrize("heard, menu_name, translated", [
+    ("காபி", "Coffee", True),        # another language and script
+    ("चाय", "Chai", True),
+    ("tea", "Chai", True),            # another word, same script
+    ("noodles", "Maggi", True),
+    ("chay", "Chai", False),          # the same word, spelt differently
+    ("samose", "Samosa", False),
+    ("cutting chai", "Chai", False),
+    ("vadapav", "Vada pav", False),
+])
+def test_translation_is_spotted(heard, menu_name, translated):
+    from app.reducer.pricing import is_translation
+    assert is_translation(heard, menu_name) is translated
+
+
+def test_order_in_mother_tongue_is_marked_translated():
+    lines = run(["दो चाय और एक samosa"])
+    order = price_order(Order(id="o1", customer_id="C1", color="marigold", lines=lines), MENU)
+    by = {l.menu_item_id: l for l in order.lines}
+    assert by["chai"].translated and by["chai"].heard_as == "चाय" and by["chai"].name == "Chai"
+    assert not by["samosa"].translated
+    assert order.total == 2 * 20 + 15  # translated lines are priced like any other
+
+
+def test_loose_guess_is_not_charged():
+    lines = run(["ek pasta aur ek samosa"])
+    order = price_order(Order(id="o1", customer_id="C1", color="marigold", lines=lines), MENU)
+    pasta, samosa = order.lines
+    assert pasta.name == "pasta" and pasta.line_total == 0 and pasta.needs_review
+    assert samosa.menu_item_id == "samosa" and order.total == samosa.line_total == 15
+
+
+def test_off_menu_name_stops_at_cancel_words():
+    assert run(["do pizza nahi chahiye"]) == []
+    assert run(["do paneer tikka", "paneer tikka cancel"]) == []
 
 
 def test_pricing_modifier_surcharge_and_per_unit():

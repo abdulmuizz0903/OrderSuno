@@ -89,6 +89,7 @@ class Counter:
         self.uids: dict[str, str] = {}
         self._order_seq = 0
         self._turn_seq = 0
+        self._llm_paused_until = 0.0  # monotonic; the rules read every turn until then
         self._locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
 
     async def reset(self) -> None:
@@ -181,15 +182,16 @@ class Counter:
         started = time.perf_counter()
         language = detect_language(text)
         used = "rules"
-        if use_smart_reducer():
+        if use_smart_reducer() and now >= self._llm_paused_until:
             try:
                 lines, language = await asyncio.wait_for(
                     reduce_llm(order.lines, text, self.operator_lines, menu, now, next_line), timeout=reducer_timeout_s())
                 used = "local" if use_local_reducer() else "gemini"
             except Exception as exc:
-                await self.hub.error(f"Smart reducer failed, used the basic one: {_short(exc)}")
                 lines = reduce_rules(order.lines, text, self.operator_lines, menu, now, next_line)
+                await self._llm_failed(exc)
         else:
+            # No model set up, or resting after a timeout / rate limit: the rules read it.
             lines = reduce_rules(order.lines, text, self.operator_lines, menu, now, next_line)
         llm_ms = int((time.perf_counter() - started) * 1000)
 
@@ -199,6 +201,18 @@ class Counter:
         order.language = language
         await self._publish(order)
         return order, llm_ms, used
+
+    async def _llm_failed(self, exc: Exception) -> None:
+        """The model didn't answer in time, hit its limit, or broke: the rules read
+        this turn. After a timeout or a rate limit, the rules keep reading for
+        LLM_COOLDOWN_S, so every turn doesn't wait the full timeout for a model
+        that is struggling. Any other error only costs this one turn."""
+        if _is_slow_or_limited(exc):
+            self._llm_paused_until = time.monotonic() + LLM_COOLDOWN_S
+            why = "is too slow" if isinstance(exc, (asyncio.TimeoutError, TimeoutError)) else "hit its usage limit"
+            await self.hub.error(f"Order reader {why}; using the basic reader for {LLM_COOLDOWN_S} seconds.")
+        else:
+            await self.hub.error(f"Order reader failed, used the basic one: {_short(exc)}")
 
     # ------------------------------------------------------------ operator actions
 
@@ -220,6 +234,7 @@ class Counter:
             raise OrderError(409, f"Order {order_id} is {order.status}")
         if not order.lines:
             raise OrderError(409, "Slip is empty; nothing to confirm")
+        _check_nothing_doubtful(order)
         order.status = "confirmed"
         self._forget_voice(order.customer_id)
         await self._publish(order, by=by)
@@ -230,6 +245,7 @@ class Counter:
         if order.status == "discarded":
             raise OrderError(409, f"Order {order_id} was discarded")
         if order.status != "paid":
+            _check_nothing_doubtful(order)
             order.status = "paid"
             self._forget_voice(order.customer_id)  # paid without a confirm first
             await self._publish(order, by=by)
@@ -355,6 +371,18 @@ class Counter:
         return path.stem
 
 
+def _check_nothing_doubtful(order: Order) -> None:
+    """No bill while a line is still a "?": an item not on the menu, or a guess.
+
+    The operator settles each one on the slip first: accept the suggestion,
+    pick the menu item, or remove the line. Otherwise "pasta" or "diet ₹0"
+    would go onto the bill and the QR amount.
+    """
+    doubtful = [line.name for line in order.lines if line.needs_review]
+    if doubtful:
+        raise OrderError(409, f"Check these first: {', '.join(doubtful)}")
+
+
 def _merge_lines(base: list[OrderLine], extra: list[OrderLine]) -> list[OrderLine]:
     """Add lines; the same menu item with the same modifiers sums its quantity."""
     out = [l.model_copy(deep=True) for l in base]
@@ -367,6 +395,18 @@ def _merge_lines(base: list[OrderLine], extra: list[OrderLine]) -> list[OrderLin
         else:
             out.append(line)
     return out
+
+
+LLM_COOLDOWN_S = 60
+
+
+def _is_slow_or_limited(exc: Exception) -> bool:
+    """A timeout, or the provider saying "too many requests" / quota used up."""
+    if isinstance(exc, (asyncio.TimeoutError, TimeoutError)):
+        return True
+    code = getattr(exc, "code", None) or getattr(exc, "status_code", None)
+    text = str(exc).upper()
+    return code == 429 or "RESOURCE_EXHAUSTED" in text or "429" in text or "RATE LIMIT" in text or "QUOTA" in text
 
 
 def _short(exc: Exception) -> str:

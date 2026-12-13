@@ -99,7 +99,6 @@ def test_failures_raise_so_the_rule_reducer_takes_over(local, reply, message):
 
 
 def test_local_backend_needs_no_gemini_key(monkeypatch):
-    monkeypatch.setattr(settings, "smart_mode", True)
     monkeypatch.setattr(settings, "gemini_api_key", "")
     monkeypatch.setattr(settings, "reducer_backend", "local")
     monkeypatch.setattr(settings, "local_llm_model", "gemma-4-e2b")

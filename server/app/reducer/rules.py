@@ -123,6 +123,11 @@ def _contains(seq: list[str], phrase: list[str]) -> int:
     return -1
 
 
+# Words that are never part of an item's name: "do pizza nahi", "ek burger cancel".
+_NOT_A_NAME = {t for p in _CANCEL_PHRASES + _CANCEL_ALL + _MORE_WORDS + _YES + _NO + _PER_UNIT_MARKERS
+               + _WHOLE_LINE_MARKERS for t in tokens(p) if t != ","}
+
+
 def _has_any(seq: list[str], phrases: list[str]) -> bool:
     return any(_contains(seq, [t for t in tokens(p) if t != ","]) >= 0 for p in phrases)
 
@@ -185,9 +190,15 @@ class _Matcher:
                     mentions.append(_Mention(item, self._heard(toks[i:i + n]), i, i + n, 0.95))
         # 2. Fuzzy matches for leftover content words ("parath", "samoshe").
         for i, tok in enumerate(toks):
-            if i in used or tok in _STOPWORDS or tok in NUMBERS or tok in UNITS or len(tok) < 4:
+            if i in used or tok in _STOPWORDS or tok in _NOT_A_NAME or tok in NUMBERS or tok in UNITS:
                 continue
-            after_number = i > 0 and (toks[i - 1] in NUMBERS or toks[i - 1] in UNITS or _is_digit(toks[i - 1]))
+            # Counted: a number just before it, looking past modifiers ("ek masala dosa").
+            j = i - 1
+            while j >= 0 and j in skip:
+                j -= 1
+            after_number = j >= 0 and (toks[j] in NUMBERS or toks[j] in UNITS or _is_digit(toks[j]))
+            if len(tok) < (3 if after_number else 4):  # short counted words still count: "ek bun maska"
+                continue
             best_id, best = self._closest(tok, toks[i + 1] if i + 1 < len(toks) else None)
             if best_id and best >= 0.84:
                 used.add(i)
@@ -200,10 +211,47 @@ class _Matcher:
                 # A counted thing we don't sell: flag it, never guess.
                 used.add(i)
                 mentions.append(_Mention(None, self._heard([tok]), i, i + 1, 0.5))
-        return sorted(mentions, key=lambda m: m.start)
+        return self._whole_names(toks, sorted(mentions, key=lambda m: m.start), used, skip)
+
+    def _whole_names(self, toks: list[str], mentions: list[_Mention], used: set[int], mods: set[int]) -> list[_Mention]:
+        """An item we don't sell keeps its whole name, as one line.
+
+        "do paneer tikka" is 2 × "paneer tikka", not 2 × "paneer". And "2 diet
+        coke" is 2 × "diet coke" with Coke as the suggestion, not 2 × "diet"
+        plus a separate Coke: the operator decides whether it's the same thing.
+        """
+        out: list[_Mention] = []
+        for m in mentions:
+            if m.item is None and m.suggestion is None:
+                # A modifier word right before it is part of the name: "masala dosa".
+                start = m.start
+                while start - 1 >= 0 and start - 1 in mods and m.end - start < 3:
+                    start -= 1
+                m = _Mention(None, m.heard_as, start, m.end, m.confidence)
+                # Take in the words that follow: "paneer" + "tikka", up to three words in all.
+                end = m.end
+                while (end < len(toks) and end - m.start < 3 and end not in used
+                       and toks[end] not in _STOPWORDS and toks[end] not in _NOT_A_NAME and toks[end] not in NUMBERS
+                       and toks[end] not in UNITS and not _is_digit(toks[end]) and len(toks[end]) >= 2):
+                    used.add(end)
+                    end += 1
+                m = _Mention(None, self._heard(toks[m.start:end]), m.start, end, m.confidence)
+            prev = out[-1] if out else None
+            if (prev and prev.item is None and prev.suggestion is None
+                    and m.item is not None and prev.end == m.start):
+                # "diet" + Coke: one flagged line, the menu item only a suggestion.
+                out[-1] = _Mention(None, self._heard(toks[prev.start:m.end]), prev.start, m.end, 0.5, m.item)
+                continue
+            out.append(m)
+        return out
 
     def _heard(self, toks: list[str]) -> str:
-        return " ".join(self.raw.get(t, t) for t in toks)
+        words: list[str] = []
+        for t in toks:
+            w = self.raw.get(t, t)
+            if not words or words[-1] != w:  # "parle-g" is two tokens but one word
+                words.append(w)
+        return " ".join(words)
 
     def _closest(self, tok: str, nxt: str | None) -> tuple[str | None, float]:
         best_id, best = None, 0.0
@@ -391,9 +439,14 @@ def reduce_rules(
 ) -> list[OrderLine]:
     """Return the full updated line list for one customer. New lines are
     numbered from `next_line_id`, the order's counter, so ids are never reused."""
+    # sound key → the word as the customer said it, in their own script ("चाय",
+    # not "chaay"), so heard_as shows what was really said.
     raw: dict[str, str] = {}
-    for word in normalize(utterance).split():
-        raw.setdefault(sound_key(word), word)
+    for word in utterance.split():
+        said = word.strip(".,;:!?।॥\"'()").lower()
+        for tok in tokens(said):
+            if tok != ",":
+                raw.setdefault(tok, said)
     matcher = _Matcher(menu, raw)
     state = _State([l.model_copy(deep=True) for l in lines], next_id=next_line_id)
     all_toks = tokens(utterance)
@@ -454,7 +507,8 @@ def reduce_rules(
         for idx, mention in enumerate(mentions):
             qty = _quantity(toks, mention, mention.item, mod_used)
             existing = state.find(mention)
-            my_mods = [m for m in mods if _nearest(mentions, _mod_position(toks, m, matcher)) is mention]
+            my_mods = [m for m in mods if _nearest(mentions, _mod_position(toks, m, matcher)) is mention
+                       and not _inside_name(mentions, _mod_position(toks, m, matcher))]
 
             if cancel or (bare_no and qty is None and existing is not None):
                 if existing:
@@ -492,6 +546,11 @@ def _nearest(mentions: list[_Mention], pos: int) -> _Mention:
         d = 0 if m.start <= pos < m.end else min(abs(pos - m.start), abs(pos - (m.end - 1)))
         return d, 0 if m.start <= pos else 1
     return min(mentions, key=distance)
+
+
+def _inside_name(mentions: list[_Mention], pos: int) -> bool:
+    """The modifier word is part of an unknown item's name ("masala" in "masala dosa")."""
+    return any(m.item is None and m.start <= pos < m.end for m in mentions)
 
 
 def _mod_position(toks: list[str], canonical: str, matcher: _Matcher) -> int:

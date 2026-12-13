@@ -10,7 +10,9 @@ closest known voice instead of starting a new customer.
 from __future__ import annotations
 
 import itertools
+import logging
 import threading
+import time
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -21,6 +23,18 @@ from .audio import SAMPLE_RATE
 OPERATOR = "OPERATOR"
 SHORT_TURN_S = 0.9
 MAX_RETIRED = 12  # voice prints of settled customers kept to tell returning people apart
+# A customer quiet for this long needs a closer match to collect new words, so a
+# slip left open for minutes doesn't grab whoever sounds a bit like them.
+IDLE_AFTER_S = 120
+IDLE_EXTRA = 0.1
+# Only a solid match reshapes a voice print. Blending in weak matches let one
+# wrong join turn a print into a mix of two people, which then drew in both.
+UPDATE_MIN = 0.6
+# A short turn ("haan", "2200") joins the closest voice only if it's at least
+# this close; otherwise it's someone new (and dropped if it said nothing useful).
+SHORT_JOIN_MIN = 0.3
+
+log = logging.getLogger("ordersuno.speakers")  # also written to DATA_DIR/speakers.log
 
 
 class Embedder:
@@ -92,6 +106,7 @@ class Voice:
     seconds: float
     customer_id: str | None = None
     retired: bool = False  # their order is settled; their next words start a new customer
+    last_heard: float = field(default_factory=time.monotonic)
 
 
 @dataclass
@@ -99,6 +114,7 @@ class Match:
     voice: Voice | None  # None means operator
     similarity: float
     is_new: bool = False
+    reason: str = ""  # why, for speakers.log
 
     @property
     def is_operator(self) -> bool:
@@ -120,29 +136,49 @@ class SpeakerRouter:
         self.operator = embedding
 
     def assign(self, embedding: np.ndarray, duration_s: float) -> Match:
-        op_sim = float(embedding @ self.operator) if self.operator is not None else -1.0
-        best, best_sim = None, -1.0
-        for voice in self.voices:
-            sim = float(embedding @ voice.centroid)
-            if sim > best_sim:
-                best, best_sim = voice, sim
+        match = self._assign(embedding, duration_s)
+        if match.voice is not None:
+            match.voice.last_heard = time.monotonic()
+        return match
 
+    def _needed(self, voice: Voice, now: float) -> float:
+        """How close a long turn must be to join this voice."""
+        idle = now - voice.last_heard > IDLE_AFTER_S and not voice.retired
+        return settings.speaker_threshold + (IDLE_EXTRA if idle else 0.0)
+
+    def _assign(self, embedding: np.ndarray, duration_s: float) -> Match:
+        now = time.monotonic()
+        op_sim = float(embedding @ self.operator) if self.operator is not None else -1.0
+        scored = sorted(((float(embedding @ v.centroid), v) for v in self.voices), key=lambda x: -x[0])
+        best_sim, best = scored[0] if scored else (-1.0, None)
+        second = scored[1][0] if len(scored) > 1 else -1.0
         short = duration_s < SHORT_TURN_S
+
+        def done(match: Match) -> Match:
+            who = "operator" if match.is_operator else f"{match.voice.key}/{match.voice.customer_id or '-'}"
+            log.info("turn %.1fs -> %s (%s) best=%.2f second=%.2f operator=%.2f voices=%d",
+                     duration_s, who, match.reason, best_sim, second, op_sim, len(self.voices))
+            return match
+
         if self.operator is not None and op_sim >= settings.operator_threshold and op_sim >= best_sim:
-            return Match(None, op_sim)
+            return done(Match(None, op_sim, reason="operator"))
         if short:
-            # Too short to trust: join the closest voice (operator included).
+            # Too short to trust a new voice: join the closest one, if it's close enough.
             if self.operator is not None and op_sim > best_sim and op_sim > 0.2:
-                return Match(None, op_sim)
-            if best is not None:
-                return Match(best, best_sim)
-        elif best is not None and best_sim >= settings.speaker_threshold:
-            self._update(best, embedding, duration_s)
-            return Match(best, best_sim)
+                return done(Match(None, op_sim, reason="short, operator closest"))
+            if best is not None and best_sim >= SHORT_JOIN_MIN:
+                return done(Match(best, best_sim, reason="short, joined closest"))
+        elif best is not None and best_sim >= self._needed(best, now):
+            if best_sim >= UPDATE_MIN:
+                self._update(best, embedding, duration_s)
+            return done(Match(best, best_sim, reason="joined" if best_sim >= UPDATE_MIN else "joined, print kept"))
 
         voice = Voice(key=f"v{next(self._keys)}", centroid=embedding, seconds=duration_s)
         self.voices.append(voice)
-        return Match(voice, 1.0, is_new=True)
+        why = "new" if best is None else (
+            "new, too short and unlike anyone" if short else
+            "new, quiet customer needs a closer match" if best_sim >= settings.speaker_threshold else "new")
+        return done(Match(voice, 1.0, is_new=True, reason=why))
 
     def forget(self, voice: Voice) -> None:
         """Drop a brand-new voice that never said anything useful (no ghost slips)."""

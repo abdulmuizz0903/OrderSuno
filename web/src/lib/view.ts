@@ -5,3 +5,11 @@
 
 export const isKitchen =
   typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'kitchen'
+
+// Past accounts: ?view=khata opens the book of earlier days (every saved order,
+// day by day). Opened from the Hisaab sheet; the counter stays a link away.
+export const isKhata =
+  typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'khata'
+
+export const khataUrl = (date?: string) => `?view=khata${date ? `&date=${date}` : ''}`
+export const counterUrl = () => window.location.pathname

@@ -42,20 +42,35 @@ function Clip({ color, label }: { color: ClipColor; label: string }) {
   )
 }
 
-// The one-tap fix on a flagged line: tap "Samosa?" and the line becomes Samosa.
+// The one-tap fix on a flagged line: tap "Samosa?" and the line becomes Samosa,
+// or remove it. A flagged line costs nothing and blocks the bill until settled.
 function FlagChip({ orderId, line }: { orderId: string; line: OrderLine }) {
-  if (!line.suggestion) {
-    return <span className="block font-medium">Menu mein nahi</span>
-  }
+  const t = useT()
+  // A menu item heard with low confidence: accepting keeps it as it is.
+  const accept = line.suggestion ?? (line.menu_item_id ? line.name : null)
   return (
-    <button
-      type="button"
-      onClick={() => acceptSuggestion(orderId, line.id)}
-      aria-label={`Accept ${line.suggestion}`}
-      className="mt-1 min-h-12 rounded-full border-2 border-chili bg-white/60 px-4 font-semibold text-chili"
-    >
-      {line.suggestion}?
-    </button>
+    <span className="mt-1 flex flex-wrap items-center gap-2">
+      {accept ? (
+        <button
+          type="button"
+          onClick={() => acceptSuggestion(orderId, line.id)}
+          aria-label={`Accept ${accept}`}
+          className="min-h-12 rounded-full border-2 border-chili bg-white/60 px-4 font-semibold text-chili"
+        >
+          {accept}?
+        </button>
+      ) : (
+        <span className="font-medium">{t('notOnMenu')}</span>
+      )}
+      <button
+        type="button"
+        onClick={() => removeLine(orderId, line.id)}
+        aria-label={`${t('removeLine')} ${line.name}`}
+        className="min-h-12 px-2 font-semibold text-steel-dark underline underline-offset-4"
+      >
+        {t('removeLine')}
+      </button>
+    </span>
   )
 }
 
@@ -131,6 +146,7 @@ function SlipLine({
   changed: boolean
 }) {
   const details = formatDetails(line)
+  const t = useT()
   return (
     // baseline: the small price sits on the same line as the big name
     <motion.li
@@ -156,7 +172,13 @@ function SlipLine({
       </span>
       <span>
         <span className={`font-bold ${isKitchen ? 'text-heading' : 'text-title'}`}>{line.name}</span>
-        {details && <span className={`block ${isKitchen ? 'text-title font-semibold' : 'text-steel-dark'}`}>{details}</span>}
+        {/* Said in the customer's own language: show their word, so the operator can check the match */}
+        {line.translated && !line.needs_review && (
+          <span className="mt-0.5 block w-fit border border-carbon/50 bg-carbon/10 px-1.5 text-label font-semibold text-carbon">
+            {t('translatedFrom')} · <span className="font-normal">{line.heard_as}</span>
+          </span>
+        )}
+        {details &&<span className={`block ${isKitchen ? 'text-title font-semibold' : 'text-steel-dark'}`}>{details}</span>}
         {/* The kitchen sees the "?" (wait before cooking) but the fix is the counter's */}
         {line.needs_review && !isKitchen && <FlagChip orderId={orderId} line={line} />}
       </span>
@@ -218,6 +240,7 @@ export function Slip({
     setConfirming(false)
   }
   const confirmed = order?.status === 'confirmed'
+  const doubtful = order?.lines.some((l) => l.needs_review) ?? false
   const t = useT()
 
   // ---------- Edit and discard ----------
@@ -404,11 +427,13 @@ export function Slip({
                     </>
                   ) : (
                     <>
+                      {/* No bill while a line is a "?": it would print the wrong item or ₹0 */}
+                      {doubtful && <p className="mt-4 font-semibold text-chili">{t('fixFirst')}</p>}
                       <button
                         type="button"
                         onClick={confirm}
-                        disabled={confirming}
-                        className="mt-4 min-h-12 w-full bg-ink font-semibold text-slip"
+                        disabled={confirming || doubtful}
+                        className={`${doubtful ? 'mt-2' : 'mt-4'} min-h-12 w-full bg-ink font-semibold text-slip disabled:bg-ink/35`}
                       >
                         {t('confirm')}
                       </button>

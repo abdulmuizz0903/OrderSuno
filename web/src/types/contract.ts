@@ -27,6 +27,9 @@ export interface OrderLine {
   confidence: number
   needs_review: boolean
   suggestion: string | null
+  // Said in another language or word ("காபி" for Coffee) and matched to this
+  // item; heard_as has the customer's own word. Older servers don't send it.
+  translated?: boolean
 }
 
 // The customer's language, from the transcript's script; english when it has none.

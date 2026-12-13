@@ -225,6 +225,16 @@ class OrdersDb:
             "events": events.get(r["uid"], []),
         } for r in rows]
 
+    def days(self, limit: int = 90) -> list[dict]:
+        """Every day that has orders, newest first, with what was sold and what was dropped."""
+        rows = db.query(
+            "SELECT day, COUNT(*) AS orders, "
+            "SUM(status = 'paid') AS paid, SUM(CASE WHEN status = 'paid' THEN total ELSE 0 END) AS sales, "
+            "SUM(status = 'discarded') AS discarded, SUM(status IN ('live', 'confirmed')) AS open "
+            "FROM orders GROUP BY day ORDER BY day DESC LIMIT ?", (limit,))
+        return [{"date": r["day"], "orders": r["orders"], "paid": r["paid"], "sales": round(r["sales"] or 0, 2),
+                 "discarded": r["discarded"], "open": r["open"]} for r in rows]
+
     def paid_on(self, day: str) -> list[sqlite3.Row]:
         return db.query("SELECT total, edited, body, paid_at FROM orders "
                         "WHERE day = ? AND status = 'paid' ORDER BY paid_at", (day,))

@@ -100,8 +100,8 @@ export const demoScript: ScriptedEvent[] = [
     at: 13400,
     event: order('o3', 'C3', 'rani', [
       line('l1', 'sugar', 'Sugar', 'kg', 'aadha kilo cheeni', 0.5, 25),
-      // Not on the menu yet, so name falls back to what was heard.
-      line('l2', null, 'somosa', 'piece', 'somosa', 2, 30, { confidence: 0.58, needs_review: true, suggestion: 'Samosa' }),
+      // Not matched to the menu, so it costs nothing until the operator taps "Samosa?".
+      line('l2', null, 'somosa', 'piece', 'somosa', 2, 0, { confidence: 0.58, needs_review: true, suggestion: 'Samosa' }),
     ], ['aadha kilo cheeni aur do somosa']),
   },
   { at: 13500, event: { type: 'latency', stages: { vad: 31, diar: 512, asr: 804, llm: 910 } } },

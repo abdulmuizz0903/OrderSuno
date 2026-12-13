@@ -1,9 +1,10 @@
-"""Settings from environment variables, and the basic/smart mode switch.
+"""Settings from environment variables, and which part of the pipeline runs where.
 
-Every variable is optional: with none set, the app runs in basic mode on
-local models only. Smart mode swaps in cloud providers for each part whose
-key is present; a part whose key is missing reports "key not set" and keeps
-using its basic implementation, so the counter never stops working.
+Every variable is optional. Each cloud part is used whenever its key is set
+(Gemini reads orders, Sarvam hears and speaks); a part without its key runs
+on its local fallback, so the counter never stops working. There is no
+on/off switch: the rule reducer is only the fallback for when Gemini is
+slow, over its limit, or failing (see Counter.apply_utterance).
 """
 
 from __future__ import annotations
@@ -32,21 +33,12 @@ def _env_float(name: str, default: float) -> float:
         return default
 
 
-def _env_bool(name: str, default: bool) -> bool:
-    value = _env(name).lower()
-    if not value:
-        return default
-    return value in {"1", "true", "yes", "on"}
-
 
 @dataclass
 class Settings:
     # Keys (smart mode). Never sent to the browser; only "set / not set" is.
     sarvam_api_key: str = _key("SARVAM_API_KEY")
     gemini_api_key: str = _key("GEMINI_API_KEY")
-
-    # Start in smart mode? The operator can flip it at runtime (PUT /api/settings).
-    smart_mode: bool = _env_bool("SMART_MODE", False)
 
     # Smart reducer. A fast model: at a counter, speed beats size.
     # Flash-Lite: correct on the fixtures at ~1.3 s a turn. Any model from ListModels works here.
@@ -126,10 +118,10 @@ settings = Settings()
 def component_status() -> dict:
     """What each part of the pipeline is running right now, for the UI.
 
-    `smart` is what smart mode would use; `active` is what actually runs.
-    `missing_key` is set when smart mode is on but that part's key is not.
+    `smart` is whether the cloud part runs; `active` is what actually runs.
+    `missing_key` names the key to set for the cloud part, when it is missing.
     """
-    smart = settings.smart_mode
+    smart = True
     parts = {
         "transcription": ("SARVAM_API_KEY", settings.sarvam_api_key,
                           f"Sarvam {settings.sarvam_asr_model}", f"Whisper {settings.whisper_model} (local)"),
@@ -170,7 +162,7 @@ def missing_keys() -> list[str]:
 
 
 def use_smart_asr() -> bool:
-    return settings.smart_mode and bool(settings.sarvam_api_key)
+    return bool(settings.sarvam_api_key)
 
 
 def use_local_reducer() -> bool:
@@ -180,8 +172,8 @@ def use_local_reducer() -> bool:
 
 def use_smart_reducer() -> bool:
     if use_local_reducer():
-        return settings.smart_mode and bool(settings.local_llm_base_url)
-    return settings.smart_mode and bool(settings.gemini_api_key)
+        return bool(settings.local_llm_base_url)
+    return bool(settings.gemini_api_key)
 
 
 def reducer_timeout_s() -> float:
@@ -198,26 +190,5 @@ def reducer_label() -> dict:
     return {"backend": "gemini", "label": "Gemini"}
 
 
-# The operator's last Smart on/off choice, kept across restarts in the
-# database. It wins over SMART_MODE from the environment once the operator
-# has flipped the switch.
-def load_saved_mode() -> None:
-    from .db import db
-
-    try:
-        saved = db.get_setting("smart_mode")
-        if isinstance(saved, bool):
-            settings.smart_mode = saved
-    except Exception:  # a broken database must never stop the counter
-        import logging
-        logging.getLogger(__name__).exception("Could not read the saved mode; using SMART_MODE")
-
-
-def save_mode() -> None:
-    from .db import db
-
-    db.set_setting("smart_mode", settings.smart_mode)
-
-
 def use_smart_tts() -> bool:
-    return settings.smart_mode and bool(settings.sarvam_api_key)
+    return bool(settings.sarvam_api_key)

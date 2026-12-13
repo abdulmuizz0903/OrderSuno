@@ -24,6 +24,7 @@ from .speakers import OPERATOR, Match, split_by_speaker
 from .vad import Segment, StreamingVad
 
 log = logging.getLogger(__name__)
+speaker_log = logging.getLogger("ordersuno.speakers")  # DATA_DIR/speakers.log, next to each match
 
 
 class AudioSession:
@@ -136,6 +137,7 @@ class AudioSession:
             if voice.customer_id is None:  # someone new, or back after their order was settled
                 voice.customer_id = await counter.new_customer()
                 voice.retired = False
+            speaker_log.info("  %s/%s said: %s", voice.key, voice.customer_id, text)
 
             await counter.hub.broadcast({
                 "type": "transcript.partial", "customer_id": voice.customer_id,

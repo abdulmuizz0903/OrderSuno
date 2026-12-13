@@ -19,7 +19,7 @@ from pydantic import BaseModel
 from . import config
 from .asr.whisper_local import whisper
 from .auth import COOKIE, SESSION_DAYS, Credentials, NewUser, User, accounts, current_user, require_owner, token_from
-from .config import component_status, load_saved_mode, missing_keys, reducer_label, save_mode, settings, use_smart_tts
+from .config import component_status, missing_keys, reducer_label, settings, use_smart_tts
 from .counter import OrderError, counter
 from .db import orders_db
 from .hisaab import hisaab
@@ -36,6 +36,26 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 log = logging.getLogger("ordersuno")
 
 
+def _log_speaker_matches() -> None:
+    """Every "who spoke" decision, with its similarity scores, to DATA_DIR/speakers.log.
+    Numbers only, never audio: what we tune the voice thresholds from."""
+    from logging.handlers import RotatingFileHandler
+
+    speakers = logging.getLogger("ordersuno.speakers")
+    if speakers.handlers:
+        return
+    try:
+        settings.data_dir.mkdir(parents=True, exist_ok=True)
+        handler = RotatingFileHandler(settings.data_dir / "speakers.log", maxBytes=1_000_000,
+                                      backupCount=2, encoding="utf-8")
+    except OSError:
+        log.exception("Could not open speakers.log")
+        return
+    handler.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
+    speakers.addHandler(handler)
+    speakers.setLevel(logging.INFO)
+
+
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     async def warm_up() -> None:
@@ -48,11 +68,11 @@ async def lifespan(_: FastAPI):
         except Exception:
             log.exception("Warm-up failed; models will retry on first use")
 
+    _log_speaker_matches()
     try:
         accounts.seed_owner_from_env()
     except Exception:
         log.exception("Could not make the owner account from OWNER_USERNAME / OWNER_PASSWORD")
-    load_saved_mode()
     saved_voice = setup_store.load_voice()
     if saved_voice is not None:
         counter.router.enroll_operator(saved_voice)
@@ -187,10 +207,9 @@ async def health():
 def _settings_body() -> dict:
     missing = missing_keys()
     return {
-        "smart_mode": settings.smart_mode,
         "missing_keys": missing,
-        # One line the UI can show as is, e.g. "Smart mode: GEMINI_API_KEY not set".
-        "message": f"Smart mode: {', '.join(missing)} not set" if missing else None,
+        # One line the UI can show as is, e.g. "GEMINI_API_KEY not set".
+        "message": f"{', '.join(missing)} not set" if missing else None,
         "components": component_status(),
         # What reads orders right now: {"backend": "local" | "gemini" | "rules", "label": "Gemma (local)"}.
         "reducer": reducer_label(),
@@ -202,24 +221,6 @@ def _settings_body() -> dict:
 @app.get("/api/settings")
 async def get_settings():
     return _settings_body()
-
-
-class SettingsPatch(BaseModel):
-    smart_mode: bool
-
-
-@app.put("/api/settings")
-async def put_settings(body: SettingsPatch):
-    settings.smart_mode = body.smart_mode
-    save_mode()
-    body_out = _settings_body()
-    # Only the order reader is worth an alarm: without it smart mode does nothing.
-    # A missing speech or voice key just keeps Whisper / the browser voice, and
-    # the Smart switch's tooltip and Setup already say so.
-    reader_key = body_out["components"]["reducer"]["missing_key"]
-    if settings.smart_mode and reader_key:
-        await counter.hub.error(f"Smart mode: {reader_key} not set, orders are read by the rules.")
-    return body_out
 
 
 # ---------------------------------------------------------------- menu
@@ -371,6 +372,12 @@ async def get_hisaab(date: str | None = Query(None, description="YYYY-MM-DD, def
     return hisaab.day(date)
 
 
+@app.get("/api/hisaab/days")
+async def hisaab_days(limit: int = Query(90, ge=1, le=1000)):
+    """Every day with orders, newest first: sales, paid, discarded and still-open counts."""
+    return orders_db.days(limit)
+
+
 class TtsBody(BaseModel):
     text: str
     language: str = "hindi"
@@ -378,11 +385,10 @@ class TtsBody(BaseModel):
 
 @app.post("/api/tts")
 async def tts(body: TtsBody):
-    """Read-back audio (MP3) from Sarvam Bulbul. In basic mode: 503 and the
+    """Read-back audio (MP3) from Sarvam Bulbul. Without a Sarvam key: 503 and the
     browser speaks the text itself with speechSynthesis."""
     if not use_smart_tts():
-        reason = "SARVAM_API_KEY not set" if not settings.sarvam_api_key else "Smart mode is off"
-        return JSONResponse(status_code=503, content={"detail": reason, "fallback": "browser"})
+        return JSONResponse(status_code=503, content={"detail": "SARVAM_API_KEY not set", "fallback": "browser"})
     try:
         audio = await synthesize(body.text, body.language)
     except Exception as exc:

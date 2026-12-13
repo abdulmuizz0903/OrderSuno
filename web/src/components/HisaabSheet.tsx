@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { getHisaab, getOrderHistory, type DaySummary, type OrderRecord } from '../api/auth'
 import { formatRupees } from '../lib/format'
 import { useT } from '../lib/i18n'
+import { khataUrl } from '../lib/view'
 import { useCounterStore } from '../state/store'
 import type { Order, Unit } from '../types/contract'
 import { Sheet } from './Sheet'
@@ -148,10 +149,17 @@ export function HisaabSheet() {
 
         {server && live && <Records records={server.records} />}
 
+        {/* Earlier days live on their own page: every saved order, day by day */}
+        <a
+          href={khataUrl()}
+          className="mt-6 flex min-h-12 w-full items-center justify-center border-2 border-ink bg-slip font-semibold shadow-[2px_2px_0_var(--color-ink)]"
+        >
+          {t('pastHisaab')} →
+        </a>
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="mt-6 min-h-12 w-full border-2 border-ink font-semibold"
+          className="mt-3 min-h-12 w-full border-2 border-ink font-semibold"
         >
           {t('close')}
         </button>

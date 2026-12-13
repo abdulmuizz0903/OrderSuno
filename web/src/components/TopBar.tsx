@@ -4,7 +4,6 @@ import { isKitchen } from '../lib/view'
 import { useCounterStore, useSpikeOrders } from '../state/store'
 import { PauseButton } from './PauseButton'
 import { PushButton } from './PushButton'
-import { SmartToggle } from './SmartToggle'
 import { Waveform } from './Waveform'
 
 type Status = 'listening' | 'paused' | 'connecting' | 'offline' | 'micOff' | 'micDenied' | 'micFailed'
@@ -114,13 +113,12 @@ function CounterBar() {
         >
           {t('done', { n: doneCount })}
         </button>
-        <SmartToggle className="hidden shrink-0 xl:flex" />
         {/* Phone: Pause sits in the second row. Tablet: always here. */}
         <PauseButton className="hidden md:block" />
         <PushButton onClick={() => setHisaabOpen(true)} className="hidden md:block">
           {t('hisaab')}
         </PushButton>
-        {/* Operator voice, menu, UPI, smart mode, account. Tablet: a word. Phone: a gear. */}
+        {/* Operator voice, menu, UPI, language, account. Tablet: a word. Phone: a gear. */}
         <PushButton onClick={() => openSetup('voice')} className="hidden shrink-0 md:block">
           {t('setup')}
         </PushButton>
@@ -140,11 +138,10 @@ function CounterBar() {
         </PushButton>
       </div>
     </header>
-    {/* Phone and tablet: the header has no room, so the Smart switch gets its own slim row.
-        Phone: the mic button (or Pause, once listening) shares it, on the left under the thumb. */}
-    <div className="flex items-center justify-between gap-3 px-4 pb-2 md:justify-end md:px-6 xl:hidden">
-      <div className="md:hidden">{micNeedsTap ? <MicButton className="shrink-0" /> : <PauseButton className="shrink-0" />}</div>
-      <SmartToggle className="flex" showReader />
+    {/* Phone: the header has no room, so the mic button (or Pause, once
+        listening) gets its own slim row, on the left under the thumb. */}
+    <div className="flex items-center gap-3 px-4 pb-2 md:hidden">
+      {micNeedsTap ? <MicButton className="shrink-0" /> : <PauseButton className="shrink-0" />}
     </div>
     </>
   )
